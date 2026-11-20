@@ -1,6 +1,14 @@
 import AppKit
 import QuartzCore
 
+extension Notification.Name {
+    /// Posted when the drawer asks the app to open the settings window.
+    ///
+    /// The drawer cannot reference `StatusItemController` directly, so the menu
+    /// bar layer observes this notification instead.
+    static let cippenheimerOpenSettings = Notification.Name("Cippenheimer.openSettings")
+}
+
 /// Bottom overlay drawer that presents clipboard history as horizontal cards.
 final class DrawerController: NSObject {
     var onSelect: ((ClipboardItem) -> Void)?
@@ -416,6 +424,16 @@ final class DrawerController: NSObject {
         clearItem.image = DrawerTheme.symbol("trash", size: 12, weight: .regular)
         menu.addItem(clearItem)
 
+        menu.addItem(.separator())
+        let settingsItem = NSMenuItem(
+            title: L10n.tr(L10nKey.settings),
+            action: #selector(openSettingsAction),
+            keyEquivalent: ""
+        )
+        settingsItem.target = self
+        settingsItem.image = DrawerTheme.symbol("gearshape", size: 12, weight: .regular)
+        menu.addItem(settingsItem)
+
         return menu
     }
 
@@ -484,6 +502,13 @@ final class DrawerController: NSObject {
         store.clearHistory(keepPinned: false)
         selectedItemID = nil
         refresh()
+    }
+
+    /// Closes the drawer first so the settings window can take focus, then asks
+    /// the menu bar layer to present it.
+    @objc private func openSettingsAction() {
+        hide()
+        NotificationCenter.default.post(name: .cippenheimerOpenSettings, object: nil)
     }
 
     @objc private func deletePinboardAction(_ sender: NSMenuItem) {
