@@ -117,6 +117,14 @@ final class StatusItemController: NSObject {
         NSWorkspace.shared.activateFileViewerSelecting([store.storageDirectory])
     }
 
+    /// Opens the settings window, or brings the existing one to the front.
+    ///
+    /// Exposed so other components (for example the app delegate's
+    /// `Cippenheimer.openSettings` observer) can reuse the same presentation logic.
+    func showSettings() {
+        openSettings()
+    }
+
     @objc private func openSettings() {
         if let settingsWindow {
             NSApp.activate()
@@ -135,7 +143,12 @@ final class StatusItemController: NSObject {
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.level = .floating
-        window.collectionBehavior = [.moveToActiveSpace]
+        window.hidesOnDeactivate = false
+        window.isMovableByWindowBackground = true
+        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+        // The content is scrollable, so the window can shrink well below its
+        // default size without clipping the individual settings sections.
+        window.minSize = NSSize(width: 420, height: 360)
         window.contentView = makeSettingsView()
         window.center()
 
@@ -219,7 +232,9 @@ final class StatusItemController: NSObject {
         privacyNote.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
 
         stack.addArrangedSubview(makeSectionTitle(L10n.tr(L10nKey.dataSection)))
-        stack.addArrangedSubview(makeStorageRow())
+        let storageRow = makeStorageRow()
+        stack.addArrangedSubview(storageRow)
+        storageRow.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
 
         let summary = NSTextField(labelWithString: storageSummaryText())
         summary.font = .systemFont(ofSize: 11)
@@ -307,8 +322,11 @@ final class StatusItemController: NSObject {
 
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: container.topAnchor, constant: 22),
-            stack.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 24),
-            stack.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -24),
+            // Horizontal insets stay modest because the history and retention
+            // sections still carry a 520-point preferred width on this branch; the
+            // window's temporary minimum width follows that value.
+            stack.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -20),
             stack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -22)
         ])
 
@@ -368,7 +386,7 @@ final class StatusItemController: NSObject {
         row.spacing = 10
         row.alignment = .centerY
         row.translatesAutoresizingMaskIntoConstraints = false
-        row.widthAnchor.constraint(equalToConstant: 520).isActive = true
+        // The row follows the settings stack width so the window can shrink.
         return row
     }
 

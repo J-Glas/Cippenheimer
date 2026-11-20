@@ -773,8 +773,9 @@ final class RetentionManager: NSObject {
 
     /// Builds a self-contained retention section for the existing Settings window.
     ///
-    /// The returned view uses Auto Layout, has a preferred width of 520 points at
-    /// `defaultHigh` priority, and can be embedded as an arranged subview.
+    /// The returned view uses Auto Layout and has no fixed preferred width, so the
+    /// settings window can shrink freely. Embedders usually pin its width to the
+    /// surrounding stack; the wrapping labels follow that width automatically.
     func makeSettingsView() -> NSView {
         let container = NSView()
         container.setAccessibilityIdentifier("Cippenheimer.retentionSettings")
@@ -858,10 +859,6 @@ final class RetentionManager: NSObject {
             stack.trailingAnchor.constraint(equalTo: container.trailingAnchor),
             stack.bottomAnchor.constraint(equalTo: container.bottomAnchor)
         ])
-
-        let preferredWidth = container.widthAnchor.constraint(equalToConstant: 520)
-        preferredWidth.priority = .defaultHigh
-        preferredWidth.isActive = true
 
         return container
     }
