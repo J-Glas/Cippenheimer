@@ -294,3 +294,85 @@ final class TrafficLightCloseButton: NSButton {
         cross.stroke()
     }
 }
+
+/// Slim title-bar replacement for the borderless clipboard drawer.
+///
+/// Dragging the top strip moves the floating panel. A centered grip makes the
+/// affordance discoverable without interfering with tabs or controls.
+final class DrawerDragHandleView: NSView {
+    private var startScreenLocation: NSPoint?
+    private var startWindowOrigin: NSPoint?
+
+    override var isFlipped: Bool { true }
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.group)
+        setAccessibilityLabel(L10n.tr("Move drawer"))
+        setAccessibilityHelp(L10n.tr("Drag the top edge to move the clipboard drawer."))
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        let gripWidth: CGFloat = 36
+        let grip = NSRect(
+            x: (bounds.width - gripWidth) / 2,
+            y: 3,
+            width: gripWidth,
+            height: 4
+        )
+        NSColor.secondaryLabelColor.withAlphaComponent(0.42).setFill()
+        NSBezierPath(roundedRect: grip, xRadius: 2, yRadius: 2).fill()
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        guard let window else { return }
+        startWindowOrigin = window.frame.origin
+        startScreenLocation = NSPoint(
+            x: window.frame.origin.x + event.locationInWindow.x,
+            y: window.frame.origin.y + event.locationInWindow.y
+        )
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard let startScreenLocation,
+              let startWindowOrigin,
+              let window else {
+            return
+        }
+        let current = NSPoint(
+            x: window.frame.origin.x + event.locationInWindow.x,
+            y: window.frame.origin.y + event.locationInWindow.y
+        )
+        var origin = NSPoint(
+            x: startWindowOrigin.x + current.x - startScreenLocation.x,
+            y: startWindowOrigin.y + current.y - startScreenLocation.y
+        )
+        if let visible = (window.screen ?? NSScreen.main)?.visibleFrame {
+            let size = window.frame.size
+            origin.x = min(max(origin.x, visible.minX), visible.maxX - size.width)
+            origin.y = min(max(origin.y, visible.minY), visible.maxY - size.height)
+        }
+        window.setFrameOrigin(origin)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        startScreenLocation = nil
+        startWindowOrigin = nil
+    }
+
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        addCursorRect(bounds, cursor: .openHand)
+    }
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        true
+    }
+}

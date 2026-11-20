@@ -260,3 +260,7 @@
 "Edit Text…" = "Text bearbeiten…";
 "Edit Clipboard Text" = "Zwischenablage-Text bearbeiten";
 "Changes replace this history entry and are copied to the clipboard." = "Änderungen ersetzen diesen Verlaufseintrag und werden in die Zwischenablage kopiert.";
+
+/* Drawer drag handle */
+"Move drawer" = "Drawer verschieben";
+"Drag the top edge to move the clipboard drawer." = "Ziehen Sie die Oberkante, um den Zwischenablage-Drawer zu verschieben.";

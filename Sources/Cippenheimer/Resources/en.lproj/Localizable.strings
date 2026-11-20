@@ -260,3 +260,7 @@
 "Edit Text…" = "Edit Text…";
 "Edit Clipboard Text" = "Edit Clipboard Text";
 "Changes replace this history entry and are copied to the clipboard." = "Changes replace this history entry and are copied to the clipboard.";
+
+/* Drawer drag handle */
+"Move drawer" = "Move drawer";
+"Drag the top edge to move the clipboard drawer." = "Drag the top edge to move the clipboard drawer.";

@@ -27,6 +27,7 @@ final class DrawerContentView: NSView {
     private let listDocumentView = FlippedView()
     private let emptyLabel = NSTextField(wrappingLabelWithString: "")
     private let quickPreview = QuickPreviewView()
+    private let dragHandle = DrawerDragHandleView()
 
     private(set) var filterBar: ClipboardFilterBarView?
     private(set) var bulkActionBar: BulkActionBarView?
@@ -57,6 +58,7 @@ final class DrawerContentView: NSView {
         setupLayoutButton()
         setupEmptyState()
         setupQuickPreview()
+        setupDragHandle()
         updateLayoutButton()
         needsLayout = true
     }
@@ -67,6 +69,9 @@ final class DrawerContentView: NSView {
     }
 
     override var isFlipped: Bool { true }
+
+    /// Let the borderless drawer be dragged from empty top-bar/background areas.
+    override var mouseDownCanMoveWindow: Bool { true }
 
     var searchText: String { searchField.stringValue }
 
@@ -198,6 +203,10 @@ final class DrawerContentView: NSView {
         emptyLabel.lineBreakMode = .byWordWrapping
         emptyLabel.isHidden = true
         addSubview(emptyLabel)
+    }
+
+    private func setupDragHandle() {
+        addSubview(dragHandle)
     }
 
     private func setupQuickPreview() {
@@ -548,6 +557,7 @@ final class DrawerContentView: NSView {
             height: 48
         )
 
+        dragHandle.frame = NSRect(x: 0, y: 0, width: width, height: 10)
         quickPreview.frame = bounds
     }
 

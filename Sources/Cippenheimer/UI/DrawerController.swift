@@ -30,6 +30,7 @@ final class DrawerController: NSObject {
     private var bulkActionBar: BulkActionBarView?
     private var tagPopover: NSPopover?
     private var animationToken = 0
+    private var lastLaidOutFrame: NSRect = .zero
 
     private static let layoutModeDefaultsKey = "Cippenheimer.drawerLayoutMode"
 
@@ -87,7 +88,12 @@ final class DrawerController: NSObject {
     func show() {
         animationToken += 1
         let panel = ensurePanel()
-        layoutPanel(panel)
+        // Keep a frame the user moved away from the default bottom anchor.
+        if panel.frame == .zero || panel.frame == lastLaidOutFrame {
+            layoutPanel(panel)
+        } else {
+            clampPanelToVisibleScreen(panel)
+        }
 
         // Rebuild the card list from the current store state before presenting.
         refresh()
@@ -999,7 +1005,7 @@ final class DrawerController: NSObject {
         panel.hasShadow = true
         panel.isReleasedWhenClosed = false
         panel.animationBehavior = .none
-        panel.isMovableByWindowBackground = false
+        panel.isMovableByWindowBackground = true
         panel.tabbingMode = .disallowed
 
         let effect = NSVisualEffectView()
@@ -1039,15 +1045,31 @@ final class DrawerController: NSObject {
             x: visible.midX - width / 2,
             y: visible.minY + DrawerTheme.bottomInset
         )
-        panel.setFrame(
-            NSRect(origin: origin, size: NSSize(width: width, height: height)),
-            display: false
-        )
+        let frame = NSRect(origin: origin, size: NSSize(width: width, height: height))
+        panel.setFrame(frame, display: false)
+        lastLaidOutFrame = frame
+    }
+
+    /// Keeps a user-positioned drawer on a visible screen after display changes.
+    private func clampPanelToVisibleScreen(_ panel: DrawerPanel) {
+        guard let screen = NSScreen.main ?? NSScreen.screens.first else { return }
+        let visible = screen.visibleFrame
+        var frame = panel.frame
+        frame.size.width = min(frame.width, visible.width)
+        frame.size.height = min(frame.height, visible.height)
+        frame.origin.x = min(max(frame.minX, visible.minX), visible.maxX - frame.width)
+        frame.origin.y = min(max(frame.minY, visible.minY), visible.maxY - frame.height)
+        panel.setFrame(frame, display: false)
     }
 
     @objc private func screenParametersDidChange() {
         guard isVisible, let panel else { return }
-        layoutPanel(panel)
+        // Keep a frame the user moved away from the default bottom anchor.
+        if panel.frame == .zero || panel.frame == lastLaidOutFrame {
+            layoutPanel(panel)
+        } else {
+            clampPanelToVisibleScreen(panel)
+        }
         if let effect = panel.contentView {
             contentView.frame = effect.bounds
             contentView.needsLayout = true
