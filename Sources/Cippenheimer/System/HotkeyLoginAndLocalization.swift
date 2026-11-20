@@ -186,6 +186,9 @@ enum L10nKey {
     static let closePreview = "Close preview"
     static let closeDrawer = "Close"
     static let closeDrawerHelp = "Closes the clipboard drawer."
+    static let editText = "Edit Text…"
+    static let editClipboardTextTitle = "Edit Clipboard Text"
+    static let editClipboardTextMessage = "Changes replace this history entry and are copied to the clipboard."
     static let previewHint = "Press Space or Esc to close"
 
     // Pinboards and their menus

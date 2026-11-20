@@ -235,6 +235,13 @@ final class StatusItemController: NSObject {
         clearButton.bezelStyle = .rounded
         stack.addArrangedSubview(clearButton)
 
+        let historyLimitView = HistoryLimitSettingsView(store: store)
+        historyLimitView.onLimitChanged = { [weak self] _ in
+            self?.refreshStorageSummary()
+        }
+        stack.addArrangedSubview(historyLimitView)
+        historyLimitView.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+
         if let retentionManager {
             let retentionView = retentionManager.makeSettingsView()
             stack.addArrangedSubview(retentionView)

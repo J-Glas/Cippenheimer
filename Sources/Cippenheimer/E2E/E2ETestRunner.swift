@@ -45,6 +45,8 @@ final class E2ETestRunner {
         emit(["event": "start", "suite": "cippenheimer-e2e"])
 
         savePasteboardState()
+        // E2E must not depend on the user's history limit preference.
+        store.setHistoryLimit(ClipboardStore.unlimitedHistoryLimit, persist: false)
         store.start()
         clearStaleTestState()
 

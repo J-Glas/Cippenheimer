@@ -240,3 +240,18 @@
 /* Drawer close button */
 "Close" = "Close";
 "Closes the clipboard drawer." = "Closes the clipboard drawer.";
+
+/* History size slider */
+"History Size" = "History Size";
+"Keep up to" = "Keep up to";
+"Unlimited" = "Unlimited";
+"%d items" = "%d items";
+"Currently %d entries" = "Currently %d entries";
+"Pinned items and pinboards are always kept. Drag the slider to the far right for unlimited history." = "Pinned items and pinboards are always kept. Drag the slider to the far right for unlimited history.";
+"History size limit" = "History size limit";
+"Choose how many unpinned clipboard entries are kept. Older entries are deleted immediately." = "Choose how many unpinned clipboard entries are kept. Older entries are deleted immediately.";
+
+/* Clipboard text editing */
+"Edit Text…" = "Edit Text…";
+"Edit Clipboard Text" = "Edit Clipboard Text";
+"Changes replace this history entry and are copied to the clipboard." = "Changes replace this history entry and are copied to the clipboard.";

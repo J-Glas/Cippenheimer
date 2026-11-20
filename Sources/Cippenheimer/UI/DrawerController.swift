@@ -653,6 +653,16 @@ final class DrawerController: NSObject {
         copyPlain.representedObject = item.id.uuidString
         menu.addItem(copyPlain)
 
+        let editItem = NSMenuItem(
+            title: L10n.tr(L10nKey.editText),
+            action: #selector(editItemFromMenu(_:)),
+            keyEquivalent: ""
+        )
+        editItem.target = self
+        editItem.representedObject = item.id.uuidString
+        editItem.isEnabled = Self.canEditText(item)
+        menu.addItem(editItem)
+
         menu.addItem(.separator())
         let tagsItem = NSMenuItem(
             title: L10n.tr(L10nKey.tags),
@@ -704,6 +714,58 @@ final class DrawerController: NSObject {
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
         store.noteOwnWrite(changeCount: pasteboard.changeCount)
+    }
+
+    private static func canEditText(_ item: ClipboardItem) -> Bool {
+        switch item.kind {
+        case .text, .richText, .html, .url:
+            return true
+        case .image, .file, .color:
+            return false
+        }
+    }
+
+    @objc private func editItemFromMenu(_ sender: NSMenuItem) {
+        guard let idString = sender.representedObject as? String,
+              let id = UUID(uuidString: idString),
+              let item = currentItems.first(where: { $0.id == id }) else {
+            return
+        }
+        guard let text = ClipboardItemEditor.presentTextEditor(for: item) else {
+            panel?.makeKey()
+            return
+        }
+        guard let updated = store.updateItemText(id: id, text: text) else {
+            panel?.makeKey()
+            return
+        }
+        ClipboardPasteboardWriter.write([updated])
+        store.noteOwnWrite(changeCount: NSPasteboard.general.changeCount)
+        selectedItemID = updated.id
+        selection.selectOnly(updated.id)
+        panel?.makeKey()
+        refresh()
+    }
+
+    private func editSelectedItem() {
+        guard let selectedItemID,
+              let item = currentItems.first(where: { $0.id == selectedItemID }),
+              Self.canEditText(item) else {
+            return
+        }
+        guard let text = ClipboardItemEditor.presentTextEditor(for: item) else {
+            panel?.makeKey()
+            return
+        }
+        guard let updated = store.updateItemText(id: selectedItemID, text: text) else {
+            panel?.makeKey()
+            return
+        }
+        ClipboardPasteboardWriter.write([updated])
+        store.noteOwnWrite(changeCount: NSPasteboard.general.changeCount)
+        selection.selectOnly(updated.id)
+        panel?.makeKey()
+        refresh()
     }
 
     @objc private func tagItemFromMenu(_ sender: NSMenuItem) {
@@ -834,6 +896,11 @@ final class DrawerController: NSObject {
 
             if characters == "c", !isSearchFieldFocused {
                 copySelection()
+                return true
+            }
+
+            if characters == "e", !isSearchFieldFocused {
+                editSelectedItem()
                 return true
             }
 

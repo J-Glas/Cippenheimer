@@ -240,3 +240,18 @@
 /* Drawer close button */
 "Close" = "Schließen";
 "Closes the clipboard drawer." = "Schließt die Zwischenablage-Leiste.";
+
+/* History size slider */
+"History Size" = "Verlaufsgröße";
+"Keep up to" = "Behalte bis zu";
+"Unlimited" = "Unbegrenzt";
+"%d items" = "%d Einträge";
+"Currently %d entries" = "Aktuell %d Einträge";
+"Pinned items and pinboards are always kept. Drag the slider to the far right for unlimited history." = "Angeheftete Elemente und Pinboards werden immer behalten. Ziehen Sie den Slider ganz nach rechts für einen unbegrenzten Verlauf.";
+"History size limit" = "Begrenzung der Verlaufsgröße";
+"Choose how many unpinned clipboard entries are kept. Older entries are deleted immediately." = "Wählen Sie, wie viele nicht angeheftete Zwischenablage-Einträge behalten werden. Ältere Einträge werden sofort gelöscht.";
+
+/* Clipboard text editing */
+"Edit Text…" = "Text bearbeiten…";
+"Edit Clipboard Text" = "Zwischenablage-Text bearbeiten";
+"Changes replace this history entry and are copied to the clipboard." = "Änderungen ersetzen diesen Verlaufseintrag und werden in die Zwischenablage kopiert.";

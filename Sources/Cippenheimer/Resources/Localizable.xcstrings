@@ -17,6 +17,22 @@
         }
       }
     },
+    "%d items": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d EintrÃ¤ge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d items"
+          }
+        }
+      }
+    },
     "%d items selected": {
       "localizations": {
         "de": {
@@ -577,6 +593,22 @@
         }
       }
     },
+    "Changes replace this history entry and are copied to the clipboard.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ãnderungen ersetzen diesen Verlaufseintrag und werden in die Zwischenablage kopiert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes replace this history entry and are copied to the clipboard."
+          }
+        }
+      }
+    },
     "Choose how long unpinned clipboard items are kept before automatic cleanup.": {
       "localizations": {
         "de": {
@@ -589,6 +621,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose how long unpinned clipboard items are kept before automatic cleanup."
+          }
+        }
+      }
+    },
+    "Choose how many unpinned clipboard entries are kept. Older entries are deleted immediately.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WÃ¤hlen Sie, wie viele nicht angeheftete Zwischenablage-EintrÃ¤ge behalten werden. Ãltere EintrÃ¤ge werden sofort gelÃ¶scht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose how many unpinned clipboard entries are kept. Older entries are deleted immediately."
           }
         }
       }
@@ -1153,6 +1201,22 @@
         }
       }
     },
+    "Currently %d entries": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktuell %d EintrÃ¤ge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currently %d entries"
+          }
+        }
+      }
+    },
     "Custom Date Range": {
       "localizations": {
         "de": {
@@ -1357,6 +1421,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deletes every selected clipboard item from history."
+          }
+        }
+      }
+    },
+    "Edit Clipboard Text": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwischenablage-Text bearbeiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Clipboard Text"
+          }
+        }
+      }
+    },
+    "Edit Textâ¦": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text bearbeitenâ¦"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Textâ¦"
           }
         }
       }
@@ -1649,6 +1745,38 @@
         }
       }
     },
+    "History Size": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VerlaufsgrÃ¶Ãe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History Size"
+          }
+        }
+      }
+    },
+    "History size limit": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Begrenzung der VerlaufsgrÃ¶Ãe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History size limit"
+          }
+        }
+      }
+    },
     "Hotkey recorder": {
       "localizations": {
         "de": {
@@ -1805,6 +1933,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keep items for"
+          }
+        }
+      }
+    },
+    "Keep up to": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalte bis zu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep up to"
           }
         }
       }
@@ -2349,6 +2493,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pink"
+          }
+        }
+      }
+    },
+    "Pinned items and pinboards are always kept. Drag the slider to the far right for unlimited history.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angeheftete Elemente und Pinboards werden immer behalten. Ziehen Sie den Slider ganz nach rechts fÃ¼r einen unbegrenzten Verlauf."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinned items and pinboards are always kept. Drag the slider to the far right for unlimited history."
           }
         }
       }
@@ -3389,6 +3549,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unknown App (%d)"
+          }
+        }
+      }
+    },
+    "Unlimited": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbegrenzt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited"
           }
         }
       }

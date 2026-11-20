@@ -10,7 +10,14 @@ protocol ClipboardStoreDelegate: AnyObject {
 /// Polls the system pasteboard, deduplicates content and persists history and pinboards.
 final class ClipboardStore {
     static let pollInterval: TimeInterval = 0.25
-    static let maxHistoryItems = 500
+
+    /// Default number of unpinned history items kept when no preference exists.
+    static let defaultHistoryLimit = 500
+    /// Sentinel value for an unlimited history.
+    static let unlimitedHistoryLimit = 0
+    /// Highest finite value exposed by the settings slider.
+    static let maximumFiniteHistoryLimit = 999
+    private static let historyLimitDefaultsKey = "Cippenheimer.historyLimit"
 
     static var defaultDirectory: URL {
         AppPaths.applicationSupport
@@ -21,6 +28,7 @@ final class ClipboardStore {
     let storageDirectory: URL
     private(set) var items: [ClipboardItem] = []
     private(set) var pinboards: [Pinboard] = []
+    private(set) var historyLimit: Int
     var isPaused = false
 
     private static let ignoreSensitiveContentKey = "Cippenheimer.ignoreSensitiveContent"
@@ -55,6 +63,7 @@ final class ClipboardStore {
 
     init(storageDirectory: URL = ClipboardStore.defaultDirectory) {
         self.storageDirectory = storageDirectory
+        self.historyLimit = Self.loadHistoryLimit()
         self.lastChangeCount = NSPasteboard.general.changeCount
         try? AppPaths.ensureDirectory(storageDirectory)
         reload()
@@ -62,6 +71,30 @@ final class ClipboardStore {
 
     deinit {
         stop()
+    }
+
+    // MARK: - History limit
+
+    /// Number of unpinned items to keep. `0` means unlimited.
+    ///
+    /// Pinned items are always kept because they are an explicit user choice.
+    func setHistoryLimit(_ limit: Int, persist: Bool = true) {
+        let normalized = max(0, limit)
+        historyLimit = normalized
+        if persist {
+            UserDefaults.standard.set(normalized, forKey: Self.historyLimitDefaultsKey)
+        }
+        trimHistory()
+        save()
+        notify()
+    }
+
+    private static func loadHistoryLimit() -> Int {
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: historyLimitDefaultsKey) != nil else {
+            return defaultHistoryLimit
+        }
+        return max(0, defaults.integer(forKey: historyLimitDefaultsKey))
     }
 
     // MARK: - Polling
@@ -239,6 +272,59 @@ final class ClipboardStore {
         items.first { $0.id == id }
     }
 
+    /// Replaces an item's text with edited plain text.
+    ///
+    /// The item is converted to plain text, hashed again, moved to the front and
+    /// persisted. Duplicate content is merged so the history stays deduplicated.
+    @discardableResult
+    func updateItemText(id: UUID, text: String) -> ClipboardItem? {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return nil }
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+
+        var updated = items[index]
+        updated.kind = .text
+        updated.text = text
+        updated.rtfData = nil
+        updated.html = nil
+        updated.urlString = nil
+        updated.urlTitle = nil
+        updated.faviconData = nil
+        updated.imagePNGData = nil
+        updated.filePaths = []
+        updated.colorHex = nil
+        updated.byteSize = text.utf8.count
+        updated.createdAt = Date()
+        updated.contentHash = Self.hashValue(
+            kind: .text,
+            text: text,
+            image: nil,
+            files: [],
+            url: nil,
+            color: nil,
+            html: nil
+        )
+
+        let duplicateIndices = items.indices
+            .filter { $0 != index && items[$0].contentHash == updated.contentHash }
+            .sorted(by: >)
+        var mergedPinboards = updated.pinboardIDs
+        for duplicateIndex in duplicateIndices {
+            mergedPinboards.formUnion(items[duplicateIndex].pinboardIDs)
+            items.remove(at: duplicateIndex)
+        }
+        updated.pinboardIDs = mergedPinboards
+        updated.isPinned = !mergedPinboards.isEmpty
+
+        if let currentIndex = items.firstIndex(where: { $0.id == id }) {
+            items.remove(at: currentIndex)
+        }
+        items.insert(updated, at: 0)
+        trimHistory()
+        save()
+        notify()
+        return updated
+    }
+
     func deleteItem(id: UUID) {
         guard items.contains(where: { $0.id == id }) else { return }
         items.removeAll { $0.id == id }
@@ -392,11 +478,13 @@ final class ClipboardStore {
 
     // MARK: - Helpers
 
-    /// Keeps at most `maxHistoryItems` unpinned entries while never trimming pinned ones.
+    /// Keeps at most `historyLimit` unpinned entries while never trimming pinned ones.
+    /// A limit of zero means unlimited history.
     private func trimHistory() {
+        guard historyLimit > 0 else { return }
         var unpinnedCount = 0
         var kept: [ClipboardItem] = []
-        kept.reserveCapacity(min(items.count, Self.maxHistoryItems))
+        kept.reserveCapacity(min(items.count, historyLimit))
 
         for item in items {
             if item.isPinned {
@@ -404,7 +492,7 @@ final class ClipboardStore {
                 continue
             }
             unpinnedCount += 1
-            if unpinnedCount <= Self.maxHistoryItems {
+            if unpinnedCount <= historyLimit {
                 kept.append(item)
             }
         }
