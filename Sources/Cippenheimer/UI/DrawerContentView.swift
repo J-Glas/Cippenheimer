@@ -19,7 +19,7 @@ final class DrawerContentView: NSView {
     private let addButton = NSButton()
     private let manageButton = NSButton()
     private let layoutButton = NSButton()
-    private let closeButton = NSButton()
+    private let closeButton = TrafficLightCloseButton()
     private let searchField = NSSearchField()
     private let cardScrollView = NSScrollView()
     private let cardStack = NSStackView()
@@ -137,16 +137,12 @@ final class DrawerContentView: NSView {
     }
 
     private func setupCloseButton() {
-        closeButton.image = DrawerTheme.symbol("xmark", size: 12, weight: .semibold)
-        closeButton.isBordered = false
-        closeButton.bezelStyle = .inline
-        closeButton.imageScaling = .scaleProportionallyDown
-        closeButton.contentTintColor = .secondaryLabelColor
         closeButton.target = self
         closeButton.action = #selector(closeButtonPressed)
         closeButton.toolTip = L10n.tr(L10nKey.closeDrawer)
         closeButton.setAccessibilityLabel(L10n.tr(L10nKey.closeDrawer))
         closeButton.setAccessibilityHelp(L10n.tr(L10nKey.closeDrawerHelp))
+        closeButton.translatesAutoresizingMaskIntoConstraints = true
         addSubview(closeButton)
     }
 
@@ -494,17 +490,17 @@ final class DrawerContentView: NSView {
         let topY = DrawerTheme.topRowY
         let topHeight = DrawerTheme.topRowHeight
 
-        let closeSize: CGFloat = 26
+        let closeSize: CGFloat = 14
         closeButton.frame = NSRect(
-            x: max(margin, width - margin - closeSize),
-            y: topY + 2,
+            x: margin,
+            y: topY + (topHeight - closeSize) / 2,
             width: closeSize,
             height: closeSize
         )
 
         let searchWidth = min(240, max(170, width * 0.22))
         searchField.frame = NSRect(
-            x: max(margin, closeButton.frame.minX - 6 - searchWidth),
+            x: max(margin, width - margin - searchWidth),
             y: topY + 1,
             width: searchWidth,
             height: 28
@@ -514,8 +510,9 @@ final class DrawerContentView: NSView {
         manageButton.frame = NSRect(x: addButton.frame.minX - 30, y: topY + 2, width: 26, height: 26)
         layoutButton.frame = NSRect(x: manageButton.frame.minX - 30, y: topY + 2, width: 26, height: 26)
 
-        let tabsWidth = max(0, layoutButton.frame.minX - 10 - margin)
-        tabScrollView.frame = NSRect(x: margin, y: topY, width: tabsWidth, height: topHeight)
+        let tabsX = closeButton.frame.maxX + 10
+        let tabsWidth = max(0, layoutButton.frame.minX - 10 - tabsX)
+        tabScrollView.frame = NSRect(x: tabsX, y: topY, width: tabsWidth, height: topHeight)
         layoutTabs()
 
         var contentY = topY + topHeight + 10

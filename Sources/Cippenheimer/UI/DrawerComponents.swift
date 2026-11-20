@@ -205,3 +205,92 @@ final class PinboardTabView: NSView {
         invalidateIntrinsicContentSize()
     }
 }
+
+/// macOS-style red close control used at the top-left of the drawer.
+///
+/// It draws the familiar traffic-light circle and shows a white close cross,
+/// with the cross becoming fully opaque on hover. The standard NSButton target
+/// and action behavior is preserved.
+final class TrafficLightCloseButton: NSButton {
+    private var isHovered = false
+    private var trackingAreaRef: NSTrackingArea?
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        isBordered = false
+        bezelStyle = .inline
+        imagePosition = .noImage
+        title = ""
+        focusRingType = .none
+        setButtonType(.momentaryChange)
+        wantsLayer = true
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var intrinsicContentSize: NSSize {
+        NSSize(width: 14, height: 14)
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let trackingAreaRef {
+            removeTrackingArea(trackingAreaRef)
+        }
+        let tracking = NSTrackingArea(
+            rect: .zero,
+            options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+            owner: self,
+            userInfo: nil
+        )
+        addTrackingArea(tracking)
+        trackingAreaRef = tracking
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        isHovered = true
+        needsDisplay = true
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        isHovered = false
+        needsDisplay = true
+    }
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        true
+    }
+
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        addCursorRect(bounds, cursor: .pointingHand)
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let circleRect = bounds.insetBy(dx: 0.75, dy: 0.75)
+        let fillColor = isHovered
+            ? NSColor(srgbRed: 1.00, green: 0.37, blue: 0.33, alpha: 1)
+            : NSColor(srgbRed: 0.99, green: 0.33, blue: 0.29, alpha: 1)
+        fillColor.setFill()
+        NSBezierPath(ovalIn: circleRect).fill()
+
+        NSColor.black.withAlphaComponent(0.16).setStroke()
+        let border = NSBezierPath(ovalIn: circleRect)
+        border.lineWidth = 0.5
+        border.stroke()
+
+        let inset: CGFloat = 4.1
+        let cross = NSBezierPath()
+        cross.lineWidth = 1.45
+        cross.lineCapStyle = .round
+        cross.move(to: NSPoint(x: inset, y: inset))
+        cross.line(to: NSPoint(x: bounds.width - inset, y: bounds.height - inset))
+        cross.move(to: NSPoint(x: bounds.width - inset, y: inset))
+        cross.line(to: NSPoint(x: inset, y: bounds.height - inset))
+        NSColor.white.withAlphaComponent(isHovered ? 0.98 : 0.72).setStroke()
+        cross.stroke()
+    }
+}
