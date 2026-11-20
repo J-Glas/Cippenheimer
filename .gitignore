@@ -1,0 +1,14 @@
+.build/
+dist/
+DerivedData/
+*.app/
+*.dmg
+*.zip
+*.p12
+*.key
+*.crt
+.env*
+opencode.json
+AGENTS.md
+.DS_Store
+.swiftpm/

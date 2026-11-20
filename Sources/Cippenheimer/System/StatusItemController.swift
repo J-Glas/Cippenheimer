@@ -1,0 +1,449 @@
+import AppKit
+import Foundation
+
+/// Owns the menu bar icon, its quick actions and the settings window.
+final class StatusItemController: NSObject {
+    /// Called when the user asks to open the clipboard drawer from the menu bar.
+    /// The app delegate uses this hook to remember the frontmost application first.
+    var onOpenDrawer: (() -> Void)?
+    var retentionManager: RetentionManager?
+
+    private let store: ClipboardStore
+    private let drawer: DrawerController
+    private let hotkeyManager: HotkeyManager
+    private var statusItem: NSStatusItem?
+    private var settingsWindow: NSWindow?
+    private weak var pauseMenuItem: NSMenuItem?
+    private weak var sensitiveMenuItem: NSMenuItem?
+    private weak var pauseCheckbox: NSButton?
+    private weak var sensitiveCheckbox: NSButton?
+    private weak var storageSummaryLabel: NSTextField?
+
+    init(store: ClipboardStore, drawer: DrawerController, hotkeyManager: HotkeyManager) {
+        self.store = store
+        self.drawer = drawer
+        self.hotkeyManager = hotkeyManager
+        super.init()
+    }
+
+    /// Installs the status item. Repeated calls are ignored.
+    func install() {
+        guard statusItem == nil else { return }
+
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        if let button = item.button {
+            if let image = NSImage(
+                systemSymbolName: "doc.on.clipboard",
+                accessibilityDescription: "Cippenheimer"
+            ) {
+                image.isTemplate = true
+                button.image = image
+            } else {
+                button.title = "PC"
+            }
+            button.toolTip = L10n.tr(L10nKey.statusItemToolTip)
+        }
+
+        let menu = NSMenu()
+        menu.delegate = self
+
+        addItem(to: menu, title: L10n.tr(L10nKey.openCippenheimer), action: #selector(openDrawer))
+        menu.addItem(.separator())
+
+        pauseMenuItem = addItem(to: menu, title: L10n.tr(L10nKey.pauseCapture), action: #selector(togglePause))
+
+        let privacyItem = addItem(
+            to: menu,
+            title: L10n.tr(L10nKey.ignorePasswordsAndSecrets),
+            action: #selector(toggleSensitiveFromMenu(_:))
+        )
+        sensitiveMenuItem = privacyItem
+
+        addItem(to: menu, title: L10n.tr(L10nKey.clearHistory), action: #selector(clearHistoryFromMenu))
+        addItem(to: menu, title: L10n.tr(L10nKey.revealDataFolder), action: #selector(revealStorage))
+
+        menu.addItem(.separator())
+        addItem(to: menu, title: L10n.tr(L10nKey.settings), action: #selector(openSettings), keyEquivalent: ",")
+        menu.addItem(.separator())
+        addItem(to: menu, title: L10n.tr(L10nKey.quitCippenheimer), action: #selector(quit), keyEquivalent: "q")
+
+        item.menu = menu
+        statusItem = item
+        syncMenuState()
+    }
+
+    /// Removes the status item and closes the settings window.
+    func remove() {
+        if let statusItem {
+            NSStatusBar.system.removeStatusItem(statusItem)
+        }
+        statusItem = nil
+
+        settingsWindow?.delegate = nil
+        settingsWindow?.close()
+        settingsWindow = nil
+        pauseCheckbox = nil
+        sensitiveCheckbox = nil
+        storageSummaryLabel = nil
+    }
+
+    // MARK: - Menu actions
+
+    @objc private func openDrawer() {
+        if let onOpenDrawer {
+            onOpenDrawer()
+        } else {
+            drawer.show()
+        }
+    }
+
+    @objc private func togglePause() {
+        store.isPaused.toggle()
+        syncMenuState()
+    }
+
+    @objc private func toggleSensitiveFromMenu(_ sender: NSMenuItem) {
+        store.ignoreSensitiveContent.toggle()
+        syncMenuState()
+        refreshStorageSummary()
+    }
+
+    @objc private func clearHistoryFromMenu() {
+        confirmClearHistory()
+    }
+
+    @objc private func revealStorage() {
+        try? AppPaths.ensureDirectory(store.storageDirectory)
+        NSWorkspace.shared.activateFileViewerSelecting([store.storageDirectory])
+    }
+
+    @objc private func openSettings() {
+        if let settingsWindow {
+            NSApp.activate()
+            settingsWindow.makeKeyAndOrderFront(nil)
+            refreshStorageSummary()
+            return
+        }
+
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 580, height: 720),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            backing: .buffered,
+            defer: false
+        )
+        window.title = L10n.tr(L10nKey.settingsTitle)
+        window.isReleasedWhenClosed = false
+        window.delegate = self
+        window.level = .floating
+        window.collectionBehavior = [.moveToActiveSpace]
+        window.contentView = makeSettingsView()
+        window.center()
+
+        settingsWindow = window
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
+    }
+
+    @objc private func togglePauseFromSettings(_ sender: NSButton) {
+        store.isPaused = sender.state == .on
+        syncMenuState()
+    }
+
+    @objc private func toggleSensitiveFromSettings(_ sender: NSButton) {
+        store.ignoreSensitiveContent = sender.state == .on
+        syncMenuState()
+        refreshStorageSummary()
+    }
+
+    @objc private func clearHistoryFromSettings() {
+        confirmClearHistory()
+    }
+
+    @objc private func openAccessibilitySettings() {
+        guard let url = URL(
+            string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+        ) else {
+            return
+        }
+        NSWorkspace.shared.open(url)
+    }
+
+    @objc private func quit() {
+        NSApp.terminate(nil)
+    }
+
+    // MARK: - Settings window
+
+    private func makeSettingsView() -> NSView {
+        let container = NSView()
+        let stack = NSStackView()
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 8
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(stack)
+
+        let heading = NSTextField(labelWithString: L10n.tr(L10nKey.settingsTitle))
+        heading.font = .systemFont(ofSize: 18, weight: .semibold)
+        stack.addArrangedSubview(heading)
+
+        let subtitle = NSTextField(labelWithString: L10n.tr(L10nKey.settingsSubtitle))
+        subtitle.textColor = .secondaryLabelColor
+        stack.addArrangedSubview(subtitle)
+
+        stack.addArrangedSubview(makeSectionTitle(L10n.tr(L10nKey.captureSection)))
+
+        let pause = NSButton(
+            checkboxWithTitle: L10n.tr(L10nKey.pauseClipboardCapture),
+            target: self,
+            action: #selector(togglePauseFromSettings(_:))
+        )
+        pause.state = store.isPaused ? .on : .off
+        pauseCheckbox = pause
+        stack.addArrangedSubview(pause)
+
+        let sensitive = NSButton(
+            checkboxWithTitle: L10n.tr(L10nKey.ignorePasswordsAndSensitiveContent),
+            target: self,
+            action: #selector(toggleSensitiveFromSettings(_:))
+        )
+        sensitive.state = store.ignoreSensitiveContent ? .on : .off
+        sensitiveCheckbox = sensitive
+        stack.addArrangedSubview(sensitive)
+
+        let privacyNote = makeWrappingNote(
+            L10n.tr(L10nKey.privacyNote)
+        )
+        stack.addArrangedSubview(privacyNote)
+        privacyNote.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+
+        stack.addArrangedSubview(makeSectionTitle(L10n.tr(L10nKey.dataSection)))
+        stack.addArrangedSubview(makeStorageRow())
+
+        let summary = NSTextField(labelWithString: storageSummaryText())
+        summary.font = .systemFont(ofSize: 11)
+        summary.textColor = .secondaryLabelColor
+        storageSummaryLabel = summary
+        stack.addArrangedSubview(summary)
+
+        let clearButton = NSButton(
+            title: L10n.tr(L10nKey.clearHistory),
+            target: self,
+            action: #selector(clearHistoryFromSettings)
+        )
+        clearButton.bezelStyle = .rounded
+        stack.addArrangedSubview(clearButton)
+
+        if let retentionManager {
+            let retentionView = retentionManager.makeSettingsView()
+            stack.addArrangedSubview(retentionView)
+            retentionView.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+        }
+
+        stack.addArrangedSubview(makeSectionTitle(L10n.tr(L10nKey.autoPasteSection)))
+
+        let trusted = PasteService.isAccessibilityTrusted
+        let autoRow = NSStackView(views: [
+            makeValueLabel(L10n.tr(L10nKey.statusLabel)),
+            makeValueLabel(trusted ? L10n.tr(L10nKey.enabledStatus) : L10n.tr(L10nKey.copyOnlyStatus))
+        ])
+        autoRow.orientation = .horizontal
+        autoRow.spacing = 10
+        autoRow.alignment = .firstBaseline
+        if let value = autoRow.views.last as? NSTextField {
+            value.textColor = trusted ? .systemGreen : .secondaryLabelColor
+        }
+        stack.addArrangedSubview(autoRow)
+
+        if !trusted {
+            let note = makeWrappingNote(
+                L10n.tr(L10nKey.autoPasteNote)
+            )
+            stack.addArrangedSubview(note)
+            note.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+
+            let accessibilityButton = NSButton(
+                title: L10n.tr(L10nKey.openAccessibilitySettings),
+                target: self,
+                action: #selector(openAccessibilitySettings)
+            )
+            accessibilityButton.bezelStyle = .rounded
+            stack.addArrangedSubview(accessibilityButton)
+        }
+
+        stack.addArrangedSubview(makeSectionTitle(L10n.tr(L10nKey.pinboardsSection)))
+        let pinboardNote = makeWrappingNote(
+            L10n.tr(L10nKey.pinboardsNote)
+        )
+        stack.addArrangedSubview(pinboardNote)
+        pinboardNote.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+
+        stack.addArrangedSubview(makeSectionTitle(L10n.tr(L10nKey.launchAtLogin)))
+        let launchAtLoginView = LaunchAtLoginSettingsView()
+        stack.addArrangedSubview(launchAtLoginView)
+        launchAtLoginView.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+
+        stack.addArrangedSubview(makeSectionTitle(L10n.tr(L10nKey.globalShortcut)))
+        let hotkeyRow = HotkeySettingsRowView(configuration: hotkeyManager.configuration)
+        hotkeyRow.onChange = { [weak self, weak hotkeyRow] configuration in
+            guard let self, let hotkeyRow else { return }
+            if self.hotkeyManager.rebind(to: configuration) {
+                hotkeyRow.setStatus(L10n.tr(L10nKey.hotkeyRegistered), isError: false)
+            } else {
+                hotkeyRow.apply(self.hotkeyManager.configuration)
+                hotkeyRow.setStatus(L10n.tr(L10nKey.hotkeyUnavailable), isError: true)
+            }
+        }
+        stack.addArrangedSubview(hotkeyRow)
+        hotkeyRow.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: container.topAnchor, constant: 22),
+            stack.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 24),
+            stack.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -24),
+            stack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -22)
+        ])
+
+        let scrollView = NSScrollView()
+        scrollView.hasVerticalScroller = true
+        scrollView.autohidesScrollers = true
+        scrollView.drawsBackground = false
+        scrollView.borderType = .noBorder
+        scrollView.documentView = container
+        container.translatesAutoresizingMaskIntoConstraints = false
+        container.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor).isActive = true
+        return scrollView
+    }
+
+    private func makeSectionTitle(_ text: String) -> NSTextField {
+        let label = NSTextField(labelWithString: text)
+        label.font = .systemFont(ofSize: 11, weight: .bold)
+        label.textColor = .secondaryLabelColor
+        return label
+    }
+
+    private func makeValueLabel(_ text: String) -> NSTextField {
+        let label = NSTextField(labelWithString: text)
+        label.font = .systemFont(ofSize: 12)
+        return label
+    }
+
+    private func makeWrappingNote(_ text: String) -> NSTextField {
+        let label = NSTextField(wrappingLabelWithString: text)
+        label.font = .systemFont(ofSize: 11)
+        label.textColor = .secondaryLabelColor
+        label.maximumNumberOfLines = 4
+        return label
+    }
+
+    private func makeStorageRow() -> NSView {
+        let path = (store.storageDirectory.path as NSString).abbreviatingWithTildeInPath
+        let label = NSTextField(labelWithString: path)
+        label.font = .systemFont(ofSize: 12)
+        label.textColor = .secondaryLabelColor
+        label.lineBreakMode = .byTruncatingMiddle
+        label.maximumNumberOfLines = 1
+        label.isSelectable = true
+        label.toolTip = store.storageDirectory.path
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+
+        let revealButton = NSButton(
+            title: L10n.tr(L10nKey.revealButton),
+            target: self,
+            action: #selector(revealStorage)
+        )
+        revealButton.bezelStyle = .rounded
+        revealButton.setContentHuggingPriority(.required, for: .horizontal)
+
+        let row = NSStackView(views: [label, revealButton])
+        row.orientation = .horizontal
+        row.spacing = 10
+        row.alignment = .centerY
+        row.translatesAutoresizingMaskIntoConstraints = false
+        row.widthAnchor.constraint(equalToConstant: 520).isActive = true
+        return row
+    }
+
+    private func storageSummaryText() -> String {
+        let pinnedCount = store.items.filter(\.isPinned).count
+        return L10n.format(
+            L10nKey.storageSummary,
+            store.items.count,
+            pinnedCount,
+            store.pinboards.count
+        )
+    }
+
+    private func refreshStorageSummary() {
+        storageSummaryLabel?.stringValue = storageSummaryText()
+        sensitiveCheckbox?.state = store.ignoreSensitiveContent ? .on : .off
+        pauseCheckbox?.state = store.isPaused ? .on : .off
+    }
+
+    // MARK: - Destructive actions
+
+    private func confirmClearHistory() {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = L10n.tr(L10nKey.clearClipboardHistoryTitle)
+        alert.informativeText = L10n.tr(L10nKey.clearClipboardHistoryMessage)
+        alert.addButton(withTitle: L10n.tr(L10nKey.clearAll))
+        alert.addButton(withTitle: L10n.tr(L10nKey.keepPinned))
+        alert.addButton(withTitle: L10n.tr(L10nKey.cancel))
+
+        NSApp.activate()
+        let response = alert.runModal()
+        switch response {
+        case .alertFirstButtonReturn:
+            store.clearHistory(keepPinned: false)
+        case .alertSecondButtonReturn:
+            store.clearHistory(keepPinned: true)
+        default:
+            return
+        }
+        refreshStorageSummary()
+    }
+
+    // MARK: - Helpers
+
+    @discardableResult
+    private func addItem(
+        to menu: NSMenu,
+        title: String,
+        action: Selector,
+        keyEquivalent: String = ""
+    ) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: action, keyEquivalent: keyEquivalent)
+        item.target = self
+        menu.addItem(item)
+        return item
+    }
+
+    private func syncMenuState() {
+        pauseMenuItem?.title = store.isPaused
+            ? L10n.tr(L10nKey.resumeCapture)
+            : L10n.tr(L10nKey.pauseCapture)
+        sensitiveMenuItem?.state = store.ignoreSensitiveContent ? .on : .off
+        pauseCheckbox?.state = store.isPaused ? .on : .off
+        sensitiveCheckbox?.state = store.ignoreSensitiveContent ? .on : .off
+    }
+}
+
+extension StatusItemController: NSMenuDelegate {
+    func menuWillOpen(_ menu: NSMenu) {
+        syncMenuState()
+    }
+}
+
+extension StatusItemController: NSWindowDelegate {
+    func windowWillClose(_ notification: Notification) {
+        guard let closing = notification.object as? NSWindow, closing === settingsWindow else {
+            return
+        }
+        settingsWindow = nil
+        pauseCheckbox = nil
+        sensitiveCheckbox = nil
+        storageSummaryLabel = nil
+    }
+}

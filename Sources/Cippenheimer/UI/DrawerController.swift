@@ -1,0 +1,961 @@
+import AppKit
+import QuartzCore
+
+/// Bottom overlay drawer that presents clipboard history as horizontal cards.
+final class DrawerController: NSObject {
+    var onSelect: ((ClipboardItem) -> Void)?
+    var onClose: (() -> Void)?
+
+    private(set) var isVisible = false
+
+    private let store: ClipboardStore
+    private let tagStore: TagStore
+    private let smartFilterStore: SmartFilterStore
+    private let selection = MultiSelectionCoordinator()
+    private let contentView = DrawerContentView()
+    private var panel: DrawerPanel?
+    private var localKeyMonitor: Any?
+    private var selectedPinboardID: UUID?
+    private var selectedItemID: UUID?
+    private var currentItems: [ClipboardItem] = []
+    private var filterBar: ClipboardFilterBarView?
+    private var bulkActionBar: BulkActionBarView?
+    private var tagPopover: NSPopover?
+    private var animationToken = 0
+
+    private static let layoutModeDefaultsKey = "Cippenheimer.drawerLayoutMode"
+
+    private static let pinboardPalette: [(name: String, hex: String)] = [
+        (L10n.tr(L10nKey.colorRed), "#FF6B6B"),
+        (L10n.tr(L10nKey.colorTeal), "#4ECDC4"),
+        (L10n.tr(L10nKey.colorIndigo), "#5567FF"),
+        (L10n.tr(L10nKey.colorAmber), "#FFB84D"),
+        (L10n.tr(L10nKey.colorPurple), "#9B5DE5"),
+        (L10n.tr(L10nKey.colorBlue), "#00BBF9"),
+        (L10n.tr(L10nKey.colorPink), "#F15BB5"),
+        (L10n.tr(L10nKey.colorGreen), "#00C896"),
+        (L10n.tr(L10nKey.colorOrange), "#FF8C42"),
+        (L10n.tr(L10nKey.colorPeriwinkle), "#6C7BFF")
+    ]
+
+    /// Actual panel frame, or `.zero` before the panel has been created.
+    var frame: NSRect {
+        panel?.frame ?? .zero
+    }
+
+    /// The underlying panel, exposed for diagnostics and tests.
+    var panelObject: NSPanel? {
+        panel
+    }
+
+    init(store: ClipboardStore) {
+        self.store = store
+        self.tagStore = TagStore(storageDirectory: store.storageDirectory)
+        self.smartFilterStore = SmartFilterStore(storageDirectory: store.storageDirectory)
+        super.init()
+        contentView.layoutMode = Self.storedLayoutMode
+        setupFiltering()
+        setupBulkActions()
+        wireContentView()
+        tagStore.onChange = { [weak self] in
+            self?.refresh()
+        }
+        refresh()
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(screenParametersDidChange),
+            name: NSApplication.didChangeScreenParametersNotification,
+            object: nil
+        )
+    }
+
+    deinit {
+        removeLocalKeyMonitor()
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    // MARK: - Public API
+
+    func show() {
+        animationToken += 1
+        let panel = ensurePanel()
+        layoutPanel(panel)
+
+        // Rebuild the card list from the current store state before presenting.
+        refresh()
+
+        guard let effect = panel.contentView else { return }
+
+        contentView.autoresizingMask = [.width, .height]
+        contentView.frame = effect.bounds
+        contentView.needsLayout = true
+        contentView.layoutSubtreeIfNeeded()
+
+        panel.alphaValue = 0
+        contentView.frame = effect.bounds.offsetBy(dx: 0, dy: -DrawerTheme.panelSlideDistance)
+
+        panel.orderFrontRegardless()
+        panel.makeKey()
+        isVisible = true
+        installLocalKeyMonitor()
+
+        contentView.focusSearch()
+        AccessibilityConfigurator.configureDrawer(root: contentView)
+
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = DrawerTheme.animationDuration
+            context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            context.allowsImplicitAnimation = true
+            panel.animator().alphaValue = 1
+            self.contentView.animator().frame = effect.bounds
+        }
+    }
+
+    func hide() {
+        removeLocalKeyMonitor()
+        contentView.dismissQuickPreview()
+
+        guard isVisible else {
+            panel?.orderOut(nil)
+            panel?.alphaValue = 1
+            if let effect = panel?.contentView {
+                contentView.frame = effect.bounds
+            }
+            return
+        }
+
+        isVisible = false
+        animationToken += 1
+        let token = animationToken
+
+        guard let panel else {
+            onClose?()
+            return
+        }
+
+        if let effect = panel.contentView {
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = DrawerTheme.animationDuration
+                context.timingFunction = CAMediaTimingFunction(name: .easeIn)
+                context.allowsImplicitAnimation = true
+                panel.animator().alphaValue = 0
+                self.contentView.animator().frame =
+                    effect.bounds.offsetBy(dx: 0, dy: -DrawerTheme.panelSlideDistance)
+            } completionHandler: { [weak self, weak panel] in
+                guard let self, let panel, self.animationToken == token else { return }
+                panel.orderOut(nil)
+                panel.alphaValue = 1
+                if let effect = panel.contentView {
+                    self.contentView.frame = effect.bounds
+                }
+            }
+        } else {
+            panel.orderOut(nil)
+        }
+
+        onClose?()
+    }
+
+    func toggle() {
+        if isVisible {
+            hide()
+        } else {
+            show()
+        }
+    }
+
+    func refresh() {
+        if let active = selectedPinboardID,
+           !store.pinboards.contains(where: { $0.id == active }) {
+            selectedPinboardID = nil
+        }
+
+        filterBar?.setPinboardID(selectedPinboardID)
+        var query = filterBar?.query ?? ClipboardQuery()
+        query.searchText = contentView.searchText
+        query.pinboardID = selectedPinboardID
+        filterBar?.query = query
+        filterBar?.configure(items: store.items, tags: tagStore.tags)
+
+        let items = filterBar != nil
+            ? ClipboardFilterEngine.filter(items: store.items, query: query, tags: tagStore)
+            : store.filteredItems(pinboardID: selectedPinboardID, query: contentView.searchText)
+        currentItems = items
+
+        selection.prune(to: items.map(\.id))
+
+        if let selected = selectedItemID, !items.contains(where: { $0.id == selected }) {
+            selectedItemID = nil
+        }
+        if selectedItemID == nil, let first = items.first {
+            selectedItemID = first.id
+            selection.selectOnly(first.id)
+        } else if selection.isEmpty, let selectedItemID {
+            selection.selectOnly(selectedItemID)
+        }
+
+        let index: Int
+        if let selectedItemID, let selectedIndex = items.firstIndex(where: { $0.id == selectedItemID }) {
+            index = selectedIndex
+        } else {
+            index = items.isEmpty ? -1 : 0
+        }
+
+        contentView.reload(
+            pinboards: store.pinboards,
+            activePinboardID: selectedPinboardID,
+            items: items,
+            selectedIndex: index,
+            selectedIDs: selection.selectedIDs
+        )
+        updateBulkActions()
+    }
+
+    // MARK: - Wiring
+
+    private func setupFiltering() {
+        let bar = ClipboardFilterBarView(tagStore: tagStore, smartFilterStore: smartFilterStore)
+        bar.onQueryChanged = { [weak self] _ in
+            self?.refresh()
+        }
+        bar.onSmartFilterApplied = { [weak self] _ in
+            self?.refresh()
+        }
+        bar.onRequestTagManager = { [weak self] in
+            guard let self else { return }
+            self.presentTagEditorForPrimary(from: self.filterBar)
+        }
+        contentView.installFilterBar(bar)
+        filterBar = bar
+    }
+
+    private func setupBulkActions() {
+        let bar = BulkActionBarView()
+        bar.onCopy = { [weak self] in
+            self?.copySelection()
+        }
+        bar.onTag = { [weak self] in
+            self?.presentBulkTagMenu()
+        }
+        bar.onDelete = { [weak self] in
+            self?.deleteSelectionWithConfirmation()
+        }
+        contentView.installBulkActionBar(bar)
+        bulkActionBar = bar
+    }
+
+    private func updateBulkActions() {
+        let count = selection.selectedCount
+        bulkActionBar?.updateSelectionCount(count > 1 ? count : 0)
+        contentView.setBulkActionsVisible(count > 1)
+    }
+
+    private func wireContentView() {
+        contentView.onPinboardSelected = { [weak self] pinboardID in
+            guard let self else { return }
+            self.selectedPinboardID = pinboardID
+            self.selectedItemID = nil
+            self.selection.clear()
+            // Switching boards starts a fresh view of that board.
+            self.contentView.clearSearch()
+            self.refresh()
+        }
+        contentView.onAddPinboard = { [weak self] in
+            self?.addPinboard()
+        }
+        contentView.onManagePinboards = { [weak self] anchor in
+            guard let self else { return }
+            self.presentPinboardMenu(
+                pinboardID: self.selectedPinboardID,
+                anchor: anchor,
+                event: nil
+            )
+        }
+        contentView.onPinboardContextMenu = { [weak self] pinboardID, anchor, event in
+            guard let self else { return }
+            // Keep the existing tab view alive while the context menu is anchored to it.
+            self.presentPinboardMenu(
+                pinboardID: pinboardID,
+                anchor: anchor,
+                event: event
+            )
+        }
+        contentView.onQueryChanged = { [weak self] _ in
+            self?.refresh()
+        }
+        contentView.onCardClicked = { [weak self] index, clickCount, modifiers in
+            guard let self, index >= 0, index < self.currentItems.count else { return }
+            let clickedID = self.currentItems[index].id
+            let visibleIDs = self.currentItems.map(\.id)
+            let isPlainClickOnExistingSelection = modifiers.isEmpty
+                && self.selection.selectedCount > 1
+                && self.selection.isSelected(clickedID)
+            if !isPlainClickOnExistingSelection {
+                self.selection.handleClick(
+                    itemID: clickedID,
+                    visibleIDs: visibleIDs,
+                    modifiers: modifiers
+                )
+            }
+            self.selectedItemID = clickedID
+            let primary = self.currentItems.firstIndex(where: { $0.id == clickedID }) ?? index
+            self.contentView.setSelection(ids: self.selection.selectedIDs, primaryIndex: primary)
+            self.updateBulkActions()
+            if clickCount >= 2 {
+                self.activate(index: index)
+            }
+        }
+        contentView.onCardActivated = { [weak self] index in
+            self?.activate(index: index)
+        }
+        contentView.onCardContextMenu = { [weak self] index, event in
+            self?.presentItemContextMenu(index: index, event: event)
+        }
+        contentView.onLayoutModeChanged = { mode in
+            UserDefaults.standard.set(mode.rawValue, forKey: Self.layoutModeDefaultsKey)
+        }
+    }
+
+    private static var storedLayoutMode: DrawerLayoutMode {
+        guard let raw = UserDefaults.standard.string(forKey: layoutModeDefaultsKey),
+              let mode = DrawerLayoutMode(rawValue: raw) else {
+            return .grid
+        }
+        return mode
+    }
+
+    private func addPinboard() {
+        var number = store.pinboards.count + 1
+        let existingNames = Set(store.pinboards.map(\.name))
+        while existingNames.contains("Pinboard \(number)") {
+            number += 1
+        }
+        let color = Self.pinboardPalette[(number - 1) % Self.pinboardPalette.count].hex
+        let pinboard = store.addPinboard(name: "Pinboard \(number)", colorHex: color)
+        selectedPinboardID = pinboard.id
+        selectedItemID = nil
+        refresh()
+    }
+
+    // MARK: - Pinboard management
+
+    /// Builds the overflow menu. Kept separate from presentation so it can be inspected.
+    func makePinboardMenu(pinboardID: UUID?) -> NSMenu {
+        let menu = NSMenu()
+
+        let newItem = NSMenuItem(
+            title: L10n.tr(L10nKey.newPinboard),
+            action: #selector(createPinboardAction),
+            keyEquivalent: ""
+        )
+        newItem.target = self
+        menu.addItem(newItem)
+
+        if let pinboardID,
+           let pinboard = store.pinboards.first(where: { $0.id == pinboardID }) {
+            menu.addItem(.separator())
+
+            let renameItem = NSMenuItem(
+                title: L10n.format(L10nKey.renamePinboardPattern, pinboard.name),
+                action: #selector(renamePinboardAction(_:)),
+                keyEquivalent: ""
+            )
+            renameItem.target = self
+            renameItem.representedObject = pinboard.id.uuidString
+            menu.addItem(renameItem)
+
+            let colorItem = NSMenuItem(title: L10n.tr(L10nKey.changeColor), action: nil, keyEquivalent: "")
+            let colorMenu = NSMenu()
+            for entry in Self.pinboardPalette {
+                let item = NSMenuItem(
+                    title: entry.name,
+                    action: #selector(changePinboardColorAction(_:)),
+                    keyEquivalent: ""
+                )
+                item.target = self
+                item.representedObject = ["id": pinboard.id.uuidString, "hex": entry.hex]
+                item.image = DrawerTheme.dotImage(color: HexColor.nsColor(entry.hex), diameter: 10)
+                if pinboard.colorHex.caseInsensitiveCompare(entry.hex) == .orderedSame {
+                    item.state = .on
+                }
+                colorMenu.addItem(item)
+            }
+            colorItem.submenu = colorMenu
+            menu.addItem(colorItem)
+
+            menu.addItem(.separator())
+            let deleteItem = NSMenuItem(
+                title: L10n.format(L10nKey.deletePinboardPattern, pinboard.name),
+                action: #selector(deletePinboardAction(_:)),
+                keyEquivalent: ""
+            )
+            deleteItem.target = self
+            deleteItem.representedObject = pinboard.id.uuidString
+            menu.addItem(deleteItem)
+        } else {
+            menu.addItem(.separator())
+            let hint = NSMenuItem(
+                title: L10n.tr(L10nKey.selectPinboardHint),
+                action: nil,
+                keyEquivalent: ""
+            )
+            hint.isEnabled = false
+            menu.addItem(hint)
+        }
+
+        menu.addItem(.separator())
+        let clearItem = NSMenuItem(
+            title: L10n.tr(L10nKey.clearAllHistory),
+            action: #selector(clearAllHistoryAction),
+            keyEquivalent: ""
+        )
+        clearItem.target = self
+        clearItem.image = DrawerTheme.symbol("trash", size: 12, weight: .regular)
+        menu.addItem(clearItem)
+
+        return menu
+    }
+
+    private func presentPinboardMenu(
+        pinboardID: UUID?,
+        anchor: NSView,
+        event: NSEvent?
+    ) {
+        let menu = makePinboardMenu(pinboardID: pinboardID)
+        if let event {
+            NSMenu.popUpContextMenu(menu, with: event, for: anchor)
+        } else {
+            let point = NSPoint(x: anchor.bounds.minX, y: anchor.bounds.maxY + 2)
+            menu.popUp(positioning: nil, at: point, in: anchor)
+        }
+    }
+
+    @objc private func createPinboardAction() {
+        addPinboard()
+    }
+
+    @objc private func renamePinboardAction(_ sender: NSMenuItem) {
+        guard let idString = sender.representedObject as? String,
+              let pinboardID = UUID(uuidString: idString),
+              let pinboard = store.pinboards.first(where: { $0.id == pinboardID }) else {
+            return
+        }
+
+        let alert = NSAlert()
+        alert.messageText = L10n.tr(L10nKey.renamePinboardTitle)
+        alert.informativeText = L10n.format(L10nKey.renamePinboardMessage, pinboard.name)
+        alert.addButton(withTitle: L10n.tr(L10nKey.rename))
+        alert.addButton(withTitle: L10n.tr(L10nKey.cancel))
+
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
+        field.stringValue = pinboard.name
+        alert.accessoryView = field
+
+        guard runAlert(alert) == .alertFirstButtonReturn else { return }
+        let name = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return }
+        store.renamePinboard(id: pinboardID, to: name)
+        refresh()
+    }
+
+    @objc private func changePinboardColorAction(_ sender: NSMenuItem) {
+        guard let payload = sender.representedObject as? [String: String],
+              let idString = payload["id"],
+              let pinboardID = UUID(uuidString: idString),
+              let colorHex = payload["hex"] else {
+            return
+        }
+        store.setPinboardColor(id: pinboardID, colorHex: colorHex)
+        refresh()
+    }
+
+    @objc private func clearAllHistoryAction() {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = L10n.tr(L10nKey.clearAllHistoryTitle)
+        alert.informativeText = L10n.tr(L10nKey.clearAllHistoryMessage)
+        alert.addButton(withTitle: L10n.tr(L10nKey.clearAll))
+        alert.addButton(withTitle: L10n.tr(L10nKey.cancel))
+
+        guard runAlert(alert) == .alertFirstButtonReturn else { return }
+        store.clearHistory(keepPinned: false)
+        selectedItemID = nil
+        refresh()
+    }
+
+    @objc private func deletePinboardAction(_ sender: NSMenuItem) {
+        guard let idString = sender.representedObject as? String,
+              let pinboardID = UUID(uuidString: idString),
+              let pinboard = store.pinboards.first(where: { $0.id == pinboardID }) else {
+            return
+        }
+
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = L10n.tr(L10nKey.deletePinboardTitle)
+        alert.informativeText = L10n.format(L10nKey.deletePinboardMessage, pinboard.name)
+        alert.addButton(withTitle: L10n.tr(L10nKey.delete))
+        alert.addButton(withTitle: L10n.tr(L10nKey.cancel))
+
+        guard runAlert(alert) == .alertFirstButtonReturn else { return }
+        if selectedPinboardID == pinboardID {
+            selectedPinboardID = nil
+        }
+        store.deletePinboard(id: pinboardID)
+        refresh()
+    }
+
+    /// Runs a modal alert from the non-activating drawer and restores key focus.
+    private func runAlert(_ alert: NSAlert) -> NSApplication.ModalResponse {
+        NSApp.activate()
+        let response = alert.runModal()
+        panel?.makeKey()
+        return response
+    }
+
+    // MARK: - Multi-selection, tags and item actions
+
+    private func copySelection() {
+        guard selection.copySelected(from: currentItems, store: store) else { return }
+        // The pasteboard now contains all selected items; keep the drawer open.
+    }
+
+    private func deleteSelectionWithConfirmation() {
+        let count = selection.selectedCount
+        guard count > 0 else { return }
+
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = count == 1
+            ? L10n.tr(L10nKey.deleteSelectedItemTitle)
+            : L10n.format(L10nKey.deleteSelectedItemsTitle, count)
+        alert.informativeText = L10n.tr(L10nKey.deleteSelectedMessage)
+        alert.addButton(withTitle: L10n.tr(L10nKey.delete))
+        alert.addButton(withTitle: L10n.tr(L10nKey.cancel))
+
+        guard runAlert(alert) == .alertFirstButtonReturn else { return }
+        selection.deleteSelected(from: store)
+        selectedItemID = nil
+        refresh()
+    }
+
+    private func presentBulkTagMenu() {
+        guard let anchor = bulkActionBar, selection.selectedCount > 0 else { return }
+
+        let menu = NSMenu()
+        if tagStore.tags.isEmpty {
+            let create = NSMenuItem(
+                title: L10n.tr(L10nKey.createTag),
+                action: #selector(createTagForSelection),
+                keyEquivalent: ""
+            )
+            create.target = self
+            menu.addItem(create)
+        } else {
+            for tag in tagStore.tags {
+                let item = NSMenuItem(
+                    title: tag.name,
+                    action: #selector(applyBulkTag(_:)),
+                    keyEquivalent: ""
+                )
+                item.target = self
+                item.representedObject = tag.id.uuidString
+                item.image = DrawerTheme.dotImage(
+                    color: HexColor.nsColor(tag.colorHex),
+                    diameter: 9
+                )
+                menu.addItem(item)
+            }
+            menu.addItem(.separator())
+            let manage = NSMenuItem(
+                title: L10n.tr(L10nKey.manageTags),
+                action: #selector(manageTagsForSelection),
+                keyEquivalent: ""
+            )
+            manage.target = self
+            menu.addItem(manage)
+        }
+
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: 0), in: anchor)
+    }
+
+    @objc private func applyBulkTag(_ sender: NSMenuItem) {
+        guard let idString = sender.representedObject as? String,
+              let tagID = UUID(uuidString: idString) else {
+            return
+        }
+        selection.forEachSelected(in: currentItems) { item in
+            tagStore.assign(tagID, to: item.id)
+        }
+        refresh()
+    }
+
+    @objc private func createTagForSelection() {
+        presentTagEditorForPrimary(from: bulkActionBar)
+    }
+
+    @objc private func manageTagsForSelection() {
+        presentTagEditorForPrimary(from: bulkActionBar)
+    }
+
+    private func presentTagEditorForPrimary(from anchor: NSView?) {
+        let itemID = selectedItemID
+            ?? selection.selectedItems(from: currentItems).first?.id
+            ?? currentItems.first?.id
+        guard let itemID else { return }
+        presentTagEditor(itemID: itemID, from: anchor ?? contentView)
+    }
+
+    private func presentTagEditor(itemID: UUID, from anchor: NSView) {
+        tagPopover?.close()
+
+        let editor = TagEditorView(tagStore: tagStore, itemID: itemID)
+        editor.frame = NSRect(x: 0, y: 0, width: 300, height: 240)
+        editor.onTagsChanged = { [weak self] in
+            self?.refresh()
+        }
+
+        let controller = NSViewController()
+        controller.view = editor
+
+        let popover = NSPopover()
+        popover.behavior = .transient
+        popover.contentSize = NSSize(width: 300, height: 240)
+        popover.contentViewController = controller
+        popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
+        tagPopover = popover
+    }
+
+    private func presentItemContextMenu(index: Int, event: NSEvent) {
+        guard index >= 0, index < currentItems.count else { return }
+        let item = currentItems[index]
+
+        let menu = NSMenu()
+
+        let copyItem = NSMenuItem(
+            title: L10n.tr(L10nKey.copy),
+            action: #selector(copyItemFromMenu(_:)),
+            keyEquivalent: ""
+        )
+        copyItem.target = self
+        copyItem.representedObject = item.id.uuidString
+        menu.addItem(copyItem)
+
+        let copyPlain = NSMenuItem(
+            title: L10n.tr(L10nKey.copyAsPlainText),
+            action: #selector(copyItemAsPlainText(_:)),
+            keyEquivalent: ""
+        )
+        copyPlain.target = self
+        copyPlain.representedObject = item.id.uuidString
+        menu.addItem(copyPlain)
+
+        menu.addItem(.separator())
+        let tagsItem = NSMenuItem(
+            title: L10n.tr(L10nKey.tags),
+            action: #selector(tagItemFromMenu(_:)),
+            keyEquivalent: ""
+        )
+        tagsItem.target = self
+        tagsItem.representedObject = item.id.uuidString
+        menu.addItem(tagsItem)
+
+        let deleteItem = NSMenuItem(
+            title: L10n.tr(L10nKey.delete),
+            action: #selector(deleteItemFromMenu(_:)),
+            keyEquivalent: ""
+        )
+        deleteItem.target = self
+        deleteItem.representedObject = item.id.uuidString
+        menu.addItem(deleteItem)
+
+        NSMenu.popUpContextMenu(menu, with: event, for: contentView)
+    }
+
+    @objc private func copyItemFromMenu(_ sender: NSMenuItem) {
+        guard let idString = sender.representedObject as? String,
+              let id = UUID(uuidString: idString),
+              let item = currentItems.first(where: { $0.id == id }) else {
+            return
+        }
+        ClipboardPasteboardWriter.write([item])
+        store.noteOwnWrite(changeCount: NSPasteboard.general.changeCount)
+    }
+
+    @objc private func copyItemAsPlainText(_ sender: NSMenuItem) {
+        guard let idString = sender.representedObject as? String,
+              let id = UUID(uuidString: idString),
+              let item = currentItems.first(where: { $0.id == id }) else {
+            return
+        }
+        let text: String
+        switch item.kind {
+        case .url:
+            text = item.urlString ?? item.text ?? ""
+        case .file:
+            text = item.filePaths.joined(separator: "\n")
+        default:
+            text = item.text ?? item.previewText
+        }
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+        store.noteOwnWrite(changeCount: pasteboard.changeCount)
+    }
+
+    @objc private func tagItemFromMenu(_ sender: NSMenuItem) {
+        guard let idString = sender.representedObject as? String,
+              let id = UUID(uuidString: idString) else {
+            return
+        }
+        presentTagEditor(itemID: id, from: contentView)
+    }
+
+    @objc private func deleteItemFromMenu(_ sender: NSMenuItem) {
+        guard let idString = sender.representedObject as? String,
+              let id = UUID(uuidString: idString),
+              let item = currentItems.first(where: { $0.id == id }) else {
+            return
+        }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = L10n.tr(L10nKey.deleteItemTitle)
+        alert.informativeText = L10n.format(L10nKey.deleteItemMessage, item.displayTitle)
+        alert.addButton(withTitle: L10n.tr(L10nKey.delete))
+        alert.addButton(withTitle: L10n.tr(L10nKey.cancel))
+        guard runAlert(alert) == .alertFirstButtonReturn else { return }
+        store.deleteItem(id: id)
+        selectedItemID = nil
+        selection.clear()
+        refresh()
+    }
+
+    // MARK: - Selection
+
+    private var selectedIndex: Int {
+        guard !currentItems.isEmpty else { return -1 }
+        guard let selectedItemID else { return 0 }
+        return currentItems.firstIndex(where: { $0.id == selectedItemID }) ?? 0
+    }
+
+    private func select(index: Int, scroll: Bool) {
+        guard !currentItems.isEmpty else { return }
+        let clamped = min(max(index, 0), currentItems.count - 1)
+        selectedItemID = currentItems[clamped].id
+        selection.selectOnly(currentItems[clamped].id)
+        contentView.setSelection(ids: selection.selectedIDs, primaryIndex: clamped)
+        updateBulkActions()
+        if scroll {
+            contentView.setSelectedIndex(clamped, scroll: true)
+        }
+    }
+
+    private func moveSelection(by delta: Int) {
+        guard !currentItems.isEmpty else { return }
+        let current = selectedIndex
+        let next = min(max(current + delta, 0), currentItems.count - 1)
+        select(index: next, scroll: true)
+    }
+
+    private func activate(index: Int) {
+        guard index >= 0, index < currentItems.count else { return }
+        select(index: index, scroll: true)
+        onSelect?(currentItems[index])
+    }
+
+    private func activateSelected() {
+        let index = selectedIndex
+        guard index >= 0, index < currentItems.count else { return }
+        onSelect?(currentItems[index])
+    }
+
+    private func selectedItem() -> ClipboardItem? {
+        let index = selectedIndex
+        guard index >= 0, index < currentItems.count else { return nil }
+        return currentItems[index]
+    }
+
+    private func toggleQuickPreview() {
+        if contentView.isQuickPreviewVisible {
+            contentView.dismissQuickPreview()
+        } else {
+            contentView.showQuickPreview(for: selectedItem())
+        }
+    }
+
+    // MARK: - Keyboard
+
+    private func installLocalKeyMonitor() {
+        guard localKeyMonitor == nil else { return }
+        localKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self, self.isVisible, self.panel?.isKeyWindow == true else { return event }
+            return self.handleKeyEvent(event) ? nil : event
+        }
+    }
+
+    private func removeLocalKeyMonitor() {
+        if let localKeyMonitor {
+            NSEvent.removeMonitor(localKeyMonitor)
+            self.localKeyMonitor = nil
+        }
+    }
+
+    private var isSearchFieldFocused: Bool {
+        contentView.isSearchFieldFirstResponder(panel?.firstResponder)
+    }
+
+    /// Returns `true` when the event was consumed by the drawer.
+    private func handleKeyEvent(_ event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+
+        if event.keyCode == 53 { // Escape
+            if selection.selectedCount > 0 {
+                selection.clear()
+                contentView.setSelection(ids: [], primaryIndex: selectedIndex)
+                updateBulkActions()
+                return true
+            }
+            hide()
+            return true
+        }
+
+        if flags.contains(.command) {
+            let characters = event.charactersIgnoringModifiers?.lowercased()
+
+            if characters == "a", !isSearchFieldFocused {
+                selection.selectAll(visibleIDs: currentItems.map(\.id))
+                contentView.setSelection(ids: selection.selectedIDs, primaryIndex: selectedIndex)
+                updateBulkActions()
+                return true
+            }
+
+            if characters == "c", !isSearchFieldFocused {
+                copySelection()
+                return true
+            }
+
+            if let characters,
+               characters.count == 1,
+               let digit = Int(characters),
+               digit >= 1,
+               digit <= 9 {
+                activate(index: digit - 1)
+                return true
+            }
+            return false
+        }
+
+        // Do not swallow text entry shortcuts belonging to the search field.
+        if flags.contains(.control) || flags.contains(.option) {
+            return false
+        }
+
+        switch event.keyCode {
+        case 123: // Left arrow
+            moveSelection(by: -1)
+            return true
+        case 124: // Right arrow
+            moveSelection(by: 1)
+            return true
+        case 126: // Up arrow
+            moveSelection(by: -1)
+            return true
+        case 125: // Down arrow
+            moveSelection(by: 1)
+            return true
+        case 36, 76: // Return / keypad Enter
+            activateSelected()
+            return true
+        case 49: // Space
+            // While searching, a space belongs to the query unless it is empty.
+            if isSearchFieldFocused && !contentView.searchText.isEmpty {
+                return false
+            }
+            toggleQuickPreview()
+            return true
+        case 51, 117: // Delete / Forward Delete
+            if isSearchFieldFocused { return false }
+            deleteSelectionWithConfirmation()
+            return true
+        default:
+            return false
+        }
+    }
+
+    // MARK: - Panel
+
+    private func ensurePanel() -> DrawerPanel {
+        if let panel {
+            return panel
+        }
+
+        let panel = DrawerPanel(
+            contentRect: .zero,
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
+        )
+        panel.level = .floating
+        panel.isFloatingPanel = true
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        panel.hidesOnDeactivate = false
+        panel.backgroundColor = .clear
+        panel.isOpaque = false
+        panel.hasShadow = true
+        panel.isReleasedWhenClosed = false
+        panel.animationBehavior = .none
+        panel.isMovableByWindowBackground = false
+        panel.tabbingMode = .disallowed
+
+        let effect = NSVisualEffectView()
+        effect.material = .hudWindow
+        effect.blendingMode = .behindWindow
+        effect.state = .active
+        effect.wantsLayer = true
+        effect.layer?.cornerRadius = DrawerTheme.panelCornerRadius
+        effect.layer?.maskedCorners = [
+            .layerMinXMinYCorner, .layerMaxXMinYCorner,
+            .layerMinXMaxYCorner, .layerMaxXMaxYCorner
+        ]
+        effect.layer?.masksToBounds = true
+        effect.layer?.borderWidth = 1
+        effect.layer?.borderColor = NSColor.white.withAlphaComponent(0.14).cgColor
+        effect.autoresizingMask = [.width, .height]
+        panel.contentView = effect
+
+        contentView.autoresizingMask = [.width, .height]
+        contentView.frame = effect.bounds
+        effect.addSubview(contentView)
+
+        panel.onKeyDown = { [weak self] event in
+            self?.handleKeyEvent(event) ?? false
+        }
+
+        self.panel = panel
+        return panel
+    }
+
+    private func layoutPanel(_ panel: DrawerPanel) {
+        guard let screen = NSScreen.main ?? NSScreen.screens.first else { return }
+        let visible = screen.visibleFrame
+        let width = max(DrawerTheme.minimumPanelWidth, visible.width - 48)
+        let height = DrawerTheme.panelHeight
+        let origin = NSPoint(
+            x: visible.midX - width / 2,
+            y: visible.minY + DrawerTheme.bottomInset
+        )
+        panel.setFrame(
+            NSRect(origin: origin, size: NSSize(width: width, height: height)),
+            display: false
+        )
+    }
+
+    @objc private func screenParametersDidChange() {
+        guard isVisible, let panel else { return }
+        layoutPanel(panel)
+        if let effect = panel.contentView {
+            contentView.frame = effect.bounds
+            contentView.needsLayout = true
+        }
+    }
+}

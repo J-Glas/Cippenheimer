@@ -1,0 +1,105 @@
+import AppKit
+import Foundation
+
+/// The two supported presentations of the clipboard history.
+enum DrawerLayoutMode: String, CaseIterable {
+    case grid
+    case list
+
+    /// Symbol shown on the layout toggle for the *other* mode.
+    var toggleSymbolName: String {
+        switch self {
+        case .grid: return "list.bullet"
+        case .list: return "square.grid.2x2"
+        }
+    }
+
+    var toggleToolTip: String {
+        switch self {
+        case .grid: return L10n.tr(L10nKey.switchToListView)
+        case .list: return L10n.tr(L10nKey.switchToGridView)
+        }
+    }
+}
+
+/// Shared metrics, colors and formatting helpers for the drawer UI.
+enum DrawerTheme {
+    // Panel geometry
+    static let panelHeight: CGFloat = 430
+    static let minimumPanelWidth: CGFloat = 720
+    static let bottomInset: CGFloat = 12
+    static let panelCornerRadius: CGFloat = 20
+    static let panelSlideDistance: CGFloat = 14
+    static let animationDuration: TimeInterval = 0.16
+
+    // Card geometry
+    static let cardWidth: CGFloat = 200
+    static let cardHeight: CGFloat = 250
+    static let cardCornerRadius: CGFloat = 14
+    static let cardSpacing: CGFloat = 14
+
+    // List geometry
+    static let listRowHeight: CGFloat = 64
+    static let listRowSpacing: CGFloat = 6
+    static let listRowCornerRadius: CGFloat = 10
+    static let listInset: CGFloat = 8
+
+    // Layout
+    static let contentMargin: CGFloat = 18
+    static let topRowY: CGFloat = 12
+    static let topRowHeight: CGFloat = 30
+    static let tabHeight: CGFloat = 28
+
+    /// Whether the given appearance resolves to the dark variant.
+    static func isDark(_ appearance: NSAppearance) -> Bool {
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+    }
+
+    /// A small filled dot used by pinboard tabs.
+    static func dotImage(color: NSColor, diameter: CGFloat = 7) -> NSImage {
+        let size = NSSize(width: diameter, height: diameter)
+        let image = NSImage(size: size, flipped: false) { rect in
+            color.setFill()
+            NSBezierPath(ovalIn: rect.insetBy(dx: 0.5, dy: 0.5)).fill()
+            return true
+        }
+        image.isTemplate = false
+        return image
+    }
+
+    /// Resolves an SF Symbol with the requested point size and weight.
+    static func symbol(_ name: String, size: CGFloat, weight: NSFont.Weight = .regular) -> NSImage? {
+        let configuration = NSImage.SymbolConfiguration(pointSize: size, weight: weight)
+        return NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+            .withSymbolConfiguration(configuration)
+    }
+
+    /// Compact relative timestamp for card footers.
+    static func relativeTime(from date: Date, now: Date = Date()) -> String {
+        let seconds = max(0, now.timeIntervalSince(date))
+        if seconds < 60 {
+            return "Just now"
+        }
+        if seconds < 3600 {
+            return "\(Int(seconds / 60))m ago"
+        }
+        if seconds < 86_400 {
+            return "\(Int(seconds / 3600))h ago"
+        }
+        if seconds < 604_800 {
+            return "\(Int(seconds / 86_400))d ago"
+        }
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter.string(from: date)
+    }
+
+    /// Human readable byte count for image cards.
+    static func byteCount(_ bytes: Int) -> String {
+        let formatter = ByteCountFormatter()
+        formatter.allowedUnits = [.useKB, .useMB]
+        formatter.countStyle = .file
+        return formatter.string(fromByteCount: Int64(max(0, bytes)))
+    }
+}
