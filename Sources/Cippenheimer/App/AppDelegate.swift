@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var retentionManager: RetentionManager!
 
     private var e2eRunner: E2ETestRunner?
+    private var settingsObserver: NSObjectProtocol?
     private let isE2EMode = CommandLine.arguments.contains("--e2e-test")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -79,10 +80,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         _ = hotkeyManager.register()
 
+        // Lets other components ask for the settings window without linking to
+        // `StatusItemController` directly.
+        settingsObserver = NotificationCenter.default.addObserver(
+            forName: Notification.Name("Cippenheimer.openSettings"),
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.statusItemController?.showSettings()
+        }
+
         NSLog("Cippenheimer started (storage: \(storageDirectory.path))")
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        if let settingsObserver {
+            NotificationCenter.default.removeObserver(settingsObserver)
+            self.settingsObserver = nil
+        }
         hotkeyManager?.unregister()
         retentionManager?.stop()
         statusItemController?.remove()
