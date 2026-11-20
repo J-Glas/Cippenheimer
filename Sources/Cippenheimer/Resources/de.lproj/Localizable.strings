@@ -236,3 +236,7 @@
 "No Tags Yet" = "Noch keine Tags";
 "Tags (%d)" = "Tags (%d)";
 "Smart Filter" = "Smart Filter";
+
+/* Drawer close button */
+"Close" = "Schließen";
+"Closes the clipboard drawer." = "Schließt die Zwischenablage-Leiste.";

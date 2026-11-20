@@ -314,6 +314,9 @@ final class DrawerController: NSObject {
         contentView.onLayoutModeChanged = { mode in
             UserDefaults.standard.set(mode.rawValue, forKey: Self.layoutModeDefaultsKey)
         }
+        contentView.onCloseRequested = { [weak self] in
+            self?.hide()
+        }
     }
 
     private static var storedLayoutMode: DrawerLayoutMode {

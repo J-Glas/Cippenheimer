@@ -236,3 +236,7 @@
 "No Tags Yet" = "No Tags Yet";
 "Tags (%d)" = "Tags (%d)";
 "Smart Filter" = "Smart Filter";
+
+/* Drawer close button */
+"Close" = "Close";
+"Closes the clipboard drawer." = "Closes the clipboard drawer.";

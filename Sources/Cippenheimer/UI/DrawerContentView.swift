@@ -12,12 +12,14 @@ final class DrawerContentView: NSView {
     var onCardActivated: ((Int) -> Void)?
     var onCardContextMenu: ((Int, NSEvent) -> Void)?
     var onLayoutModeChanged: ((DrawerLayoutMode) -> Void)?
+    var onCloseRequested: (() -> Void)?
 
     private let tabScrollView = NSScrollView()
     private let tabStack = NSStackView()
     private let addButton = NSButton()
     private let manageButton = NSButton()
     private let layoutButton = NSButton()
+    private let closeButton = NSButton()
     private let searchField = NSSearchField()
     private let cardScrollView = NSScrollView()
     private let cardStack = NSStackView()
@@ -49,6 +51,7 @@ final class DrawerContentView: NSView {
         super.init(frame: frameRect)
         setupTabs()
         setupSearch()
+        setupCloseButton()
         setupCards()
         setupList()
         setupLayoutButton()
@@ -131,6 +134,20 @@ final class DrawerContentView: NSView {
         searchField.sendsSearchStringImmediately = true
         searchField.sendsWholeSearchString = false
         addSubview(searchField)
+    }
+
+    private func setupCloseButton() {
+        closeButton.image = DrawerTheme.symbol("xmark", size: 12, weight: .semibold)
+        closeButton.isBordered = false
+        closeButton.bezelStyle = .inline
+        closeButton.imageScaling = .scaleProportionallyDown
+        closeButton.contentTintColor = .secondaryLabelColor
+        closeButton.target = self
+        closeButton.action = #selector(closeButtonPressed)
+        closeButton.toolTip = L10n.tr(L10nKey.closeDrawer)
+        closeButton.setAccessibilityLabel(L10n.tr(L10nKey.closeDrawer))
+        closeButton.setAccessibilityHelp(L10n.tr(L10nKey.closeDrawerHelp))
+        addSubview(closeButton)
     }
 
     private func setupCards() {
@@ -477,9 +494,17 @@ final class DrawerContentView: NSView {
         let topY = DrawerTheme.topRowY
         let topHeight = DrawerTheme.topRowHeight
 
+        let closeSize: CGFloat = 26
+        closeButton.frame = NSRect(
+            x: max(margin, width - margin - closeSize),
+            y: topY + 2,
+            width: closeSize,
+            height: closeSize
+        )
+
         let searchWidth = min(240, max(170, width * 0.22))
         searchField.frame = NSRect(
-            x: max(margin, width - margin - searchWidth),
+            x: max(margin, closeButton.frame.minX - 6 - searchWidth),
             y: topY + 1,
             width: searchWidth,
             height: 28
@@ -608,6 +633,10 @@ final class DrawerContentView: NSView {
 
     @objc private func manageButtonPressed() {
         onManagePinboards?(manageButton)
+    }
+
+    @objc private func closeButtonPressed() {
+        onCloseRequested?()
     }
 
     @objc private func layoutButtonPressed() {

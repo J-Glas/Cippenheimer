@@ -641,6 +641,70 @@
         }
       }
     },
+    "Cippenheimer Settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cippenheimer-Einstellungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cippenheimer Settings"
+          }
+        }
+      }
+    },
+    "Cippenheimer does not start automatically.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cippenheimer startet nicht automatisch."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cippenheimer does not start automatically."
+          }
+        }
+      }
+    },
+    "Cippenheimer starts automatically when you log in.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cippenheimer startet automatisch, wenn Sie sich anmelden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cippenheimer starts automatically when you log in."
+          }
+        }
+      }
+    },
+    "Cippenheimer â ââ§V": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cippenheimer â ââ§V"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cippenheimer â ââ§V"
+          }
+        }
+      }
+    },
     "Clean Up Now": {
       "localizations": {
         "de": {
@@ -833,6 +897,22 @@
         }
       }
     },
+    "Close": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SchlieÃen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
     "Close preview": {
       "localizations": {
         "de": {
@@ -845,6 +925,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Close preview"
+          }
+        }
+      }
+    },
+    "Closes the clipboard drawer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SchlieÃt die Zwischenablage-Leiste."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closes the clipboard drawer."
           }
         }
       }
@@ -2141,70 +2237,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Orange"
-          }
-        }
-      }
-    },
-    "Cippenheimer Settings": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cippenheimer-Einstellungen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cippenheimer Settings"
-          }
-        }
-      }
-    },
-    "Cippenheimer does not start automatically.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cippenheimer startet nicht automatisch."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cippenheimer does not start automatically."
-          }
-        }
-      }
-    },
-    "Cippenheimer starts automatically when you log in.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cippenheimer startet automatisch, wenn Sie sich anmelden."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cippenheimer starts automatically when you log in."
-          }
-        }
-      }
-    },
-    "Cippenheimer â ââ§V": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cippenheimer â ââ§V"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cippenheimer â ââ§V"
           }
         }
       }

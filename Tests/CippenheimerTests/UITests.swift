@@ -45,6 +45,22 @@ struct DrawerUITests {
         #expect(!searchLabel.isEmpty)
     }
 
+    @Test func drawerCloseButtonInvokesClose() throws {
+        var closed = false
+        let found = onMain { () -> Bool in
+            let content = DrawerContentView(frame: NSRect(x: 0, y: 0, width: 1200, height: 430))
+            content.onCloseRequested = { closed = true }
+            content.layoutSubtreeIfNeeded()
+            let button = descendants(of: content).compactMap { $0 as? NSButton }.first {
+                $0.toolTip == L10n.tr(L10nKey.closeDrawer)
+            }
+            button?.performClick(nil)
+            return button != nil
+        }
+        #expect(found)
+        #expect(closed)
+    }
+
     @Test func drawerShowHideAndFrame() throws {
         guard NSScreen.main != nil || !NSScreen.screens.isEmpty else { return }
         let (store, directory) = try sampleStore()

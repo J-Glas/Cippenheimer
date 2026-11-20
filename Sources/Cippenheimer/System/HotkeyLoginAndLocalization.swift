@@ -184,6 +184,8 @@ enum L10nKey {
     static let hoursAgo = "%dh ago"
     static let daysAgo = "%dd ago"
     static let closePreview = "Close preview"
+    static let closeDrawer = "Close"
+    static let closeDrawerHelp = "Closes the clipboard drawer."
     static let previewHint = "Press Space or Esc to close"
 
     // Pinboards and their menus
