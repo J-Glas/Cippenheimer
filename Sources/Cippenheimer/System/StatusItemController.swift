@@ -127,8 +127,7 @@ final class StatusItemController: NSObject {
 
     @objc private func openSettings() {
         if let settingsWindow {
-            NSApp.activate()
-            settingsWindow.makeKeyAndOrderFront(nil)
+            presentSettingsWindow(settingsWindow)
             refreshStorageSummary()
             return
         }
@@ -142,20 +141,63 @@ final class StatusItemController: NSObject {
         window.title = L10n.tr(L10nKey.settingsTitle)
         window.isReleasedWhenClosed = false
         window.delegate = self
-        window.level = .floating
-        window.hidesOnDeactivate = false
         window.isMovableByWindowBackground = true
-        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         // The content is scrollable, so the window can shrink well below its
         // default size without clipping the individual settings sections.
         window.minSize = NSSize(width: 420, height: 360)
         window.contentView = makeSettingsView()
         window.center()
+        applyFloatingConfiguration(to: window)
 
         settingsWindow = window
-        NSApp.activate()
+        presentSettingsWindow(window)
+    }
+
+    /// Activates the accessory app and makes `window` the key window.
+    ///
+    /// Accessory (menu bar) apps are not activated by a plain
+    /// `NSApp.activate()` call when another application is frontmost. Both
+    /// AppKit and `NSRunningApplication` are asked to activate the process,
+    /// and the key-window request is repeated afterwards because AppKit
+    /// processes activation asynchronously.
+    private func presentSettingsWindow(_ window: NSWindow) {
+        applyFloatingConfiguration(to: window)
+        activateApplication()
+
         window.makeKeyAndOrderFront(nil)
         window.orderFrontRegardless()
+        window.makeKey()
+
+        DispatchQueue.main.async { [weak self, weak window] in
+            guard let self, let window, window.isVisible else { return }
+            self.activateApplication()
+            // Re-assert the floating level in case another component changed
+            // it while the window was hidden or the app was inactive.
+            self.applyFloatingConfiguration(to: window)
+            window.makeKeyAndOrderFront(nil)
+            window.orderFrontRegardless()
+            window.makeKey()
+        }
+    }
+
+    /// Brings the accessory process to the front without prompting for any
+    /// privacy permissions.
+    private func activateApplication() {
+        // `NSApp.activate(ignoringOtherApps:)` is deprecated on macOS 14, but
+        // it is still the only request that activates an accessory app
+        // immediately after launch. The newer `activate()` intentionally never
+        // steals focus from the frontmost application.
+        NSApp.activate(ignoringOtherApps: true)
+        _ = NSRunningApplication.current.activate(options: [.activateAllWindows])
+    }
+
+    /// Keeps the settings window floating above normal windows and visible
+    /// when the app loses focus.
+    private func applyFloatingConfiguration(to window: NSWindow) {
+        window.level = .floating
+        window.hidesOnDeactivate = false
+        window.isMovableByWindowBackground = true
+        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
     }
 
     @objc private func togglePauseFromSettings(_ sender: NSButton) {
