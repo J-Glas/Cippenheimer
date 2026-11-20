@@ -125,6 +125,14 @@ final class StatusItemController: NSObject {
         openSettings()
     }
 
+    /// The live settings window, if one has been opened.
+    ///
+    /// Exposed for tests so they can inspect the actual window instance instead
+    /// of searching `NSApp.windows` for a title match.
+    var settingsWindowForTesting: NSWindow? {
+        settingsWindow
+    }
+
     @objc private func openSettings() {
         if let settingsWindow {
             NSApp.activate()
@@ -133,7 +141,7 @@ final class StatusItemController: NSObject {
             return
         }
 
-        let window = NSWindow(
+        let window = SettingsWindow(
             contentRect: NSRect(x: 0, y: 0, width: 580, height: 720),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
@@ -148,7 +156,10 @@ final class StatusItemController: NSObject {
         window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         // The content is scrollable, so the window can shrink well below its
         // default size without clipping the individual settings sections.
-        window.minSize = NSSize(width: 420, height: 360)
+        // `contentMinSize` is used instead of `minSize` so the 420x360 limit
+        // applies to the content area rather than to the frame (which also
+        // includes the title bar).
+        window.contentMinSize = NSSize(width: 420, height: 360)
         window.contentView = makeSettingsView()
         window.center()
 
@@ -239,8 +250,16 @@ final class StatusItemController: NSObject {
         let summary = NSTextField(labelWithString: storageSummaryText())
         summary.font = .systemFont(ofSize: 11)
         summary.textColor = .secondaryLabelColor
+        // The summary is long and informational. It must truncate instead of
+        // forcing the whole settings layout to stay wide: its intrinsic width
+        // used to raise the window's minimum content width to 524 points.
+        summary.lineBreakMode = .byTruncatingTail
+        summary.maximumNumberOfLines = 1
+        summary.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        summary.setContentHuggingPriority(.defaultLow, for: .horizontal)
         storageSummaryLabel = summary
         stack.addArrangedSubview(summary)
+        summary.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
 
         let clearButton = NSButton(
             title: L10n.tr(L10nKey.clearHistory),
@@ -452,6 +471,51 @@ final class StatusItemController: NSObject {
         sensitiveMenuItem?.state = store.ignoreSensitiveContent ? .on : .off
         pauseCheckbox?.state = store.isPaused ? .on : .off
         sensitiveCheckbox?.state = store.ignoreSensitiveContent ? .on : .off
+    }
+}
+
+// MARK: - Settings window
+
+/// Floating settings window whose background remains draggable.
+///
+/// `isMovableByWindowBackground` alone is not reliable here because the whole
+/// content area is an `NSScrollView`: the scroll view consumes the mouse-down
+/// before the window can start its own drag. This subclass keeps the standard
+/// title-bar behavior, but starts a window drag for mouse-downs on any
+/// non-interactive part of the content area. Scroll-wheel events, text fields,
+/// buttons, sliders, pop-ups and scrollbars keep working normally because they
+/// are `NSControl`/`NSTextView` instances and are never intercepted.
+final class SettingsWindow: NSWindow {
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown,
+           isMovableByWindowBackground,
+           startsBackgroundDrag(for: event) {
+            performDrag(with: event)
+            return
+        }
+        super.sendEvent(event)
+    }
+
+    /// Whether `event` landed on background content rather than on a control.
+    private func startsBackgroundDrag(for event: NSEvent) -> Bool {
+        guard let contentView else { return false }
+        let point = contentView.convert(event.locationInWindow, from: nil)
+        guard contentView.bounds.contains(point) else { return false }
+        guard let hit = contentView.hitTest(point) else { return true }
+        return !Self.isInteractive(hit, inside: contentView)
+    }
+
+    /// Walks up from the hit view to the content view and reports whether the
+    /// click belongs to an interactive control or a text view.
+    private static func isInteractive(_ view: NSView, inside root: NSView) -> Bool {
+        var current: NSView? = view
+        while let candidate = current, candidate !== root {
+            if candidate is NSControl || candidate is NSTextView {
+                return true
+            }
+            current = candidate.superview
+        }
+        return false
     }
 }
 
