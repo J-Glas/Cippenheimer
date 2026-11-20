@@ -250,6 +250,11 @@
 "Pinned items and pinboards are always kept. Drag the slider to the far right for unlimited history." = "Pinned items and pinboards are always kept. Drag the slider to the far right for unlimited history.";
 "History size limit" = "History size limit";
 "Choose how many unpinned clipboard entries are kept. Older entries are deleted immediately." = "Choose how many unpinned clipboard entries are kept. Older entries are deleted immediately.";
+"Pinned items and pinboards are always kept. Drag the slider or type an exact number (1–999)." = "Pinned items and pinboards are always kept. Drag the slider or type an exact number (1–999).";
+"Exact history size (1–999)" = "Exact history size (1–999)";
+"Enter a number between 1 and 999 and press Return." = "Enter a number between 1 and 999 and press Return.";
+"Keep every clipboard entry without a limit." = "Keep every clipboard entry without a limit.";
+"items" = "items";
 
 /* Clipboard text editing */
 "Edit Text…" = "Edit Text…";

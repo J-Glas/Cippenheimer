@@ -22,7 +22,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%d EintrÃ¤ge"
+            "value": "%d Einträge"
           }
         },
         "en": {
@@ -38,7 +38,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%d Elemente ausgewÃ¤hlt"
+            "value": "%d Elemente ausgewählt"
           }
         },
         "en": {
@@ -166,7 +166,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 Element ausgewÃ¤hlt"
+            "value": "1 Element ausgewählt"
           }
         },
         "en": {
@@ -198,7 +198,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "HinzufÃ¼gen"
+            "value": "Hinzufügen"
           }
         },
         "en": {
@@ -278,7 +278,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erlauben Sie Cippenheimer in den Systemeinstellungen unter âAllgemeinâ > âAnmeldeobjekteâ, um diese Option abzuschlieÃen."
+            "value": "Erlauben Sie Cippenheimer in den Systemeinstellungen unter „Allgemein“ > „Anmeldeobjekte“, um diese Option abzuschließen."
           }
         },
         "en": {
@@ -326,7 +326,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weist jedem ausgewÃ¤hlten Zwischenablage-Element ein Tag zu."
+            "value": "Weist jedem ausgewählten Zwischenablage-Element ein Tag zu."
           }
         },
         "en": {
@@ -385,18 +385,18 @@
         }
       }
     },
-    "Assign Tagâ¦": {
+    "Assign Tag…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tag zuweisenâ¦"
+            "value": "Tag zuweisen…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Assign Tagâ¦"
+            "value": "Assign Tag…"
           }
         }
       }
@@ -454,7 +454,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Automatisches Cmd+V erfordert Zugriff auf die Bedienungshilfen. Ohne diesen Zugriff kopiert Cippenheimer das ausgewÃ¤hlte Element weiterhin in die Zwischenablage und zeigt nie einen Systemdialog an."
+            "value": "Automatisches Cmd+V erfordert Zugriff auf die Bedienungshilfen. Ohne diesen Zugriff kopiert Cippenheimer das ausgewählte Element weiterhin in die Zwischenablage und zeigt nie einen Systemdialog an."
           }
         },
         "en": {
@@ -582,7 +582,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Farbe Ã¤ndern"
+            "value": "Farbe ändern"
           }
         },
         "en": {
@@ -598,7 +598,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ãnderungen ersetzen diesen Verlaufseintrag und werden in die Zwischenablage kopiert."
+            "value": "Änderungen ersetzen diesen Verlaufseintrag und werden in die Zwischenablage kopiert."
           }
         },
         "en": {
@@ -614,7 +614,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "WÃ¤hlen Sie, wie lange nicht angeheftete Zwischenablage-EintrÃ¤ge vor der automatischen Bereinigung aufbewahrt werden."
+            "value": "Wählen Sie, wie lange nicht angeheftete Zwischenablage-Einträge vor der automatischen Bereinigung aufbewahrt werden."
           }
         },
         "en": {
@@ -630,7 +630,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "WÃ¤hlen Sie, wie viele nicht angeheftete Zwischenablage-EintrÃ¤ge behalten werden. Ãltere EintrÃ¤ge werden sofort gelÃ¶scht."
+            "value": "Wählen Sie, wie viele nicht angeheftete Zwischenablage-Einträge behalten werden. Ältere Einträge werden sofort gelöscht."
           }
         },
         "en": {
@@ -646,7 +646,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "WÃ¤hlen Sie ein oder mehrere Tags; Elemente mit mindestens einem ausgewÃ¤hlten Tag werden angezeigt."
+            "value": "Wählen Sie ein oder mehrere Tags; Elemente mit mindestens einem ausgewählten Tag werden angezeigt."
           }
         },
         "en": {
@@ -662,7 +662,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "WÃ¤hlen Sie die Farbe fÃ¼r das neue Tag."
+            "value": "Wählen Sie die Farbe für das neue Tag."
           }
         },
         "en": {
@@ -678,7 +678,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "WÃ¤hlen Sie, ob angeheftete Elemente behalten werden sollen."
+            "value": "Wählen Sie, ob angeheftete Elemente behalten werden sollen."
           }
         },
         "en": {
@@ -737,18 +737,18 @@
         }
       }
     },
-    "Cippenheimer â ââ§V": {
+    "Cippenheimer — ⌘⇧V": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cippenheimer â ââ§V"
+            "value": "Cippenheimer — ⌘⇧V"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cippenheimer â ââ§V"
+            "value": "Cippenheimer — ⌘⇧V"
           }
         }
       }
@@ -790,7 +790,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle lÃ¶schen"
+            "value": "Alle löschen"
           }
         },
         "en": {
@@ -806,7 +806,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gesamten Verlauf lÃ¶schen?"
+            "value": "Gesamten Verlauf löschen?"
           }
         },
         "en": {
@@ -817,18 +817,18 @@
         }
       }
     },
-    "Clear All Historyâ¦": {
+    "Clear All History…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gesamten Verlauf lÃ¶schenâ¦"
+            "value": "Gesamten Verlauf löschen…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clear All Historyâ¦"
+            "value": "Clear All History…"
           }
         }
       }
@@ -838,7 +838,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zwischenablage-Verlauf lÃ¶schen?"
+            "value": "Zwischenablage-Verlauf löschen?"
           }
         },
         "en": {
@@ -849,18 +849,18 @@
         }
       }
     },
-    "Clear Historyâ¦": {
+    "Clear History…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verlauf lÃ¶schenâ¦"
+            "value": "Verlauf löschen…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clear Historyâ¦"
+            "value": "Clear History…"
           }
         }
       }
@@ -870,7 +870,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Filter zurÃ¼cksetzen"
+            "value": "Filter zurücksetzen"
           }
         },
         "en": {
@@ -886,7 +886,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klicken Sie und drÃ¼cken Sie dann eine neue Tastenkombination."
+            "value": "Klicken Sie und drücken Sie dann eine neue Tastenkombination."
           }
         },
         "en": {
@@ -950,7 +950,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "SchlieÃen"
+            "value": "Schließen"
           }
         },
         "en": {
@@ -966,7 +966,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vorschau schlieÃen"
+            "value": "Vorschau schließen"
           }
         },
         "en": {
@@ -982,7 +982,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "SchlieÃt die Zwischenablage-Leiste."
+            "value": "Schließt die Zwischenablage-Leiste."
           }
         },
         "en": {
@@ -1046,7 +1046,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kopiert jedes ausgewÃ¤hlte Zwischenablage-Element in die Zwischenablage."
+            "value": "Kopiert jedes ausgewählte Zwischenablage-Element in die Zwischenablage."
           }
         },
         "en": {
@@ -1094,7 +1094,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "AusgewÃ¤hlte Elemente kopieren"
+            "value": "Ausgewählte Elemente kopieren"
           }
         },
         "en": {
@@ -1110,7 +1110,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "AusgewÃ¤hlte Zwischenablage-Elemente kopieren, taggen oder lÃ¶schen. Esc hebt die Auswahl auf."
+            "value": "Ausgewählte Zwischenablage-Elemente kopieren, taggen oder löschen. Esc hebt die Auswahl auf."
           }
         },
         "en": {
@@ -1137,18 +1137,18 @@
         }
       }
     },
-    "Create Tagâ¦": {
+    "Create Tag…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tag erstellenâ¦"
+            "value": "Tag erstellen…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create Tagâ¦"
+            "value": "Create Tag…"
           }
         }
       }
@@ -1206,7 +1206,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktuell %d EintrÃ¤ge"
+            "value": "Aktuell %d Einträge"
           }
         },
         "en": {
@@ -1286,7 +1286,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "LÃ¶schen"
+            "value": "Löschen"
           }
         },
         "en": {
@@ -1302,7 +1302,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%d ausgewÃ¤hlte Elemente lÃ¶schen?"
+            "value": "%d ausgewählte Elemente löschen?"
           }
         },
         "en": {
@@ -1318,7 +1318,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Element lÃ¶schen?"
+            "value": "Element löschen?"
           }
         },
         "en": {
@@ -1334,7 +1334,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pinboard lÃ¶schen?"
+            "value": "Pinboard löschen?"
           }
         },
         "en": {
@@ -1350,7 +1350,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gespeicherten Filter lÃ¶schen"
+            "value": "Gespeicherten Filter löschen"
           }
         },
         "en": {
@@ -1366,7 +1366,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "AusgewÃ¤hltes Element lÃ¶schen?"
+            "value": "Ausgewähltes Element löschen?"
           }
         },
         "en": {
@@ -1382,7 +1382,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "AusgewÃ¤hlte Elemente lÃ¶schen"
+            "value": "Ausgewählte Elemente löschen"
           }
         },
         "en": {
@@ -1393,18 +1393,18 @@
         }
       }
     },
-    "Delete â%@ââ¦": {
+    "Delete “%@”…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "â%@â lÃ¶schenâ¦"
+            "value": "„%@“ löschen…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Delete â%@ââ¦"
+            "value": "Delete “%@”…"
           }
         }
       }
@@ -1414,7 +1414,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "LÃ¶scht jedes ausgewÃ¤hlte Zwischenablage-Element aus dem Verlauf."
+            "value": "Löscht jedes ausgewählte Zwischenablage-Element aus dem Verlauf."
           }
         },
         "en": {
@@ -1441,18 +1441,18 @@
         }
       }
     },
-    "Edit Textâ¦": {
+    "Edit Text…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Text bearbeitenâ¦"
+            "value": "Text bearbeiten…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edit Textâ¦"
+            "value": "Edit Text…"
           }
         }
       }
@@ -1494,7 +1494,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geben Sie einen Namen fÃ¼r die aktuelle Filterkombination ein."
+            "value": "Geben Sie einen Namen für die aktuelle Filterkombination ein."
           }
         },
         "en": {
@@ -1505,18 +1505,34 @@
         }
       }
     },
-    "Enter a new name for â%@â.": {
+    "Enter a new name for “%@”.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geben Sie einen neuen Namen fÃ¼r â%@â ein."
+            "value": "Geben Sie einen neuen Namen für „%@“ ein."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter a new name for â%@â."
+            "value": "Enter a new name for “%@”."
+          }
+        }
+      }
+    },
+    "Enter a number between 1 and 999 and press Return.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geben Sie eine Zahl zwischen 1 und 999 ein und drücken Sie die Eingabetaste."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a number between 1 and 999 and press Return."
           }
         }
       }
@@ -1533,6 +1549,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter a tag name first."
+          }
+        }
+      }
+    },
+    "Exact history size (1–999)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exakte Verlaufsgröße (1–999)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exact history size (1–999)"
           }
         }
       }
@@ -1686,7 +1718,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "GrÃ¼n"
+            "value": "Grün"
           }
         },
         "en": {
@@ -1750,7 +1782,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "VerlaufsgrÃ¶Ãe"
+            "value": "Verlaufsgröße"
           }
         },
         "en": {
@@ -1766,7 +1798,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Begrenzung der VerlaufsgrÃ¶Ãe"
+            "value": "Begrenzung der Verlaufsgröße"
           }
         },
         "en": {
@@ -1798,7 +1830,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "PasswÃ¶rter & Geheimnisse ignorieren"
+            "value": "Passwörter & Geheimnisse ignorieren"
           }
         },
         "en": {
@@ -1814,7 +1846,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "PasswÃ¶rter und vertrauliche Inhalte ignorieren"
+            "value": "Passwörter und vertrauliche Inhalte ignorieren"
           }
         },
         "en": {
@@ -1841,34 +1873,34 @@
         }
       }
     },
-    "Image Â· %d KB": {
+    "Image · %d KB": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bild Â· %d KB"
+            "value": "Bild · %d KB"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Image Â· %d KB"
+            "value": "Image · %d KB"
           }
         }
       }
     },
-    "Image Â· %dÃ%d": {
+    "Image · %d×%d": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bild Â· %dÃ%d"
+            "value": "Bild · %d×%d"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Image Â· %dÃ%d"
+            "value": "Image · %d×%d"
           }
         }
       }
@@ -1921,12 +1953,28 @@
         }
       }
     },
+    "Keep every clipboard entry without a limit.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behält jeden Zwischenablage-Eintrag ohne Begrenzung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep every clipboard entry without a limit."
+          }
+        }
+      }
+    },
     "Keep items for": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "EintrÃ¤ge aufbewahren fÃ¼r"
+            "value": "Einträge aufbewahren für"
           }
         },
         "en": {
@@ -2054,7 +2102,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "âBei der Anmeldung startenâ ist nicht verfÃ¼gbar, weil sich Cippenheimer nicht im Ordner âProgrammeâ befindet."
+            "value": "„Bei der Anmeldung starten“ ist nicht verfügbar, weil sich Cippenheimer nicht im Ordner „Programme“ befindet."
           }
         },
         "en": {
@@ -2086,7 +2134,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "LÃ¤dt eine gespeicherte Kombination aus Suche, Typ, Quelle, Datum und Tags."
+            "value": "Lädt eine gespeicherte Kombination aus Suche, Typ, Quelle, Datum und Tags."
           }
         },
         "en": {
@@ -2113,18 +2161,18 @@
         }
       }
     },
-    "Manage Tagsâ¦": {
+    "Manage Tags…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tags verwaltenâ¦"
+            "value": "Tags verwalten…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manage Tagsâ¦"
+            "value": "Manage Tags…"
           }
         }
       }
@@ -2134,7 +2182,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verschieben Sie Cippenheimer in den Ordner âProgrammeâ, um den Start bei der Anmeldung zu aktivieren."
+            "value": "Verschieben Sie Cippenheimer in den Ordner „Programme“, um den Start bei der Anmeldung zu aktivieren."
           }
         },
         "en": {
@@ -2342,7 +2390,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bedienungshilfen-Einstellungen Ã¶ffnen"
+            "value": "Bedienungshilfen-Einstellungen öffnen"
           }
         },
         "en": {
@@ -2358,7 +2406,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cippenheimer Ã¶ffnen"
+            "value": "Cippenheimer öffnen"
           }
         },
         "en": {
@@ -2497,12 +2545,28 @@
         }
       }
     },
+    "Pinned items and pinboards are always kept. Drag the slider or type an exact number (1–999).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angeheftete Elemente und Pinboards werden immer behalten. Ziehen Sie den Slider oder geben Sie eine exakte Zahl ein (1–999)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinned items and pinboards are always kept. Drag the slider or type an exact number (1–999)."
+          }
+        }
+      }
+    },
     "Pinned items and pinboards are always kept. Drag the slider to the far right for unlimited history.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Angeheftete Elemente und Pinboards werden immer behalten. Ziehen Sie den Slider ganz nach rechts fÃ¼r einen unbegrenzten Verlauf."
+            "value": "Angeheftete Elemente und Pinboards werden immer behalten. Ziehen Sie den Slider ganz nach rechts für einen unbegrenzten Verlauf."
           }
         },
         "en": {
@@ -2518,7 +2582,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leertaste oder Esc zum SchlieÃen"
+            "value": "Leertaste oder Esc zum Schließen"
           }
         },
         "en": {
@@ -2534,7 +2598,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "DrÃ¼cken Sie eine Tastenkombination mit Befehl, Control oder Option."
+            "value": "Drücken Sie eine Tastenkombination mit Befehl, Control oder Option."
           }
         },
         "en": {
@@ -2577,18 +2641,18 @@
         }
       }
     },
-    "Recording shortcutâ¦ Press Esc to cancel.": {
+    "Recording shortcut… Press Esc to cancel.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurzbefehl wird aufgezeichnetâ¦ Mit Esc abbrechen."
+            "value": "Kurzbefehl wird aufgezeichnet… Mit Esc abbrechen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recording shortcutâ¦ Press Esc to cancel."
+            "value": "Recording shortcut… Press Esc to cancel."
           }
         }
       }
@@ -2625,18 +2689,18 @@
         }
       }
     },
-    "Remove â%@â from clipboard history?": {
+    "Remove “%@” from clipboard history?": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "â%@â aus dem Zwischenablage-Verlauf entfernen?"
+            "value": "„%@“ aus dem Zwischenablage-Verlauf entfernen?"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove â%@â from clipboard history?"
+            "value": "Remove “%@” from clipboard history?"
           }
         }
       }
@@ -2646,7 +2710,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entfernt nicht angeheftete EintrÃ¤ge, die Ã¤lter als der ausgewÃ¤hlte Aufbewahrungszeitraum sind."
+            "value": "Entfernt nicht angeheftete Einträge, die älter als der ausgewählte Aufbewahrungszeitraum sind."
           }
         },
         "en": {
@@ -2689,18 +2753,18 @@
         }
       }
     },
-    "Rename â%@ââ¦": {
+    "Rename “%@”…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "â%@â umbenennenâ¦"
+            "value": "„%@“ umbenennen…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rename â%@ââ¦"
+            "value": "Rename “%@”…"
           }
         }
       }
@@ -2710,7 +2774,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf Standard zurÃ¼cksetzen"
+            "value": "Auf Standard zurücksetzen"
           }
         },
         "en": {
@@ -2726,7 +2790,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setzt Typ-, Quell-App-, Datums- und Tag-Filter zurÃ¼ck."
+            "value": "Setzt Typ-, Quell-App-, Datums- und Tag-Filter zurück."
           }
         },
         "en": {
@@ -2817,18 +2881,18 @@
         }
       }
     },
-    "Right-click a pinboard tab, or use the â¦ button next to the search field, to rename, recolor, or delete a pinboard.": {
+    "Right-click a pinboard tab, or use the … button next to the search field, to rename, recolor, or delete a pinboard.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klicken Sie mit der rechten Maustaste auf einen Pinboard-Tab oder verwenden Sie die â¦-SchaltflÃ¤che neben dem Suchfeld, um ein Pinboard umzubenennen, neu einzufÃ¤rben oder zu lÃ¶schen."
+            "value": "Klicken Sie mit der rechten Maustaste auf einen Pinboard-Tab oder verwenden Sie die …-Schaltfläche neben dem Suchfeld, um ein Pinboard umzubenennen, neu einzufärben oder zu löschen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Right-click a pinboard tab, or use the â¦ button next to the search field, to rename, recolor, or delete a pinboard."
+            "value": "Right-click a pinboard tab, or use the … button next to the search field, to rename, recolor, or delete a pinboard."
           }
         }
       }
@@ -2934,7 +2998,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "WÃ¤hlen Sie ein Pinboard aus, um es umzubenennen oder zu lÃ¶schen"
+            "value": "Wählen Sie ein Pinboard aus, um es umzubenennen oder zu löschen"
           }
         },
         "en": {
@@ -2945,18 +3009,18 @@
         }
       }
     },
-    "Settingsâ¦": {
+    "Settings…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einstellungenâ¦"
+            "value": "Einstellungen…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Settingsâ¦"
+            "value": "Settings…"
           }
         }
       }
@@ -2993,18 +3057,18 @@
         }
       }
     },
-    "Shortcut requires â, â or â¥.": {
+    "Shortcut requires ⌘, ⌃ or ⌥.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Kurzbefehl benÃ¶tigt â, â oder â¥."
+            "value": "Der Kurzbefehl benötigt ⌘, ⌃ oder ⌥."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shortcut requires â, â or â¥."
+            "value": "Shortcut requires ⌘, ⌃ or ⌥."
           }
         }
       }
@@ -3014,7 +3078,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurzbefehl nicht verfÃ¼gbar. MÃ¶glicherweise verwendet ihn bereits eine andere App."
+            "value": "Kurzbefehl nicht verfügbar. Möglicherweise verwendet ihn bereits eine andere App."
           }
         },
         "en": {
@@ -3030,7 +3094,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeigt Elemente aus dem ausgewÃ¤hlten Zeitraum an."
+            "value": "Zeigt Elemente aus dem ausgewählten Zeitraum an."
           }
         },
         "en": {
@@ -3046,7 +3110,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeigt nur Elemente der ausgewÃ¤hlten App an."
+            "value": "Zeigt nur Elemente der ausgewählten App an."
           }
         },
         "en": {
@@ -3094,7 +3158,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ãberspringt Zwischenablage-EintrÃ¤ge, die als verborgen, temporÃ¤r oder vertraulich markiert sind, und ignoriert EintrÃ¤ge, die aus Passwortmanagern kopiert wurden. Vorhandene EintrÃ¤ge dieser Apps werden entfernt, sobald diese Option aktiviert ist."
+            "value": "Überspringt Zwischenablage-Einträge, die als verborgen, temporär oder vertraulich markiert sind, und ignoriert Einträge, die aus Passwortmanagern kopiert wurden. Vorhandene Einträge dieser Apps werden entfernt, sobald diese Option aktiviert ist."
           }
         },
         "en": {
@@ -3286,7 +3350,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "AusgewÃ¤hlte Elemente taggen"
+            "value": "Ausgewählte Elemente taggen"
           }
         },
         "en": {
@@ -3345,18 +3409,18 @@
         }
       }
     },
-    "Tagsâ¦": {
+    "Tags…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tagsâ¦"
+            "value": "Tags…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tagsâ¦"
+            "value": "Tags…"
           }
         }
       }
@@ -3446,7 +3510,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die ausgewÃ¤hlten Zwischenablage-Elemente werden aus dem Verlauf entfernt. Das kann nicht rÃ¼ckgÃ¤ngig gemacht werden."
+            "value": "Die ausgewählten Zwischenablage-Elemente werden aus dem Verlauf entfernt. Das kann nicht rückgängig gemacht werden."
           }
         },
         "en": {
@@ -3478,7 +3542,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dies entfernt alle Zwischenablage-Elemente, einschlieÃlich angehefteter Elemente, von diesem Mac. Die Pinboards selbst bleiben erhalten."
+            "value": "Dies entfernt alle Zwischenablage-Elemente, einschließlich angehefteter Elemente, von diesem Mac. Die Pinboards selbst bleiben erhalten."
           }
         },
         "en": {
@@ -3510,7 +3574,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geben Sie einen Namen ein und drÃ¼cken Sie Return oder HinzufÃ¼gen, um ein Tag zu erstellen und zuzuweisen."
+            "value": "Geben Sie einen Namen ein und drücken Sie Return oder Hinzufügen, um ein Tag zu erstellen und zuzuweisen."
           }
         },
         "en": {
@@ -3574,7 +3638,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nicht angeheftete EintrÃ¤ge, die Ã¤lter als %@ sind, werden automatisch entfernt. Angeheftete Elemente und Pinboards werden nie entfernt."
+            "value": "Nicht angeheftete Einträge, die älter als %@ sind, werden automatisch entfernt. Angeheftete Elemente und Pinboards werden nie entfernt."
           }
         },
         "en": {
@@ -3590,7 +3654,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nicht angeheftete EintrÃ¤ge, die Ã¤lter als der ausgewÃ¤hlte Zeitraum sind, werden stÃ¼ndlich automatisch entfernt. Angeheftete Elemente und Pinboards werden nie entfernt."
+            "value": "Nicht angeheftete Einträge, die älter als der ausgewählte Zeitraum sind, werden stündlich automatisch entfernt. Angeheftete Elemente und Pinboards werden nie entfernt."
           }
         },
         "en": {
@@ -3617,18 +3681,34 @@
         }
       }
     },
-    "items.json and pinboards.json Â· %d items (%d pinned) Â· %d pinboards Â· stored only on this Mac": {
+    "items": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "items.json und pinboards.json Â· %d EintrÃ¤ge (%d angeheftet) Â· %d Pinboards Â· nur auf diesem Mac gespeichert"
+            "value": "Einträge"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "items.json and pinboards.json Â· %d items (%d pinned) Â· %d pinboards Â· stored only on this Mac"
+            "value": "items"
+          }
+        }
+      }
+    },
+    "items.json and pinboards.json · %d items (%d pinned) · %d pinboards · stored only on this Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "items.json und pinboards.json · %d Einträge (%d angeheftet) · %d Pinboards · nur auf diesem Mac gespeichert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "items.json and pinboards.json · %d items (%d pinned) · %d pinboards · stored only on this Mac"
           }
         }
       }
@@ -3697,34 +3777,34 @@
         }
       }
     },
-    "â%@â will be deleted. Its items stay in your clipboard history but are no longer pinned to this board.": {
+    "“%@” will be deleted. Its items stay in your clipboard history but are no longer pinned to this board.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "â%@â wird gelÃ¶scht. Die Elemente bleiben im Zwischenablage-Verlauf, sind aber nicht mehr an dieses Pinboard angeheftet."
+            "value": "„%@“ wird gelöscht. Die Elemente bleiben im Zwischenablage-Verlauf, sind aber nicht mehr an dieses Pinboard angeheftet."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "â%@â will be deleted. Its items stay in your clipboard history but are no longer pinned to this board."
+            "value": "“%@” will be deleted. Its items stay in your clipboard history but are no longer pinned to this board."
           }
         }
       }
     },
-    "ââ§V â open clipboard drawer": {
+    "⌘⇧V — open clipboard drawer": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "ââ§V â Zwischenablage Ã¶ffnen"
+            "value": "⌘⇧V — Zwischenablage öffnen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ââ§V â open clipboard drawer"
+            "value": "⌘⇧V — open clipboard drawer"
           }
         }
       }

@@ -160,6 +160,14 @@ enum L10nKey {
     static let revealButton = "Reveal"
     static let storageSummary = "items.json and pinboards.json · %d items (%d pinned) · %d pinboards · stored only on this Mac"
 
+    // History size
+    static let historySizeNote = "Pinned items and pinboards are always kept. Drag the slider or type an exact number (1–999)."
+    static let exactHistoryLimit = "Exact history size (1–999)"
+    static let exactHistoryLimitHint = "Enter a number between 1 and 999 and press Return."
+    static let unlimitedHistory = "Unlimited"
+    static let unlimitedHistoryHint = "Keep every clipboard entry without a limit."
+    static let itemsUnit = "items"
+
     // Alerts
     static let clearClipboardHistoryTitle = "Clear Clipboard History?"
     static let clearClipboardHistoryMessage = "Choose whether pinned items should be kept."
