@@ -19,6 +19,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let storageDirectory = isE2EMode ? AppPaths.e2eDirectory : ClipboardStore.defaultDirectory
         if isE2EMode {
+            // E2E runs from a temporary app path after folder renames; use an
+            // ephemeral encryption key so Keychain path ACLs cannot block tests.
+            StoreCipher.shared.useInMemoryKeyForTesting()
             try? FileManager.default.removeItem(at: storageDirectory)
             try? AppPaths.ensureDirectory(storageDirectory)
         }
