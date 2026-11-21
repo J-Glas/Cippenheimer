@@ -39,6 +39,15 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 
 ## Requirement log (newest first)
 
+### 2026-11-21 — Pre-publication security & privacy audit
+- **Requirement:** Audit the whole codebase for risks that would matter if the repo
+  ever became public; then finish all remediation autonomously ("mach alles ohne zu
+  stoppen", "weiter bis alles fertig"). Never publish; no external uploads; mask secrets.
+- **Status:** done — see `security-audit/` (Report/Findings/Remediation/Checklist).
+  No CRITICAL/HIGH; no secrets/real PII. All MEDIUM + most LOW fixed, shipped as 1.4.1
+  (private). Owner-only blockers (notarization, keychain decision, legal, release-asset
+  policy) recorded in `NEXT.md`. Publication remains gated on explicit owner authorization.
+
 ### 2026-11-21 — Background-first execution (standing rule)
 - **Requirement:** Never steal focus during automated work in the active session:
   no app activation, no global `CGEvent` posts; prefer AX actions and window-specific

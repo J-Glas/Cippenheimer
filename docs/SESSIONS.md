@@ -3,6 +3,22 @@
 Portable, curated summary of what was discussed and done. Newest first.
 This is **not** a raw transcript: keep it short, factual and free of secrets or user data.
 
+## 2026-11-21 — Pre-publication security audit + remediation (1.4.1)
+
+- **Asked:** Full local security/privacy audit before any future public release; then
+  "mach alles ohne zu stoppen" / "weiter bis alles fertig" — finish autonomously.
+- **Done:** Two read-only subagents + independent verification. No secrets/real PII in
+  tree or history; no CRITICAL/HIGH. Fixed all MEDIUM + most LOW findings across six
+  commits (capture/restore caps, CSV neutralization, 0700/0600 permissions, plaintext-
+  index guard, AAD record binding, KDF 600k + header, import hash recomputation + policy
+  + path sanitization, O_NOFOLLOW + private fallback, SHA-pinned CI actions). Wrote
+  `security-audit/` reports (Report/Findings/Remediation/Checklist/Status/Threat-Model).
+  Merged to `main`, shipped as **1.4.1** (private release). Recorded owner-only blockers
+  in `NEXT.md` (notarization credentials, keychain decision, legal, release-asset policy).
+- **Verified:** `swift test` 125/125; E2E 52/52 + extended 11/11; benchmark p95 ~17 ms;
+  gitleaks 0/0 (history + tree). Nothing made public.
+- **Next:** Owner decisions in NEXT.md; optional P3 hardening.
+
 ## 2026-11-21 — Polish backlog: settings tabs, tag manager, memory, xcstrings (1.4.0)
 
 - **Asked:** "leg los" on the optional backlog.

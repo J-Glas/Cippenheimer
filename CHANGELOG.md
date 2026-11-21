@@ -3,6 +3,26 @@
 All notable changes to Cippenheimer. Versions follow semantic versioning and
 `CFBundleShortVersionString` must match the `vX.Y.Z` git tag.
 
+## 1.4.1 — 2026-11-21
+
+### Security (pre-publication audit remediation)
+
+- Pasteboard capture is bounded: text/RTF/HTML capped at 2 MB, images at 32 MB /
+  40 MP (dimensions read without decoding), file counts capped. Protects the main
+  thread and store from hostile payloads.
+- Backup restore rejects files over 512 MB and bounds imported items/pinboards/
+  tags/filters; imported content hashes are recomputed from payloads and file
+  paths sanitized; the password-manager exclusion policy is honoured on import.
+- CSV export neutralizes spreadsheet formula injection.
+- App directories are 0700; crash logs, exports and backups are 0600.
+- The encrypted archive rejects a plaintext index once records exist, AAD-binds
+  records/index/boards to their identity, and uses length-prefixed fingerprints.
+- Backups use PBKDF2-HMAC-SHA256 at 600k iterations with the round count embedded
+  in a new header; older backups remain readable.
+- The history lock file is opened with `O_NOFOLLOW`; storage falls back to a
+  user-private location, never the world-writable temp dir.
+- CI actions are pinned to commit SHAs.
+
 ## 1.4.0 — 2026-11-21
 
 ### Settings and tags
