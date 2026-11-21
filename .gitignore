@@ -12,3 +12,8 @@ opencode.json
 .DS_Store
 .swiftpm/
 docs/CONTEXT.md
+
+# Audit working papers and local-only data must never be committed.
+security-audit/
+data/
+secrets.json

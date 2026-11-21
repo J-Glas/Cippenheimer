@@ -94,6 +94,13 @@ enum CrashReporter {
                 return false
             }
         }
+        // Tighten permissions on directories and logs created by older versions
+        // (0755 directories / 0644 logs) so other local users cannot read them.
+        try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: crashDirectory.path)
+        let logs = (try? FileManager.default.contentsOfDirectory(at: crashDirectory, includingPropertiesForKeys: nil)) ?? []
+        for log in logs where log.pathExtension == logFileExtension {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: log.path)
+        }
         return FileManager.default.isWritableFile(atPath: crashDirectory.path)
     }
 
@@ -146,6 +153,9 @@ enum CrashReporter {
         let url = crashDirectory.appendingPathComponent(exceptionLogFileName())
         do {
             try body.write(to: url, atomically: true, encoding: .utf8)
+            // Crash reports can contain exception reasons and stack symbols; keep
+            // them readable only by the current user.
+            try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
         } catch {
             NSLog("Cippenheimer: failed to write crash report: \(error)")
         }
@@ -215,7 +225,7 @@ enum CrashReporter {
     /// Signal-safe report writer. No allocation, no `String`, no Foundation.
     private static func writeSignalReport(_ number: Int32) {
         guard let path = signalLogPath else { return }
-        let descriptor = open(path, O_WRONLY | O_CREAT | O_APPEND, 0o644)
+        let descriptor = open(path, O_WRONLY | O_CREAT | O_APPEND, 0o600)
         guard descriptor >= 0 else { return }
 
         if let header = signalLogHeader {

@@ -125,11 +125,11 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 ### 2026-11-20/21 — Commercial-grade upgrade (continuation after Codex quota)
 - **Requirement:** Turn Cippenheimer into a commercial-grade, installable app: premium
   UI/UX, performance, privacy, `.app`/DMG; keep everything private; delete the public
-  releases repo; make BifrostBar repos private.
+  releases repo; make the other private project repos private.
 - **Status:** done in **1.1.0** — encrypted per-record history, no network, sensitive-content
   filter, adaptive light/dark drawer, focus-loss dismissal, full keyboard model, onboarding,
   thumbnail prewarm, universal DMG pipeline, first green CI. Public releases repo deleted;
-  BifrostBar repos private. Remaining gap: notarization (see Open goals).
+  Other private project repos set to private. Remaining gap: notarization (see Open goals).
 
 ## Current state (summary)
 
