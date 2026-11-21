@@ -2,6 +2,51 @@
 
 Short architecture decision records (ADRs). Newest first.
 
+## 2026-11-21 — Adaptive drawer appearance instead of a fixed dark HUD
+
+- **Context:** The panel used the permanently dark `.hudWindow` material while every
+  card, tab and label color branched on `effectiveAppearance`. In light mode that
+  produced dark-on-dark text and light controls on dark chrome.
+- **Decision:** Use the adaptive `.popover` material, resolve every chrome color per
+  appearance, and expose a System/Light/Dark preference (`DrawerAppearancePreference`).
+  The preference applies to the panel, so dynamic colors follow it everywhere.
+- **Consequences:** One design supports both modes; screenshots and contrast remain
+  consistent. New chrome colors must use `DrawerTheme` helpers instead of hardcoding.
+
+## 2026-11-21 — Dismiss on focus loss without stealing focus back
+
+- **Context:** The drawer stayed floating after the user clicked another app.
+- **Decision:** `windowDidResignKey` hides the drawer, but that path skips `onClose`
+  so the remembered previous application is not activated. Menus, popovers, modal
+  alerts and the quick preview suspend dismissal while they are open.
+- **Consequences:** The drawer behaves like a utility overlay. Any new modal UI inside
+  the drawer must raise the same guard or it will close the drawer mid-interaction.
+
+## 2026-11-21 — Private-only distribution
+
+- **Decision:** The GitHub repository and all releases stay private. Every push and the
+  release workflow verify `visibility == PRIVATE` first. Releases are drafts with a
+  universal, Developer ID-signed and notarized DMG plus SHA-256 checksum.
+- **Consequences:** Without Developer ID credentials only ad-hoc signed local DMGs exist;
+  Gatekeeper will warn on other Macs.
+
+## 2026-11-21 — Encrypted per-record history archive
+
+- **Context:** The single encrypted `items.json` was rewritten in full on every change and
+  re-read on every drawer open.
+- **Decision:** Keep the history in memory; persist each item as an immutable encrypted record
+  in `records/`, committed atomically by an encrypted index (`items.json`, version 1) under a
+  file lock. Writes are coalesced on a background queue. Legacy files migrate on first save
+  with read-back verification. If loading fails, writes are blocked to protect the original.
+- **Consequences:** Unchanged items are never re-encrypted; interrupted commits leave the
+  previous generation readable.
+
+## 2026-11-21 — No network access, no thumbnail files
+
+- **Decision:** No URL metadata or favicon fetches (previously leaked hosts to Google);
+  thumbnails live only in memory; the legacy PNG preview cache is deleted at launch.
+- **Drawer:** The panel is prewarmed off screen at launch so the first hotkey press is fast.
+
 ## 2026-11-21 — Adopt the portable AI handoff kit
 
 - **Context:** Another AI assistant must continue work without the previous chat.

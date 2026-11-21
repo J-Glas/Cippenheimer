@@ -177,8 +177,13 @@ failure before exiting `1`.
 ## Data & privacy
 
 - Normal history is stored locally at
-  `~/Library/Application Support/Cippenheimer/items.json` and
-  `~/Library/Application Support/Cippenheimer/pinboards.json`.
+  `~/Library/Application Support/Cippenheimer/items.json` (encrypted index),
+  `~/Library/Application Support/Cippenheimer/records/*.enc` (one encrypted record per
+  item) and `~/Library/Application Support/Cippenheimer/pinboards.json`.
+  If the history cannot be read, writes are blocked so the original is never overwritten.
+- The app performs no network requests (no URL metadata or favicon fetches) and keeps
+  thumbnails in memory only.
+- Users can exclude applications by bundle identifier in Settings.
 - `items.json`, `pinboards.json`, `tags.json` and `smart-filters.json` are
   encrypted with AES-GCM. The 256-bit master key lives in the macOS Keychain
   (service `io.github.cippenheimer.app.encryption`). Legacy plaintext files are migrated

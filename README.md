@@ -13,15 +13,33 @@ the image, and launch the app from Applications. It runs in the menu bar.
 Intel and Apple Silicon Macs use the same disk image. The menu provides settings,
 capture pause/resume, and the current auto-paste permission status.
 
+### Installing from a private release
+
+Releases live in the private repository, so sign in to GitHub first, then:
+
+1. Download `Cippenheimer-<version>-universal.dmg` and its `.dmg.sha256` file
+   from the repository's **Releases** page.
+2. Verify the download: `shasum -a 256 -c Cippenheimer-<version>-universal.dmg.sha256`.
+3. Open the DMG and drag **Cippenheimer** to **Applications**.
+
+Notarized builds open without a warning. Locally built ad-hoc images trigger
+Gatekeeper on other Macs: open **System Settings → Privacy & Security** and choose
+**Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/Cippenheimer.app`.
+
 ## Everyday use
 
 - Capture text, rich text, HTML, links, images, file references, and colors.
 - Browse the drawer as cards or a list. Search by content and narrow results by
   type, source application, date, or tag. Save frequent searches as smart filters.
-- Use arrow keys to navigate, **Space** to preview, and **Esc** to close.
-  Use **⌘-click** and **⇧-click** for multi-selection.
+- Use arrow keys to navigate, **Space** to preview, and **Esc** to clear the
+  search, then the selection, then close. Type anywhere to filter.
+- Use **⌘-click** and **⇧-click** for multi-selection, **⇧-arrow** to extend it,
+  **⌘A** to select all, **⌘C** to copy and **Delete** to remove.
+- **⌘P** assigns the selection to a pinboard. **Home/End** and **Page Up/Down**
+  jump through long histories. **⌥⌘C** copies as plain text.
+- Click outside the drawer to dismiss it, like any other overlay.
 - Pin, edit or tag entries from the drawer. Use Settings to configure the
-  shortcut, history capacity, retention period, and launch at login.
+  shortcut, appearance, history capacity, retention period, and launch at login.
 - With Accessibility already enabled for the app, selection can paste directly
   into the previous application. Otherwise selection copies the item, ready for
   **⌘V**. The global shortcut uses Carbon and requires no Input Monitoring.
@@ -30,11 +48,13 @@ capture pause/resume, and the current auto-paste permission status.
 
 History, pinboards, tags, and smart filters are encrypted locally with AES-GCM.
 The master key lives in the macOS Keychain. Application data is in
-`~/Library/Application Support/Cippenheimer/`. Marked concealed, transient,
-sensitive and generated clipboard items are skipped. Password manager filtering
-is enabled by default. To exclude other apps from future capture, add their bundle
-identifiers under **Excluded application bundle IDs** in Settings. Link previews
-use local clipboard data. Clear history from the drawer or Settings.
+`~/Library/Application Support/Cippenheimer/`: an encrypted index plus one
+encrypted record per entry. The app makes **no network requests** at all, and
+thumbnails never touch the disk. Marked concealed, transient, sensitive and
+generated clipboard items are skipped. Password manager filtering is enabled by
+default. To exclude other apps from future capture, pick them under **Excluded
+application bundle IDs** in Settings. Clear history from the drawer or Settings.
+If the history cannot be read, the store blocks writes instead of overwriting it.
 
 ## Development
 
@@ -45,12 +65,19 @@ The bundle's version and minimum OS are defined in `Resources/Info.plist`.
 swift test
 SKIP_E2E=1 ./build.sh
 ./build.sh
+dist/Cippenheimer.app/Contents/MacOS/Cippenheimer --benchmark-drawer
 ```
 
 The second command creates the host-architecture, ad-hoc-signed
 `dist/Cippenheimer.app`. The third also runs its non-interactive end-to-end suite.
 Run E2E from a dedicated graphical macOS test session. It snapshots, exercises,
 and restores the general pasteboard. Its history and encryption key are isolated.
+The benchmark builds a synthetic 10,000-item history and fails when the drawer
+needs 200 ms or more at the 95th percentile.
+
+The repository carries an AI handoff kit: read `docs/HANDOFF.md` before changing
+code and run `node scripts/handoff.mjs update` after code or git-state changes.
+Release history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Private distribution
 

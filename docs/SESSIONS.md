@@ -3,6 +3,45 @@
 Portable, curated summary of what was discussed and done. Newest first.
 This is **not** a raw transcript: keep it short, factual and free of secrets or user data.
 
+## 2026-11-21 — CI repair, premium drawer polish, onboarding (continuation)
+
+- **Asked:** Continue the professional upgrade after Codex ran out of quota; repository and
+  releases must stay private.
+- **Done:** Fixed the Swift type-checker timeout that kept CI red, pinned Xcode 16.4, declared
+  the FileTimestamp privacy reason and completed the bundle metadata. Added an adaptive
+  light/dark drawer with a System/Light/Dark setting, focus-loss dismissal that does not steal
+  focus back, working keyboard shortcuts after a mouse click (Cmd+A/C/E, Delete, Opt+Cmd+C,
+  Home/End/Page Up/Down, Shift+Arrow), type-to-filter, Escape layering, Cmd+P anchored to the
+  card, paused menu-bar badge with the live shortcut, an app picker for exclusions, a localized
+  VoiceOver hint set, off-main quick-preview decoding with capped text, thumbnail prewarm,
+  empty-state symbols, a first-run welcome assistant and a CHANGELOG/README release section.
+  Fixed an E2E helper that paused the store before writing the pasteboard; unpausing resets the
+  change counter by design, so no capture ever happened.
+- **Decisions:** See `docs/DECISIONS.md` (adaptive appearance, focus-loss dismissal).
+- **Verified:** `swift test` → 63 tests passed; `SKIP_E2E=1 ./build.sh` → exit 0;
+  `--benchmark-drawer` → p95 21 ms, cold 18 ms, 10,000 items; `./build.sh` E2E → see log.
+- **Next:** Developer ID signing/notarization still needs Apple credentials; merge to `main`
+  and tag `v1.1.0` after a final review.
+
+## 2026-11-21 — Private professional upgrade (Codex → Antigravity handoff)
+
+- **Asked:** Audit against leading clipboard managers (Maccy, Paste), then rebuild into a
+  production-grade, installable app. Repository must stay **private**.
+- **Done:** Codex implemented the baseline (uncommitted when it ran out of quota); Antigravity
+  verified and committed it on `codex/private-clipboard-upgrade`:
+  encrypted per-record `HistoryArchive` with atomic index commit and resumable migration,
+  coalesced background `HistoryWriter`, write-protection when history cannot be read,
+  user app exclusions, pause hardening, removal of all URL/favicon network fetches,
+  in-memory-only thumbnails with legacy PNG cache purge, viewport-only collection layout,
+  Cmd+P pinboard assignment, universal build, DMG script, private release workflow and
+  a 10,000-item drawer benchmark. Antigravity added: off-screen drawer prewarm at launch,
+  benchmark fix for debounced search, Cmd+V waits for target activation (session tap).
+- **Decisions:** See `docs/DECISIONS.md` (history archive, privacy, private release).
+- **Verified:** `swift test` → 63 tests passed; `SKIP_E2E=1 ./build.sh` → exit 0;
+  `--benchmark-drawer` (10,000 items) → p95 13 ms, cold 21 ms, search 59 ms, prewarm 131 ms.
+- **Next:** Developer ID signing + notarization need Apple credentials (only a local
+  "LeisteDev" identity exists); merge the branch after review.
+
 ## 2026-11-21 — Portable AI handoff kit installed
 
 - **Asked:** Make the repository easy to hand to another AI assistant with context about what
