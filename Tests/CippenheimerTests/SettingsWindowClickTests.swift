@@ -41,15 +41,31 @@ struct SettingsWindowClickTests {
                 [view] + view.subviews.flatMap(allViews)
             }
             var failures: [String] = []
-            for button in allViews(content).compactMap({ $0 as? NSButton }) {
-                // Scrolled-out controls cannot be clicked; only visible ones matter.
-                guard !button.visibleRect.isEmpty else { continue }
-                let center = button.convert(
-                    NSPoint(x: button.bounds.midX, y: button.bounds.midY),
-                    to: nil
-                )
-                if SettingsWindow.shouldStartBackgroundDrag(atWindowPoint: center, in: window) {
-                    failures.append("\(button.title): click would start a window drag")
+            let segmented: NSSegmentedControl? = allViews(content)
+                .compactMap { (view: NSView) -> NSSegmentedControl? in
+                    view as? NSSegmentedControl
+                }
+                .first { $0.segmentCount == 4 }
+            // Check every tab: hidden tab content has an empty visibleRect and
+            // would otherwise be skipped entirely.
+            let tabCount = segmented?.segmentCount ?? 1
+            for tab in 0..<tabCount {
+                if let segmented {
+                    segmented.selectedSegment = tab
+                    segmented.sendAction(segmented.action, to: segmented.target)
+                    RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+                    content.layoutSubtreeIfNeeded()
+                }
+                for button in allViews(content).compactMap({ $0 as? NSButton }) {
+                    // Scrolled-out controls cannot be clicked; only visible ones matter.
+                    guard !button.visibleRect.isEmpty else { continue }
+                    let center = button.convert(
+                        NSPoint(x: button.bounds.midX, y: button.bounds.midY),
+                        to: nil
+                    )
+                    if SettingsWindow.shouldStartBackgroundDrag(atWindowPoint: center, in: window) {
+                        failures.append("tab \(tab) \(button.title): click would start a window drag")
+                    }
                 }
             }
 

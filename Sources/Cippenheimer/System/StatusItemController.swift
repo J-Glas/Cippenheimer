@@ -258,6 +258,28 @@ final class StatusItemController: NSObject {
 
     // MARK: - Settings window
 
+    /// Tabs of the settings window. The selection is remembered across launches.
+    private enum SettingsTab: Int, CaseIterable {
+        case capture, data, appearance, system
+
+        var title: String {
+            switch self {
+            case .capture: return L10n.tr(L10nKey.captureSection)
+            case .data: return L10n.tr(L10nKey.dataSection)
+            case .appearance: return L10n.tr(L10nKey.appearanceSection)
+            case .system: return L10n.tr(L10nKey.systemSection)
+            }
+        }
+
+        static var restored: SettingsTab {
+            let raw = UserDefaults.standard.integer(forKey: "Cippenheimer.settingsTab")
+            return SettingsTab(rawValue: raw) ?? .capture
+        }
+    }
+
+    private var settingsSegmentedControl: NSSegmentedControl?
+    private var settingsTabStacks: [NSStackView] = []
+
     private func makeSettingsView() -> NSView {
         let container = NSView()
         let stack = NSStackView()
@@ -275,6 +297,84 @@ final class StatusItemController: NSObject {
         subtitle.textColor = .secondaryLabelColor
         stack.addArrangedSubview(subtitle)
 
+        // A tab bar keeps the long settings list scannable. The stacks are all
+        // built once and toggled with `isHidden`, so the window stays a single
+        // scroll view and the existing resize behaviour is preserved.
+        let segmented = NSSegmentedControl(
+            labels: SettingsTab.allCases.map(\.title),
+            trackingMode: .selectOne,
+            target: self,
+            action: #selector(switchSettingsTab(_:))
+        )
+        segmented.segmentDistribution = .fillEqually
+        segmented.setAccessibilityLabel(L10n.tr(L10nKey.settingsSections))
+        settingsSegmentedControl = segmented
+        stack.addArrangedSubview(segmented)
+        segmented.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+
+        let captureStack = makeTabStack()
+        buildCaptureSections(into: captureStack)
+        let dataStack = makeTabStack()
+        buildDataSections(into: dataStack)
+        let appearanceStack = makeTabStack()
+        buildAppearanceSections(into: appearanceStack)
+        let systemStack = makeTabStack()
+        buildSystemSections(into: systemStack)
+        settingsTabStacks = [captureStack, dataStack, appearanceStack, systemStack]
+        for tabStack in settingsTabStacks {
+            stack.addArrangedSubview(tabStack)
+            tabStack.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+        }
+        selectSettingsTab(.restored, persist: false)
+
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: container.topAnchor, constant: 22),
+            stack.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -20),
+            stack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -22)
+        ])
+
+        let scrollView = NSScrollView()
+        scrollView.hasVerticalScroller = true
+        scrollView.autohidesScrollers = true
+        scrollView.drawsBackground = false
+        scrollView.borderType = .noBorder
+        scrollView.documentView = container
+        container.translatesAutoresizingMaskIntoConstraints = false
+        container.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor).isActive = true
+        return scrollView
+    }
+
+    private func makeTabStack() -> NSStackView {
+        let stack = NSStackView()
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 8
+        return stack
+    }
+
+    private func selectSettingsTab(_ tab: SettingsTab, persist: Bool = true) {
+        for (index, tabStack) in settingsTabStacks.enumerated() {
+            tabStack.isHidden = index != tab.rawValue
+        }
+        settingsSegmentedControl?.selectedSegment = tab.rawValue
+        if persist {
+            UserDefaults.standard.set(tab.rawValue, forKey: "Cippenheimer.settingsTab")
+        }
+    }
+
+    @objc private func switchSettingsTab(_ sender: NSSegmentedControl) {
+        guard SettingsTab.allCases.indices.contains(sender.selectedSegment) else { return }
+        selectSettingsTab(SettingsTab.allCases[sender.selectedSegment])
+        if let scrollView = settingsWindow?.contentView as? NSScrollView {
+            scrollView.contentView.scroll(to: .zero)
+            scrollView.reflectScrolledClipView(scrollView.contentView)
+        }
+    }
+
+    // MARK: Settings tabs
+
+    private func buildCaptureSections(into stack: NSStackView) {
         stack.addArrangedSubview(makeSectionTitle(L10n.tr(L10nKey.captureSection)))
 
         let pause = NSButton(
@@ -316,12 +416,12 @@ final class StatusItemController: NSObject {
         chooseExcludedButton.bezelStyle = .rounded
         stack.addArrangedSubview(chooseExcludedButton)
 
-        let privacyNote = makeWrappingNote(
-            L10n.tr(L10nKey.privacyNote)
-        )
+        let privacyNote = makeWrappingNote(L10n.tr(L10nKey.privacyNote))
         stack.addArrangedSubview(privacyNote)
         privacyNote.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+    }
 
+    private func buildDataSections(into stack: NSStackView) {
         stack.addArrangedSubview(makeSectionTitle(L10n.tr(L10nKey.dataSection)))
         let storageRow = makeStorageRow()
         stack.addArrangedSubview(storageRow)
@@ -376,6 +476,38 @@ final class StatusItemController: NSObject {
         stack.addArrangedSubview(dataNote)
         dataNote.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
 
+        stack.addArrangedSubview(makeSectionTitle(L10n.tr(L10nKey.tagsSection)))
+        let manageTags = makeRoundedButton(L10n.tr(L10nKey.manageTags), #selector(openTagManager))
+        stack.addArrangedSubview(manageTags)
+        let tagsNote = makeWrappingNote(L10n.tr(L10nKey.tagsNote))
+        stack.addArrangedSubview(tagsNote)
+        tagsNote.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+
+        stack.addArrangedSubview(makeSectionTitle(L10n.tr(L10nKey.pinboardsSection)))
+        let pinboardNote = makeWrappingNote(L10n.tr(L10nKey.pinboardsNote))
+        stack.addArrangedSubview(pinboardNote)
+        pinboardNote.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+    }
+
+    private func buildAppearanceSections(into stack: NSStackView) {
+        stack.addArrangedSubview(makeSectionTitle(L10n.tr(L10nKey.appearanceSection)))
+        let appearanceControl = NSSegmentedControl(
+            labels: DrawerAppearancePreference.allCases.map(\.displayName),
+            trackingMode: .selectOne,
+            target: self,
+            action: #selector(changeAppearance(_:))
+        )
+        appearanceControl.selectedSegment =
+            DrawerAppearancePreference.allCases.firstIndex(of: .current) ?? 0
+        appearanceControl.setAccessibilityLabel(L10n.tr("Drawer appearance"))
+        stack.addArrangedSubview(appearanceControl)
+
+        let note = makeWrappingNote(L10n.tr(L10nKey.appearanceNote))
+        stack.addArrangedSubview(note)
+        note.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+    }
+
+    private func buildSystemSections(into stack: NSStackView) {
         stack.addArrangedSubview(makeSectionTitle(L10n.tr(L10nKey.autoPasteSection)))
 
         let trusted = PasteService.isAccessibilityTrusted
@@ -392,9 +524,7 @@ final class StatusItemController: NSObject {
         stack.addArrangedSubview(autoRow)
 
         if !trusted {
-            let note = makeWrappingNote(
-                L10n.tr(L10nKey.autoPasteNote)
-            )
+            let note = makeWrappingNote(L10n.tr(L10nKey.autoPasteNote))
             stack.addArrangedSubview(note)
             note.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
 
@@ -406,25 +536,6 @@ final class StatusItemController: NSObject {
             accessibilityButton.bezelStyle = .rounded
             stack.addArrangedSubview(accessibilityButton)
         }
-
-        stack.addArrangedSubview(makeSectionTitle(L10n.tr(L10nKey.pinboardsSection)))
-        let pinboardNote = makeWrappingNote(
-            L10n.tr(L10nKey.pinboardsNote)
-        )
-        stack.addArrangedSubview(pinboardNote)
-        pinboardNote.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-
-        stack.addArrangedSubview(makeSectionTitle(L10n.tr("Appearance")))
-        let appearanceControl = NSSegmentedControl(
-            labels: DrawerAppearancePreference.allCases.map(\.displayName),
-            trackingMode: .selectOne,
-            target: self,
-            action: #selector(changeAppearance(_:))
-        )
-        appearanceControl.selectedSegment =
-            DrawerAppearancePreference.allCases.firstIndex(of: .current) ?? 0
-        appearanceControl.setAccessibilityLabel(L10n.tr("Drawer appearance"))
-        stack.addArrangedSubview(appearanceControl)
 
         stack.addArrangedSubview(makeSectionTitle(L10n.tr(L10nKey.launchAtLogin)))
         let launchAtLoginView = LaunchAtLoginSettingsView()
@@ -461,26 +572,6 @@ final class StatusItemController: NSObject {
         )
         welcomeButton.bezelStyle = .rounded
         stack.addArrangedSubview(welcomeButton)
-
-        NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: container.topAnchor, constant: 22),
-            // Horizontal insets stay modest because the history and retention
-            // sections still carry a 520-point preferred width on this branch; the
-            // window's temporary minimum width follows that value.
-            stack.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
-            stack.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -20),
-            stack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -22)
-        ])
-
-        let scrollView = NSScrollView()
-        scrollView.hasVerticalScroller = true
-        scrollView.autohidesScrollers = true
-        scrollView.drawsBackground = false
-        scrollView.borderType = .noBorder
-        scrollView.documentView = container
-        container.translatesAutoresizingMaskIntoConstraints = false
-        container.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor).isActive = true
-        return scrollView
     }
 
     private func makeSectionTitle(_ text: String) -> NSTextField {
@@ -572,6 +663,10 @@ final class StatusItemController: NSObject {
 
     @objc private func showWelcome() {
         OnboardingWindowController.presentAgain(hotkey: hotkeyManager.configuration)
+    }
+
+    @objc func openTagManager() {
+        TagManagerWindowController.present(tagStore: drawer.dataTagStore)
     }
 
     private func storageSummaryText() -> String {

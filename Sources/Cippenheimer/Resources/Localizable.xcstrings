@@ -1,1759 +1,2481 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%d files": {
+    "%@ pinboard": {
+      "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pinboard"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%d Dateien"
+            "value": "Ablage %@"
           }
-        },
+        }
+      }
+    },
+    "%d files": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%d files"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d Dateien"
+          }
         }
       }
     },
     "%d items": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%d EintrÃ¤ge"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%d items"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d Einträge"
+          }
+        }
+      }
+    },
+    "%d items added, %d duplicates skipped, %d pinboards, %d tags, %d filters.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d items added, %d duplicates skipped, %d pinboards, %d tags, %d filters."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d Einträge hinzugefügt, %d Duplikate übersprungen, %d Pinboards, %d Tags, %d Filter."
+          }
+        }
+      }
+    },
+    "%d items and all settings saved. Keep the file and the password in a safe place.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d items and all settings saved. Keep the file and the password in a safe place."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d Einträge und alle Einstellungen gesichert. Bewahre die Datei und das Passwort sicher auf."
+          }
+        }
+      }
+    },
+    "%d items exported as %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d items exported as %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d Einträge als %@ exportiert."
+          }
         }
       }
     },
     "%d items selected": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%d Elemente ausgewÃ¤hlt"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%d items selected"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d Elemente ausgewählt"
+          }
+        }
+      }
+    },
+    "%d tags": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d tags"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d Tags"
+          }
         }
       }
     },
     "%dd ago": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "vor %d T."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%dd ago"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vor %d T."
+          }
         }
       }
     },
     "%dh ago": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "vor %d Std."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%dh ago"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vor %d Std."
+          }
         }
       }
     },
     "%dm ago": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "vor %d Min."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%dm ago"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vor %d Min."
+          }
         }
       }
     },
     "1 Day": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 Tag"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "1 Day"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Tag"
+          }
         }
       }
     },
     "1 Month": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 Monat"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "1 Month"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Monat"
+          }
         }
       }
     },
     "1 Week": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 Woche"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "1 Week"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Woche"
+          }
         }
       }
     },
     "1 Year": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 Jahr"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "1 Year"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Jahr"
+          }
         }
       }
     },
     "1 item selected": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 Element ausgewÃ¤hlt"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "1 item selected"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Element ausgewählt"
+          }
         }
       }
     },
     "A tag assigned to this clipboard item.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein diesem Zwischenablage-Element zugewiesenes Tag."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "A tag assigned to this clipboard item."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein diesem Zwischenablage-Element zugewiesenes Tag."
+          }
+        }
+      }
+    },
+    "About": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über"
+          }
         }
       }
     },
     "Add": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "HinzufÃ¼gen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Add"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinzufügen"
+          }
+        }
+      }
+    },
+    "Add Tag": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Tag"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag hinzufügen"
+          }
+        }
+      }
+    },
+    "Adds up to %d items, %d pinboards, %d tags and %d filters. Existing data is kept; duplicates are skipped.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adds up to %d items, %d pinboards, %d tags and %d filters. Existing data is kept; duplicates are skipped."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fügt bis zu %d Einträge, %d Pinboards, %d Tags und %d Filter hinzu. Vorhandene Daten bleiben erhalten; Duplikate werden übersprungen."
+          }
         }
       }
     },
     "All": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alle"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "All"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle"
+          }
         }
       }
     },
     "All Apps": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alle Apps"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "All Apps"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Apps"
+          }
+        }
+      }
+    },
+    "All History": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All History"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesamter Verlauf"
+          }
         }
       }
     },
     "All Tags Assigned": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alle Tags zugewiesen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "All Tags Assigned"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Tags zugewiesen"
+          }
         }
       }
     },
     "All Types": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alle Typen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "All Types"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Typen"
+          }
+        }
+      }
+    },
+    "All items": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All items"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Einträge"
+          }
         }
       }
     },
     "Allow Cippenheimer in System Settings > General > Login Items to finish enabling this.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erlauben Sie Cippenheimer in den Systemeinstellungen unter âAllgemeinâ > âAnmeldeobjekteâ, um diese Option abzuschlieÃen."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Allow Cippenheimer in System Settings > General > Login Items to finish enabling this."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlauben Sie Cippenheimer in den Systemeinstellungen unter „Allgemein“ > „Anmeldeobjekte“, um diese Option abzuschließen."
+          }
         }
       }
     },
     "Amber": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bernstein"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Amber"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bernstein"
+          }
         }
       }
     },
     "Any Time": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beliebiger Zeitraum"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Any Time"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beliebiger Zeitraum"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darstellung"
+          }
         }
       }
     },
     "Applies a tag to every selected clipboard item.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weist jedem ausgewÃ¤hlten Zwischenablage-Element ein Tag zu."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Applies a tag to every selected clipboard item."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weist jedem ausgewählten Zwischenablage-Element ein Tag zu."
+          }
         }
       }
     },
     "Apply": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anwenden"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Apply"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anwenden"
+          }
         }
       }
     },
     "Apply a saved smart filter": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gespeicherten Smart Filter anwenden"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Apply a saved smart filter"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespeicherten Smart Filter anwenden"
+          }
         }
       }
     },
     "Apply custom date range": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Benutzerdefinierten Zeitraum anwenden"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Apply custom date range"
           }
-        }
-      }
-    },
-    "Assign Tagâ¦": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tag zuweisenâ¦"
+            "value": "Benutzerdefinierten Zeitraum anwenden"
           }
-        },
+        }
+      }
+    },
+    "Assign Tag…": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Assign Tagâ¦"
+            "value": "Assign Tag…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag zuweisen…"
           }
         }
       }
     },
     "Assign existing tag": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vorhandenes Tag zuweisen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Assign existing tag"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorhandenes Tag zuweisen"
+          }
         }
       }
     },
     "Assign one of the existing tags": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eines der vorhandenen Tags zuweisen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Assign one of the existing tags"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eines der vorhandenen Tags zuweisen"
+          }
+        }
+      }
+    },
+    "At least 8 characters. The password cannot be recovered.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At least 8 characters. The password cannot be recovered."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mindestens 8 Zeichen. Das Passwort kann nicht wiederhergestellt werden."
+          }
         }
       }
     },
     "Auto-paste": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatisches Einsetzen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Auto-paste"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisches Einsetzen"
+          }
         }
       }
     },
     "Automatic Cmd+V requires Accessibility access. Without it, Cippenheimer still copies the selected item to the clipboard and never shows a system prompt.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatisches Cmd+V erfordert Zugriff auf die Bedienungshilfen. Ohne diesen Zugriff kopiert Cippenheimer das ausgewÃ¤hlte Element weiterhin in die Zwischenablage und zeigt nie einen Systemdialog an."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Automatic Cmd+V requires Accessibility access. Without it, Cippenheimer still copies the selected item to the clipboard and never shows a system prompt."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisches Cmd+V erfordert Zugriff auf die Bedienungshilfen. Ohne diesen Zugriff kopiert Cippenheimer das ausgewählte Element weiterhin in die Zwischenablage und zeigt nie einen Systemdialog an."
+          }
         }
       }
     },
     "Automatic cleanup is off. Pinned items and pinboards are never removed.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die automatische Bereinigung ist ausgeschaltet. Angeheftete Elemente und Pinboards werden nie entfernt."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Automatic cleanup is off. Pinned items and pinboards are never removed."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die automatische Bereinigung ist ausgeschaltet. Angeheftete Elemente und Pinboards werden nie entfernt."
+          }
+        }
+      }
+    },
+    "Backup Created": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup Created"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicherung erstellt"
+          }
+        }
+      }
+    },
+    "Backup History…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup History…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlauf sichern…"
+          }
         }
       }
     },
     "Blue": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Blau"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Blue"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blau"
+          }
         }
       }
     },
     "Bulk actions": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sammelaktionen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Bulk actions"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sammelaktionen"
+          }
         }
       }
     },
     "Cancel": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abbrechen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Cancel"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
         }
       }
     },
     "Cancel custom date range": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Benutzerdefinierten Zeitraum abbrechen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Cancel custom date range"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benutzerdefinierten Zeitraum abbrechen"
+          }
         }
       }
     },
     "Cancel saving smart filter": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Speichern des Smart Filters abbrechen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Cancel saving smart filter"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speichern des Smart Filters abbrechen"
+          }
         }
       }
     },
     "Capture": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aufzeichnung"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Capture"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufzeichnung"
+          }
         }
       }
     },
     "Change Color": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Farbe Ã¤ndern"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Change Color"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbe ändern"
+          }
         }
       }
     },
     "Changes replace this history entry and are copied to the clipboard.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ãnderungen ersetzen diesen Verlaufseintrag und werden in die Zwischenablage kopiert."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Changes replace this history entry and are copied to the clipboard."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderungen ersetzen diesen Verlaufseintrag und werden in die Zwischenablage kopiert."
+          }
+        }
+      }
+    },
+    "Choose Application…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Application…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App auswählen…"
+          }
+        }
+      }
+    },
+    "Choose applications whose clipboard content should never be captured.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose applications whose clipboard content should never be captured."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie Apps aus, deren Zwischenablage-Inhalte nie erfasst werden sollen."
+          }
         }
       }
     },
     "Choose how long unpinned clipboard items are kept before automatic cleanup.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WÃ¤hlen Sie, wie lange nicht angeheftete Zwischenablage-EintrÃ¤ge vor der automatischen Bereinigung aufbewahrt werden."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Choose how long unpinned clipboard items are kept before automatic cleanup."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie, wie lange nicht angeheftete Zwischenablage-Einträge vor der automatischen Bereinigung aufbewahrt werden."
+          }
         }
       }
     },
     "Choose how many unpinned clipboard entries are kept. Older entries are deleted immediately.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WÃ¤hlen Sie, wie viele nicht angeheftete Zwischenablage-EintrÃ¤ge behalten werden. Ãltere EintrÃ¤ge werden sofort gelÃ¶scht."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Choose how many unpinned clipboard entries are kept. Older entries are deleted immediately."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie, wie viele nicht angeheftete Zwischenablage-Einträge behalten werden. Ältere Einträge werden sofort gelöscht."
+          }
+        }
+      }
+    },
+    "Choose how the drawer looks. System follows macOS.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose how the drawer looks. System follows macOS."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lege fest, wie der Drawer aussieht. „System“ folgt macOS."
+          }
         }
       }
     },
     "Choose one or more tags; items carrying any selected tag are shown.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WÃ¤hlen Sie ein oder mehrere Tags; Elemente mit mindestens einem ausgewÃ¤hlten Tag werden angezeigt."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Choose one or more tags; items carrying any selected tag are shown."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie ein oder mehrere Tags; Elemente mit mindestens einem ausgewählten Tag werden angezeigt."
+          }
         }
       }
     },
     "Choose the color used by the new tag.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WÃ¤hlen Sie die Farbe fÃ¼r das neue Tag."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Choose the color used by the new tag."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie die Farbe für das neue Tag."
+          }
         }
       }
     },
     "Choose whether pinned items should be kept.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WÃ¤hlen Sie, ob angeheftete Elemente behalten werden sollen."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Choose whether pinned items should be kept."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie, ob angeheftete Elemente behalten werden sollen."
+          }
         }
       }
     },
     "Cippenheimer Settings": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cippenheimer-Einstellungen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Cippenheimer Settings"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cippenheimer-Einstellungen"
+          }
         }
       }
     },
     "Cippenheimer does not start automatically.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cippenheimer startet nicht automatisch."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Cippenheimer does not start automatically."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cippenheimer startet nicht automatisch."
+          }
         }
       }
     },
     "Cippenheimer starts automatically when you log in.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cippenheimer startet automatisch, wenn Sie sich anmelden."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Cippenheimer starts automatically when you log in."
           }
-        }
-      }
-    },
-    "Cippenheimer â ââ§V": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cippenheimer â ââ§V"
+            "value": "Cippenheimer startet automatisch, wenn Sie sich anmelden."
           }
-        },
+        }
+      }
+    },
+    "Cippenheimer — %@": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cippenheimer â ââ§V"
+            "value": "Cippenheimer — %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cippenheimer — %@"
+          }
+        }
+      }
+    },
+    "Cippenheimer — ⌘⇧V": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cippenheimer — ⌘⇧V"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cippenheimer — ⌘⇧V"
           }
         }
       }
     },
     "Clean Up Now": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jetzt bereinigen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Clean Up Now"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt bereinigen"
+          }
         }
       }
     },
     "Clean up clipboard history now": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zwischenablage-Verlauf jetzt bereinigen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Clean up clipboard history now"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwischenablage-Verlauf jetzt bereinigen"
+          }
         }
       }
     },
     "Clear All": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alle lÃ¶schen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Clear All"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle löschen"
+          }
         }
       }
     },
     "Clear All History?": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gesamten Verlauf lÃ¶schen?"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Clear All History?"
           }
-        }
-      }
-    },
-    "Clear All Historyâ¦": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gesamten Verlauf lÃ¶schenâ¦"
+            "value": "Gesamten Verlauf löschen?"
           }
-        },
+        }
+      }
+    },
+    "Clear All History…": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clear All Historyâ¦"
+            "value": "Clear All History…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesamten Verlauf löschen…"
           }
         }
       }
     },
     "Clear Clipboard History?": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zwischenablage-Verlauf lÃ¶schen?"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Clear Clipboard History?"
           }
-        }
-      }
-    },
-    "Clear Historyâ¦": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verlauf lÃ¶schenâ¦"
+            "value": "Zwischenablage-Verlauf löschen?"
           }
-        },
+        }
+      }
+    },
+    "Clear History…": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clear Historyâ¦"
+            "value": "Clear History…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlauf löschen…"
           }
         }
       }
     },
     "Clear filters": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filter zurÃ¼cksetzen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Clear filters"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter zurücksetzen"
+          }
         }
       }
     },
     "Click, then press a new key combination.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klicken Sie und drÃ¼cken Sie dann eine neue Tastenkombination."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Click, then press a new key combination."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicken Sie und drücken Sie dann eine neue Tastenkombination."
+          }
         }
       }
     },
     "Clipboard filters": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zwischenablage-Filter"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Clipboard filters"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwischenablage-Filter"
+          }
         }
       }
     },
     "Clipboard history retention period": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aufbewahrungsdauer des Zwischenablage-Verlaufs"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Clipboard history retention period"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufbewahrungsdauer des Zwischenablage-Verlaufs"
+          }
         }
       }
     },
     "Clipboard history, one shortcut away.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Zwischenablage-Verlauf, nur einen Kurzbefehl entfernt."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Clipboard history, one shortcut away."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Zwischenablage-Verlauf, nur einen Kurzbefehl entfernt."
+          }
+        }
+      }
+    },
+    "Clipboard item": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clipboard item"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwischenablage-Eintrag"
+          }
         }
       }
     },
     "Close": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SchlieÃen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Close"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließen"
+          }
         }
       }
     },
     "Close preview": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vorschau schlieÃen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Close preview"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorschau schließen"
+          }
         }
       }
     },
     "Closes the clipboard drawer.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SchlieÃt die Zwischenablage-Leiste."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Closes the clipboard drawer."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließt die Zwischenablage-Leiste."
+          }
         }
       }
     },
     "Color": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Farbe"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Color"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbe"
+          }
         }
       }
     },
     "Color value": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Farbwert"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Color value"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbwert"
+          }
+        }
+      }
+    },
+    "Confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätigen"
+          }
         }
       }
     },
     "Content type filter": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inhaltstyp-Filter"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Content type filter"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhaltstyp-Filter"
+          }
         }
       }
     },
     "Copies every selected clipboard item to the pasteboard.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiert jedes ausgewÃ¤hlte Zwischenablage-Element in die Zwischenablage."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Copies every selected clipboard item to the pasteboard."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiert jedes ausgewählte Zwischenablage-Element in die Zwischenablage."
+          }
         }
       }
     },
     "Copy": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopieren"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Copy"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopieren"
+          }
         }
       }
     },
     "Copy as Plain Text": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Als reinen Text kopieren"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Copy as Plain Text"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als reinen Text kopieren"
+          }
         }
       }
     },
     "Copy selected items": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AusgewÃ¤hlte Elemente kopieren"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Copy selected items"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewählte Elemente kopieren"
+          }
+        }
+      }
+    },
+    "Copy something first, then export or back it up.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy something first, then export or back it up."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiere zuerst etwas, dann kannst du es exportieren oder sichern."
+          }
         }
       }
     },
     "Copy, tag or delete the selected clipboard items. Press Escape to clear the selection.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AusgewÃ¤hlte Zwischenablage-Elemente kopieren, taggen oder lÃ¶schen. Esc hebt die Auswahl auf."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Copy, tag or delete the selected clipboard items. Press Escape to clear the selection."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewählte Zwischenablage-Elemente kopieren, taggen oder löschen. Esc hebt die Auswahl auf."
+          }
         }
       }
     },
     "Copy-only": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nur kopieren"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Copy-only"
           }
-        }
-      }
-    },
-    "Create Tagâ¦": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tag erstellenâ¦"
+            "value": "Nur kopieren"
           }
-        },
+        }
+      }
+    },
+    "Create Tag…": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create Tagâ¦"
+            "value": "Create Tag…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag erstellen…"
           }
         }
       }
     },
     "Create and assign a tag": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tag erstellen und zuweisen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Create and assign a tag"
           }
-        }
-      }
-    },
-    "Create and assign tag": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Tag erstellen und zuweisen"
           }
-        },
+        }
+      }
+    },
+    "Create and assign tag": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Create and assign tag"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag erstellen und zuweisen"
+          }
         }
       }
     },
     "Create pinboard": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pinboard erstellen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Create pinboard"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinboard erstellen"
+          }
         }
       }
     },
     "Currently %d entries": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktuell %d EintrÃ¤ge"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Currently %d entries"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktuell %d Einträge"
+          }
+        }
+      }
+    },
+    "Currently showing this pinboard.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currently showing this pinboard."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Ablage wird gerade angezeigt."
+          }
         }
       }
     },
     "Custom Date Range": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Benutzerdefinierter Zeitraum"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Custom Date Range"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benutzerdefinierter Zeitraum"
+          }
         }
       }
     },
     "Custom Range": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Benutzerdefinierter Bereich"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Custom Range"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benutzerdefinierter Bereich"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dunkel"
+          }
         }
       }
     },
     "Data": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Daten"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Data"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daten"
+          }
         }
       }
     },
     "Date range filter": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeitraum-Filter"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Date range filter"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeitraum-Filter"
+          }
         }
       }
     },
     "Delete": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LÃ¶schen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Delete"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen"
+          }
         }
       }
     },
     "Delete %d Selected Items?": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%d ausgewÃ¤hlte Elemente lÃ¶schen?"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Delete %d Selected Items?"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d ausgewählte Elemente löschen?"
+          }
         }
       }
     },
     "Delete Item?": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Element lÃ¶schen?"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Delete Item?"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Element löschen?"
+          }
         }
       }
     },
     "Delete Pinboard?": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pinboard lÃ¶schen?"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Delete Pinboard?"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinboard löschen?"
+          }
         }
       }
     },
     "Delete Saved Filter": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gespeicherten Filter lÃ¶schen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Delete Saved Filter"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespeicherten Filter löschen"
+          }
         }
       }
     },
     "Delete Selected Item?": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AusgewÃ¤hltes Element lÃ¶schen?"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Delete Selected Item?"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewähltes Element löschen?"
+          }
+        }
+      }
+    },
+    "Delete Tag": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Tag"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag löschen"
+          }
+        }
+      }
+    },
+    "Delete Tag?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Tag?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag löschen?"
+          }
         }
       }
     },
     "Delete selected items": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AusgewÃ¤hlte Elemente lÃ¶schen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Delete selected items"
           }
-        }
-      }
-    },
-    "Delete â%@ââ¦": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "â%@â lÃ¶schenâ¦"
+            "value": "Ausgewählte Elemente löschen"
           }
-        },
+        }
+      }
+    },
+    "Delete “%@”…": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Delete â%@ââ¦"
+            "value": "Delete “%@”…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ löschen…"
           }
         }
       }
     },
     "Deletes every selected clipboard item from history.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LÃ¶scht jedes ausgewÃ¤hlte Zwischenablage-Element aus dem Verlauf."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Deletes every selected clipboard item from history."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löscht jedes ausgewählte Zwischenablage-Element aus dem Verlauf."
+          }
+        }
+      }
+    },
+    "Deleting “%@” also removes it from every item.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting “%@” also removes it from every item."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ wird auch von allen Einträgen entfernt."
+          }
+        }
+      }
+    },
+    "Done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
         }
       }
     },
     "Drag the top edge to move the clipboard drawer.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ziehen Sie die Oberkante, um den Zwischenablage-Drawer zu verschieben."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Drag the top edge to move the clipboard drawer."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziehen Sie die Oberkante, um den Zwischenablage-Drawer zu verschieben."
+          }
+        }
+      }
+    },
+    "Drawer appearance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drawer appearance"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darstellung des Drawers"
+          }
         }
       }
     },
     "Edit Clipboard Text": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zwischenablage-Text bearbeiten"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Edit Clipboard Text"
           }
-        }
-      }
-    },
-    "Edit Textâ¦": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Text bearbeitenâ¦"
+            "value": "Zwischenablage-Text bearbeiten"
           }
-        },
+        }
+      }
+    },
+    "Edit Text…": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edit Textâ¦"
+            "value": "Edit Text…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text bearbeiten…"
           }
         }
       }
     },
     "Enabled": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktiv"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Enabled"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktiv"
+          }
+        }
+      }
+    },
+    "Encrypt with password": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypt with password"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Passwort verschlüsseln"
+          }
         }
       }
     },
     "End date": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enddatum"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "End date"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enddatum"
+          }
+        }
+      }
+    },
+    "Enter Backup Password": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter Backup Password"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort der Sicherung"
+          }
         }
       }
     },
     "Enter a name for the current filter combination.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geben Sie einen Namen fÃ¼r die aktuelle Filterkombination ein."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Enter a name for the current filter combination."
           }
-        }
-      }
-    },
-    "Enter a new name for â%@â.": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geben Sie einen neuen Namen fÃ¼r â%@â ein."
+            "value": "Geben Sie einen Namen für die aktuelle Filterkombination ein."
           }
-        },
+        }
+      }
+    },
+    "Enter a new name for “%@”.": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter a new name for â%@â."
+            "value": "Enter a new name for “%@”."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geben Sie einen neuen Namen für „%@“ ein."
           }
         }
       }
     },
     "Enter a number between 1 and 999 and press Return.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geben Sie eine Zahl zwischen 1 und 999 ein und drÃ¼cken Sie die Eingabetaste."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Enter a number between 1 and 999 and press Return."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geben Sie eine Zahl zwischen 1 und 999 ein und drücken Sie die Eingabetaste."
+          }
         }
       }
     },
     "Enter a tag name first.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geben Sie zuerst einen Tag-Namen ein."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Enter a tag name first."
           }
-        }
-      }
-    },
-    "Exact history size (1â999)": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exakte VerlaufsgrÃ¶Ãe (1â999)"
+            "value": "Geben Sie zuerst einen Tag-Namen ein."
           }
-        },
+        }
+      }
+    },
+    "Exact history size (1–999)": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exact history size (1â999)"
+            "value": "Exact history size (1–999)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exakte Verlaufsgröße (1–999)"
+          }
+        }
+      }
+    },
+    "Exclude": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclude"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausschließen"
+          }
+        }
+      }
+    },
+    "Excluded application bundle IDs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluded application bundle IDs"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgeschlossene Apps (Bundle-IDs)"
+          }
+        }
+      }
+    },
+    "Export Complete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Complete"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export abgeschlossen"
+          }
+        }
+      }
+    },
+    "Export History…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export History…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlauf exportieren…"
+          }
+        }
+      }
+    },
+    "Export creates readable files for other apps. Backup saves everything losslessly, including images, pinboards and tags, and can be restored on any Mac.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export creates readable files for other apps. Backup saves everything losslessly, including images, pinboards and tags, and can be restored on any Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export erstellt lesbare Dateien für andere Programme. Eine Sicherung speichert alles verlustfrei – inklusive Bildern, Pinboards und Tags – und lässt sich auf jedem Mac wiederherstellen."
           }
         }
       }
     },
     "File": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Datei"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "File"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datei"
+          }
         }
       }
     },
     "Filter by capture date": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nach Erfassungsdatum filtern"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Filter by capture date"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Erfassungsdatum filtern"
+          }
         }
       }
     },
     "Filter by content type": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nach Inhaltstyp filtern"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Filter by content type"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Inhaltstyp filtern"
+          }
         }
       }
     },
     "Filter by source application": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nach Quell-App filtern"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Filter by source application"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Quell-App filtern"
+          }
         }
       }
     },
     "Filter by tag": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nach Tag filtern"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Filter by tag"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Tag filtern"
+          }
         }
       }
     },
     "Filter clipboard history by type, source application, date and tags.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filtert den Zwischenablage-Verlauf nach Typ, Quell-App, Datum und Tags."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Filter clipboard history by type, source application, date and tags."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtert den Zwischenablage-Verlauf nach Typ, Quell-App, Datum und Tags."
+          }
         }
       }
     },
     "Filter name": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filter-Name"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Filter name"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter-Name"
+          }
+        }
+      }
+    },
+    "Format": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format"
+          }
         }
       }
     },
     "From": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Von"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "From"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von"
+          }
         }
       }
     },
     "Global Shortcut": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Globaler Kurzbefehl"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Global Shortcut"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Globaler Kurzbefehl"
+          }
         }
       }
     },
     "Green": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GrÃ¼n"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Green"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grün"
+          }
         }
       }
     },
     "HTML": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "HTML"
           }
         },
-        "en": {
+        "de": {
           "stringUnit": {
             "state": "translated",
             "value": "HTML"
@@ -1762,174 +2484,219 @@
       }
     },
     "HTML content": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "HTML-Inhalt"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "HTML content"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTML-Inhalt"
+          }
         }
       }
     },
     "History Retention": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verlauf-Aufbewahrung"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "History Retention"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlauf-Aufbewahrung"
+          }
         }
       }
     },
     "History Size": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "VerlaufsgrÃ¶Ãe"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "History Size"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlaufsgröße"
+          }
+        }
+      }
+    },
+    "History is encrypted on this Mac, never sent anywhere, and password managers are ignored by default.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History is encrypted on this Mac, never sent anywhere, and password managers are ignored by default."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Verlauf wird auf diesem Mac verschlüsselt und niemals übertragen. Passwort-Manager werden standardmäßig ignoriert."
+          }
         }
       }
     },
     "History size limit": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Begrenzung der VerlaufsgrÃ¶Ãe"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "History size limit"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Begrenzung der Verlaufsgröße"
+          }
+        }
+      }
+    },
+    "History storage is unavailable. Check disk and keychain access, then reopen the app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History storage is unavailable. Check disk and keychain access, then reopen the app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlaufsspeicher nicht verfügbar. Bitte Laufwerk und Schlüsselbund prüfen und die App erneut öffnen."
+          }
         }
       }
     },
     "Hotkey recorder": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kurzbefehl-Aufzeichnung"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Hotkey recorder"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzbefehl-Aufzeichnung"
+          }
         }
       }
     },
     "Ignore Passwords & Secrets": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PasswÃ¶rter & Geheimnisse ignorieren"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Ignore Passwords & Secrets"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwörter & Geheimnisse ignorieren"
+          }
         }
       }
     },
     "Ignore passwords and sensitive content": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PasswÃ¶rter und vertrauliche Inhalte ignorieren"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Ignore passwords and sensitive content"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwörter und vertrauliche Inhalte ignorieren"
+          }
         }
       }
     },
     "Image": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bild"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Image"
           }
-        }
-      }
-    },
-    "Image Â· %d KB": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bild Â· %d KB"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Image Â· %d KB"
+            "value": "Bild"
           }
         }
       }
     },
-    "Image Â· %dÃ%d": {
+    "Image · %d KB": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bild Â· %dÃ%d"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Image Â· %dÃ%d"
+            "value": "Image · %d KB"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bild · %d KB"
+          }
+        }
+      }
+    },
+    "Image · %d×%d": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image · %d×%d"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bild · %d×%d"
           }
         }
       }
     },
     "Indigo": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Indigo"
           }
         },
-        "en": {
+        "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Indigo"
@@ -1938,206 +2705,236 @@
       }
     },
     "Just now": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gerade eben"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Just now"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerade eben"
+          }
         }
       }
     },
     "Keep Pinned": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Angeheftete behalten"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Keep Pinned"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angeheftete behalten"
+          }
         }
       }
     },
     "Keep every clipboard entry without a limit.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "BehÃ¤lt jeden Zwischenablage-Eintrag ohne Begrenzung."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Keep every clipboard entry without a limit."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behält jeden Zwischenablage-Eintrag ohne Begrenzung."
+          }
         }
       }
     },
     "Keep items for": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EintrÃ¤ge aufbewahren fÃ¼r"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Keep items for"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einträge aufbewahren für"
+          }
         }
       }
     },
     "Keep up to": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Behalte bis zu"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Keep up to"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalte bis zu"
+          }
         }
       }
     },
     "Last 30 Days": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Letzte 30 Tage"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Last 30 Days"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte 30 Tage"
+          }
         }
       }
     },
     "Last 7 Days": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Letzte 7 Tage"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Last 7 Days"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte 7 Tage"
+          }
         }
       }
     },
     "Last cleanup removed %d item. Pinned items and pinboards are never removed.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die letzte Bereinigung hat %d Element entfernt. Angeheftete Elemente und Pinboards werden nie entfernt."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Last cleanup removed %d item. Pinned items and pinboards are never removed."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die letzte Bereinigung hat %d Element entfernt. Angeheftete Elemente und Pinboards werden nie entfernt."
+          }
         }
       }
     },
     "Last cleanup removed %d items. Pinned items and pinboards are never removed.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die letzte Bereinigung hat %d Elemente entfernt. Angeheftete Elemente und Pinboards werden nie entfernt."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Last cleanup removed %d items. Pinned items and pinboards are never removed."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die letzte Bereinigung hat %d Elemente entfernt. Angeheftete Elemente und Pinboards werden nie entfernt."
+          }
         }
       }
     },
     "Launch Cippenheimer at login": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cippenheimer bei der Anmeldung starten"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Launch Cippenheimer at login"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cippenheimer bei der Anmeldung starten"
+          }
         }
       }
     },
     "Launch at Login": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bei der Anmeldung starten"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Launch at Login"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei der Anmeldung starten"
+          }
         }
       }
     },
     "Launch at login is unavailable because Cippenheimer is not in the Applications folder.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "âBei der Anmeldung startenâ ist nicht verfÃ¼gbar, weil sich Cippenheimer nicht im Ordner âProgrammeâ befindet."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Launch at login is unavailable because Cippenheimer is not in the Applications folder."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Bei der Anmeldung starten“ ist nicht verfügbar, weil sich Cippenheimer nicht im Ordner „Programme“ befindet."
+          }
+        }
+      }
+    },
+    "Light": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hell"
+          }
         }
       }
     },
     "Link": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Link"
           }
         },
-        "en": {
+        "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Link"
@@ -2146,414 +2943,593 @@
       }
     },
     "Loads a saved combination of search, type, source, date and tag filters.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LÃ¤dt eine gespeicherte Kombination aus Suche, Typ, Quelle, Datum und Tags."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Loads a saved combination of search, type, source, date and tag filters."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lädt eine gespeicherte Kombination aus Suche, Typ, Quelle, Datum und Tags."
+          }
         }
       }
     },
     "Login item status": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Status des Anmeldeobjekts"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Login item status"
           }
-        }
-      }
-    },
-    "Manage Tagsâ¦": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tags verwaltenâ¦"
+            "value": "Status des Anmeldeobjekts"
           }
-        },
+        }
+      }
+    },
+    "Manage Tags": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manage Tagsâ¦"
+            "value": "Manage Tags"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags verwalten"
+          }
+        }
+      }
+    },
+    "Manage Tags…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage Tags…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags verwalten…"
           }
         }
       }
     },
     "Move Cippenheimer to the Applications folder to enable launch at login.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verschieben Sie Cippenheimer in den Ordner âProgrammeâ, um den Start bei der Anmeldung zu aktivieren."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Move Cippenheimer to the Applications folder to enable launch at login."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschieben Sie Cippenheimer in den Ordner „Programme“, um den Start bei der Anmeldung zu aktivieren."
+          }
         }
       }
     },
     "Move drawer": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drawer verschieben"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Move drawer"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drawer verschieben"
+          }
         }
       }
     },
     "Multiple Apps (%d)": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mehrere Apps (%d)"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Multiple Apps (%d)"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehrere Apps (%d)"
+          }
         }
       }
     },
     "Multiple Types": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mehrere Typen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Multiple Types"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehrere Typen"
+          }
+        }
+      }
+    },
+    "Name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
         }
       }
     },
     "Never": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Never"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie"
+          }
         }
       }
     },
     "New Pinboard": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neues Pinboard"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "New Pinboard"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neues Pinboard"
+          }
         }
       }
     },
     "New tag color": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Farbe des neuen Tags"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "New tag color"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbe des neuen Tags"
+          }
         }
       }
     },
     "New tag name": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neuer Tag-Name"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "New tag name"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Tag-Name"
+          }
+        }
+      }
+    },
+    "No Clipboard History": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Clipboard History"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Verlauf vorhanden"
+          }
         }
       }
     },
     "No Saved Filters": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine gespeicherten Filter"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "No Saved Filters"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine gespeicherten Filter"
+          }
         }
       }
     },
     "No Tags Yet": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch keine Tags"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "No Tags Yet"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Tags"
+          }
         }
       }
     },
     "No content filters": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Inhaltsfilter"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "No content filters"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Inhaltsfilter"
+          }
         }
       }
     },
     "No matching items\nTry a different search.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Treffer\nVersuchen Sie eine andere Suche."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "No matching items\nTry a different search."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Treffer\nVersuchen Sie eine andere Suche."
+          }
         }
       }
     },
     "No tags assigned": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Tags zugewiesen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "No tags assigned"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Tags zugewiesen"
+          }
+        }
+      }
+    },
+    "No tags yet. Create one below.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tags yet. Create one below."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Tags. Lege unten einen an."
+          }
         }
       }
     },
     "Nothing copied yet\nCopy text, links, images or colors to see them here.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch nichts kopiert\nKopieren Sie Text, Links, Bilder oder Farben, um sie hier zu sehen."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Nothing copied yet\nCopy text, links, images or colors to see them here."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nichts kopiert\nKopieren Sie Text, Links, Bilder oder Farben, um sie hier zu sehen."
+          }
+        }
+      }
+    },
+    "OK": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
         }
       }
     },
     "Open Accessibility Settings": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bedienungshilfen-Einstellungen Ã¶ffnen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Open Accessibility Settings"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedienungshilfen-Einstellungen öffnen"
+          }
         }
       }
     },
     "Open Cippenheimer": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cippenheimer Ã¶ffnen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Open Cippenheimer"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cippenheimer öffnen"
+          }
+        }
+      }
+    },
+    "Open it with %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open it with %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen mit %@"
+          }
         }
       }
     },
     "Orange": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Orange"
           }
         },
-        "en": {
+        "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Orange"
+          }
+        }
+      }
+    },
+    "Password": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort"
+          }
+        }
+      }
+    },
+    "Paste in one step": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste in one step"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einfügen in einem Schritt"
           }
         }
       }
     },
     "Pause Capture": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aufzeichnung pausieren"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Pause Capture"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufzeichnung pausieren"
+          }
         }
       }
     },
     "Pause clipboard capture": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aufzeichnung der Zwischenablage pausieren"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Pause clipboard capture"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufzeichnung der Zwischenablage pausieren"
+          }
         }
       }
     },
     "Periwinkle": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Blauviolett"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Periwinkle"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blauviolett"
+          }
+        }
+      }
+    },
+    "Pinboard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinboard"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ablage"
+          }
         }
       }
     },
     "Pinboard %d": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Pinboard %d"
           }
         },
-        "en": {
+        "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pinboard %d"
+            "value": "Ablage %d"
           }
         }
       }
     },
     "Pinboard actions": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pinboard-Aktionen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Pinboard actions"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinboard-Aktionen"
+          }
         }
       }
     },
     "Pinboards": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Pinboards"
           }
         },
-        "en": {
+        "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Pinboards"
@@ -2562,654 +3538,1035 @@
       }
     },
     "Pink": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rosa"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Pink"
           }
-        }
-      }
-    },
-    "Pinned items and pinboards are always kept. Drag the slider or type an exact number (1â999).": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Angeheftete Elemente und Pinboards werden immer behalten. Ziehen Sie den Slider oder geben Sie eine exakte Zahl ein (1â999)."
+            "value": "Rosa"
           }
-        },
+        }
+      }
+    },
+    "Pinned items and pinboards are always kept. Drag the slider or type an exact number (1–999).": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pinned items and pinboards are always kept. Drag the slider or type an exact number (1â999)."
+            "value": "Pinned items and pinboards are always kept. Drag the slider or type an exact number (1–999)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angeheftete Elemente und Pinboards werden immer behalten. Ziehen Sie den Slider oder geben Sie eine exakte Zahl ein (1–999)."
           }
         }
       }
     },
     "Pinned items and pinboards are always kept. Drag the slider to the far right for unlimited history.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Angeheftete Elemente und Pinboards werden immer behalten. Ziehen Sie den Slider ganz nach rechts fÃ¼r einen unbegrenzten Verlauf."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Pinned items and pinboards are always kept. Drag the slider to the far right for unlimited history."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angeheftete Elemente und Pinboards werden immer behalten. Ziehen Sie den Slider ganz nach rechts für einen unbegrenzten Verlauf."
+          }
+        }
+      }
+    },
+    "Press Return to copy. Enable Accessibility in Settings for automatic pasting.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press Return to copy. Enable Accessibility in Settings for automatic pasting."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drücken Sie die Eingabetaste zum Kopieren. Für automatisches Einfügen aktivieren Sie Bedienungshilfen in den Einstellungen."
+          }
+        }
+      }
+    },
+    "Press Return to paste into the previous app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press Return to paste into the previous app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drücken Sie die Eingabetaste, um in die vorherige App einzufügen."
+          }
+        }
+      }
+    },
+    "Press Return to paste, Space to preview, Delete to remove. Command-click to select multiple items. Drag to copy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press Return to paste, Space to preview, Delete to remove. Command-click to select multiple items. Drag to copy."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingabetaste fügt ein, Leertaste zeigt die Vorschau, Entf entfernt. Befehl-Klick wählt mehrere Einträge aus. Ziehen kopiert."
+          }
         }
       }
     },
     "Press Space or Esc to close": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leertaste oder Esc zum SchlieÃen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Press Space or Esc to close"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leertaste oder Esc zum Schließen"
+          }
+        }
+      }
+    },
+    "Press Space or Escape to close the preview. Use the close button to dismiss.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press Space or Escape to close the preview. Use the close button to dismiss."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leertaste oder Escape schließt die Vorschau. Die Schließen-Schaltfläche blendet sie ebenfalls aus."
+          }
         }
       }
     },
     "Press a key combination that includes Command, Control or Option.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DrÃ¼cken Sie eine Tastenkombination mit Befehl, Control oder Option."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Press a key combination that includes Command, Control or Option."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drücken Sie eine Tastenkombination mit Befehl, Control oder Option."
+          }
+        }
+      }
+    },
+    "Preview truncated — copy the item to see the full text.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview truncated — copy the item to see the full text."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorschau gekürzt – kopieren Sie den Eintrag, um den vollständigen Text zu sehen."
+          }
+        }
+      }
+    },
+    "Private by design": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Private by design"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privat by Design"
+          }
         }
       }
     },
     "Purple": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Violett"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Purple"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Violett"
+          }
+        }
+      }
+    },
+    "Quick preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick preview"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnellvorschau"
+          }
+        }
+      }
+    },
+    "Quick preview: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick preview: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnellvorschau: %@"
+          }
         }
       }
     },
     "Quit Cippenheimer": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cippenheimer beenden"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Quit Cippenheimer"
           }
-        }
-      }
-    },
-    "Recording shortcutâ¦ Press Esc to cancel.": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurzbefehl wird aufgezeichnetâ¦ Mit Esc abbrechen."
+            "value": "Cippenheimer beenden"
           }
-        },
+        }
+      }
+    },
+    "Recording shortcut… Press Esc to cancel.": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recording shortcutâ¦ Press Esc to cancel."
+            "value": "Recording shortcut… Press Esc to cancel."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzbefehl wird aufgezeichnet… Mit Esc abbrechen."
           }
         }
       }
     },
     "Red": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rot"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Red"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rot"
+          }
         }
       }
     },
     "Remove tag": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tag entfernen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Remove tag"
           }
-        }
-      }
-    },
-    "Remove â%@â from clipboard history?": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "â%@â aus dem Zwischenablage-Verlauf entfernen?"
+            "value": "Tag entfernen"
           }
-        },
+        }
+      }
+    },
+    "Remove “%@” from clipboard history?": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove â%@â from clipboard history?"
+            "value": "Remove “%@” from clipboard history?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ aus dem Zwischenablage-Verlauf entfernen?"
           }
         }
       }
     },
     "Removes unpinned items older than the selected retention period.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entfernt nicht angeheftete EintrÃ¤ge, die Ã¤lter als der ausgewÃ¤hlte Aufbewahrungszeitraum sind."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Removes unpinned items older than the selected retention period."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernt nicht angeheftete Einträge, die älter als der ausgewählte Aufbewahrungszeitraum sind."
+          }
         }
       }
     },
     "Rename": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Umbenennen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Rename"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umbenennen"
+          }
         }
       }
     },
     "Rename Pinboard": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pinboard umbenennen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Rename Pinboard"
           }
-        }
-      }
-    },
-    "Rename â%@ââ¦": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "â%@â umbenennenâ¦"
+            "value": "Pinboard umbenennen"
           }
-        },
+        }
+      }
+    },
+    "Rename “%@”…": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rename â%@ââ¦"
+            "value": "Rename “%@”…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ umbenennen…"
+          }
+        }
+      }
+    },
+    "Rename, recolor or delete tags. Changes apply immediately.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename, recolor or delete tags. Changes apply immediately."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags umbenennen, umfärben oder löschen. Änderungen gelten sofort."
           }
         }
       }
     },
     "Reset to Default": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf Standard zurÃ¼cksetzen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Reset to Default"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Standard zurücksetzen"
+          }
         }
       }
     },
     "Resets type, source application, date and tag filters.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Setzt Typ-, Quell-App-, Datums- und Tag-Filter zurÃ¼ck."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Resets type, source application, date and tag filters."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setzt Typ-, Quell-App-, Datums- und Tag-Filter zurück."
+          }
+        }
+      }
+    },
+    "Restore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiederherstellen"
+          }
+        }
+      }
+    },
+    "Restore Backup?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Backup?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicherung wiederherstellen?"
+          }
+        }
+      }
+    },
+    "Restore Backup…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Backup…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicherung wiederherstellen…"
+          }
+        }
+      }
+    },
+    "Restore Complete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Complete"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiederherstellung abgeschlossen"
+          }
         }
       }
     },
     "Resume Capture": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aufzeichnung fortsetzen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Resume Capture"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufzeichnung fortsetzen"
+          }
         }
       }
     },
     "Reveal": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anzeigen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Reveal"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anzeigen"
+          }
         }
       }
     },
     "Reveal Data Folder": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Datenordner anzeigen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Reveal Data Folder"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenordner anzeigen"
+          }
         }
       }
     },
     "Rich Text": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formatierter Text"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Rich Text"
           }
-        }
-      }
-    },
-    "Rich text": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Formatierter Text"
           }
-        },
+        }
+      }
+    },
+    "Rich text": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Rich text"
           }
-        }
-      }
-    },
-    "Right-click a pinboard tab, or use the â¦ button next to the search field, to rename, recolor, or delete a pinboard.": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klicken Sie mit der rechten Maustaste auf einen Pinboard-Tab oder verwenden Sie die â¦-SchaltflÃ¤che neben dem Suchfeld, um ein Pinboard umzubenennen, neu einzufÃ¤rben oder zu lÃ¶schen."
+            "value": "Formatierter Text"
           }
-        },
+        }
+      }
+    },
+    "Right-click a pinboard tab, or use the … button next to the search field, to rename, recolor, or delete a pinboard.": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Right-click a pinboard tab, or use the â¦ button next to the search field, to rename, recolor, or delete a pinboard."
+            "value": "Right-click a pinboard tab, or use the … button next to the search field, to rename, recolor, or delete a pinboard."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicken Sie mit der rechten Maustaste auf einen Pinboard-Tab oder verwenden Sie die …-Schaltfläche neben dem Suchfeld, um ein Pinboard umzubenennen, neu einzufärben oder zu löschen."
           }
         }
       }
     },
     "Save": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Speichern"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Save"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speichern"
+          }
         }
       }
     },
     "Save Smart Filter": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Smart Filter speichern"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Save Smart Filter"
           }
-        }
-      }
-    },
-    "Save current filters as a smart filter": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktuelle Filter als Smart Filter speichern"
-          }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save current filters as a smart filter"
-          }
-        }
-      }
-    },
-    "Save smart filter": {
-      "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Smart Filter speichern"
           }
+        }
+      }
+    },
+    "Save current filters as a smart filter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save current filters as a smart filter"
+          }
         },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktuelle Filter als Smart Filter speichern"
+          }
+        }
+      }
+    },
+    "Save smart filter": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Save smart filter"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Filter speichern"
+          }
         }
       }
     },
     "Saved smart filters": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gespeicherte Smart Filter"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Saved smart filters"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespeicherte Smart Filter"
+          }
+        }
+      }
+    },
+    "Scope": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scope"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umfang"
+          }
         }
       }
     },
     "Search clipboard": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zwischenablage durchsuchen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Search clipboard"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwischenablage durchsuchen"
+          }
+        }
+      }
+    },
+    "Search, pin and paste without leaving the app you are working in.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search, pin and paste without leaving the app you are working in."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suchen, anheften und einfügen, ohne die aktuelle App zu verlassen."
+          }
         }
       }
     },
     "Select a pinboard to rename or delete it": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WÃ¤hlen Sie ein Pinboard aus, um es umzubenennen oder zu lÃ¶schen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Select a pinboard to rename or delete it"
           }
-        }
-      }
-    },
-    "Settingsâ¦": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einstellungenâ¦"
+            "value": "Wählen Sie ein Pinboard aus, um es umzubenennen oder zu löschen"
           }
-        },
+        }
+      }
+    },
+    "Selected clipboard item": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Settingsâ¦"
+            "value": "Selected clipboard item"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewählter Zwischenablage-Eintrag"
+          }
+        }
+      }
+    },
+    "Selected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewählt."
+          }
+        }
+      }
+    },
+    "Settings sections": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings sections"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungsbereiche"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen…"
           }
         }
       }
     },
     "Shortcut": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kurzbefehl"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Shortcut"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzbefehl"
+          }
         }
       }
     },
     "Shortcut registered.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kurzbefehl registriert."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Shortcut registered."
           }
-        }
-      }
-    },
-    "Shortcut requires â, â or â¥.": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Kurzbefehl benÃ¶tigt â, â oder â¥."
+            "value": "Kurzbefehl registriert."
           }
-        },
+        }
+      }
+    },
+    "Shortcut requires ⌘, ⌃ or ⌥.": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shortcut requires â, â or â¥."
+            "value": "Shortcut requires ⌘, ⌃ or ⌥."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Kurzbefehl benötigt ⌘, ⌃ oder ⌥."
           }
         }
       }
     },
     "Shortcut unavailable. Another app may already use it.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kurzbefehl nicht verfÃ¼gbar. MÃ¶glicherweise verwendet ihn bereits eine andere App."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Shortcut unavailable. Another app may already use it."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzbefehl nicht verfügbar. Möglicherweise verwendet ihn bereits eine andere App."
+          }
+        }
+      }
+    },
+    "Show Welcome…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Welcome…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Willkommen erneut anzeigen…"
+          }
         }
       }
     },
     "Shows items captured during the selected period.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeigt Elemente aus dem ausgewÃ¤hlten Zeitraum an."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Shows items captured during the selected period."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt Elemente aus dem ausgewählten Zeitraum an."
+          }
+        }
+      }
+    },
+    "Shows only clipboard items pinned to this board.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows only clipboard items pinned to this board."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt nur Einträge, die an dieser Ablage angeheftet sind."
+          }
         }
       }
     },
     "Shows only items copied from the chosen application.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeigt nur Elemente der ausgewÃ¤hlten App an."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Shows only items copied from the chosen application."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt nur Elemente der ausgewählten App an."
+          }
         }
       }
     },
     "Shows only one kind of clipboard item.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeigt nur eine Art von Zwischenablage-Element an."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Shows only one kind of clipboard item."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt nur eine Art von Zwischenablage-Element an."
+          }
         }
       }
     },
     "Shows the tags that are not assigned to this item yet.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeigt die Tags, die diesem Element noch nicht zugewiesen sind."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Shows the tags that are not assigned to this item yet."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt die Tags, die diesem Element noch nicht zugewiesen sind."
+          }
         }
       }
     },
     "Skips pasteboard items marked as concealed, transient or sensitive, and ignores entries copied from password managers. Existing entries from those apps are purged when this option is enabled.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ãberspringt Zwischenablage-EintrÃ¤ge, die als verborgen, temporÃ¤r oder vertraulich markiert sind, und ignoriert EintrÃ¤ge, die aus Passwortmanagern kopiert wurden. Vorhandene EintrÃ¤ge dieser Apps werden entfernt, sobald diese Option aktiviert ist."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Skips pasteboard items marked as concealed, transient or sensitive, and ignores entries copied from password managers. Existing entries from those apps are purged when this option is enabled."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überspringt Zwischenablage-Einträge, die als verborgen, temporär oder vertraulich markiert sind, und ignoriert Einträge, die aus Passwortmanagern kopiert wurden. Vorhandene Einträge dieser Apps werden entfernt, sobald diese Option aktiviert ist."
+          }
         }
       }
     },
     "Smart Filter": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Smart Filter"
           }
         },
-        "en": {
+        "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Smart Filter"
@@ -3218,78 +4575,100 @@
       }
     },
     "Smart Filters": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Smart Filter"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Smart Filters"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Filter"
+          }
         }
       }
     },
     "Smart filter name": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Name des Smart Filters"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Smart filter name"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name des Smart Filters"
+          }
         }
       }
     },
     "Source application filter": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quell-App-Filter"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Source application filter"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quell-App-Filter"
+          }
+        }
+      }
+    },
+    "Start Using Cippenheimer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Using Cippenheimer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cippenheimer starten"
+          }
         }
       }
     },
     "Start date": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Startdatum"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Start date"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startdatum"
+          }
         }
       }
     },
     "Status": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Status"
           }
         },
-        "en": {
+        "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Status"
@@ -3298,110 +4677,151 @@
       }
     },
     "Stores the current filter combination under a name.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Speichert die aktuelle Filterkombination unter einem Namen."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Stores the current filter combination under a name."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speichert die aktuelle Filterkombination unter einem Namen."
+          }
         }
       }
     },
     "Switch to grid view": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zur Rasteransicht wechseln"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Switch to grid view"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zur Rasteransicht wechseln"
+          }
         }
       }
     },
     "Switch to list view": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zur Listenansicht wechseln"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Switch to list view"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zur Listenansicht wechseln"
+          }
+        }
+      }
+    },
+    "System": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
         }
       }
     },
     "Tag": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taggen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Tag"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taggen"
+          }
+        }
+      }
+    },
+    "Tag color": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag color"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag-Farbe"
+          }
         }
       }
     },
     "Tag filter": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tag-Filter"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Tag filter"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag-Filter"
+          }
         }
       }
     },
     "Tag selected items": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AusgewÃ¤hlte Elemente taggen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Tag selected items"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewählte Elemente taggen"
+          }
         }
       }
     },
     "Tag: %@": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Tag: %@"
           }
         },
-        "en": {
+        "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Tag: %@"
@@ -3410,14 +4830,15 @@
       }
     },
     "Tags": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Tags"
           }
         },
-        "en": {
+        "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Tags"
@@ -3426,14 +4847,15 @@
       }
     },
     "Tags (%d)": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Tags (%d)"
           }
         },
-        "en": {
+        "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Tags (%d)"
@@ -3441,47 +4863,50 @@
         }
       }
     },
-    "Tagsâ¦": {
+    "Tags…": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tagsâ¦"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tagsâ¦"
+            "value": "Tags…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags…"
           }
         }
       }
     },
     "Teal": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Petrol"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Teal"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Petrol"
+          }
         }
       }
     },
     "Text": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Text"
           }
         },
-        "en": {
+        "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Text"
@@ -3490,353 +4915,613 @@
       }
     },
     "That tag could not be created.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Tag konnte nicht erstellt werden."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "That tag could not be created."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Tag konnte nicht erstellt werden."
+          }
         }
       }
     },
     "The login item could not be removed: %@": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Anmeldeobjekt konnte nicht entfernt werden: %@"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "The login item could not be removed: %@"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Anmeldeobjekt konnte nicht entfernt werden: %@"
+          }
         }
       }
     },
     "The login item could not be updated: %@": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Anmeldeobjekt konnte nicht aktualisiert werden: %@"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "The login item could not be updated: %@"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Anmeldeobjekt konnte nicht aktualisiert werden: %@"
+          }
+        }
+      }
+    },
+    "The name is empty or already in use.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The name is empty or already in use."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Name ist leer oder bereits vergeben."
+          }
+        }
+      }
+    },
+    "The password must be at least 8 characters.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The password must be at least 8 characters."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Passwort muss mindestens 8 Zeichen lang sein."
+          }
+        }
+      }
+    },
+    "The passwords do not match.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The passwords do not match."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Passwörter stimmen nicht überein."
+          }
         }
       }
     },
     "The selected clipboard items will be removed from history. This cannot be undone.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die ausgewÃ¤hlten Zwischenablage-Elemente werden aus dem Verlauf entfernt. Das kann nicht rÃ¼ckgÃ¤ngig gemacht werden."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "The selected clipboard items will be removed from history. This cannot be undone."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die ausgewählten Zwischenablage-Elemente werden aus dem Verlauf entfernt. Das kann nicht rückgängig gemacht werden."
+          }
+        }
+      }
+    },
+    "This backup is encrypted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup is encrypted."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Sicherung ist verschlüsselt."
+          }
+        }
+      }
+    },
+    "This backup was created by a newer version of Cippenheimer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup was created by a newer version of Cippenheimer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Sicherung wurde mit einer neueren Version von Cippenheimer erstellt."
+          }
+        }
+      }
+    },
+    "This file is not a Cippenheimer backup.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file is not a Cippenheimer backup."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei ist keine Cippenheimer-Sicherung."
+          }
         }
       }
     },
     "This pinboard is empty\nPin an item to keep it here.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dieses Pinboard ist leer\nHeften Sie ein Element an, um es hier zu behalten."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "This pinboard is empty\nPin an item to keep it here."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Pinboard ist leer\nHeften Sie ein Element an, um es hier zu behalten."
+          }
         }
       }
     },
     "This removes every clipboard item, including pinned items, from this Mac. Pinboards themselves are kept.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dies entfernt alle Zwischenablage-Elemente, einschlieÃlich angehefteter Elemente, von diesem Mac. Die Pinboards selbst bleiben erhalten."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "This removes every clipboard item, including pinned items, from this Mac. Pinboards themselves are kept."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dies entfernt alle Zwischenablage-Elemente, einschließlich angehefteter Elemente, von diesem Mac. Die Pinboards selbst bleiben erhalten."
+          }
         }
       }
     },
     "Today": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Heute"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Today"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute"
+          }
         }
       }
     },
     "Type a name and press Return or Add to create and assign a tag.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geben Sie einen Namen ein und drÃ¼cken Sie Return oder HinzufÃ¼gen, um ein Tag zu erstellen und zuzuweisen."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Type a name and press Return or Add to create and assign a tag."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geben Sie einen Namen ein und drücken Sie Return oder Hinzufügen, um ein Tag zu erstellen und zuzuweisen."
+          }
+        }
+      }
+    },
+    "Type to filter clipboard history. Press Escape to close the drawer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type to filter clipboard history. Press Escape to close the drawer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippen filtert den Verlauf. Escape schließt den Drawer."
+          }
         }
       }
     },
     "Unknown App": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unbekannte App"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Unknown App"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbekannte App"
+          }
         }
       }
     },
     "Unknown App (%d)": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unbekannte App (%d)"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Unknown App (%d)"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbekannte App (%d)"
+          }
         }
       }
     },
     "Unlimited": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unbegrenzt"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Unlimited"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbegrenzt"
+          }
         }
       }
     },
     "Unpinned items older than %@ are removed automatically. Pinned items and pinboards are never removed.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht angeheftete EintrÃ¤ge, die Ã¤lter als %@ sind, werden automatisch entfernt. Angeheftete Elemente und Pinboards werden nie entfernt."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Unpinned items older than %@ are removed automatically. Pinned items and pinboards are never removed."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht angeheftete Einträge, die älter als %@ sind, werden automatisch entfernt. Angeheftete Elemente und Pinboards werden nie entfernt."
+          }
         }
       }
     },
     "Unpinned items older than the selected period are removed automatically once an hour. Pinned items and pinboards are never removed.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht angeheftete EintrÃ¤ge, die Ã¤lter als der ausgewÃ¤hlte Zeitraum sind, werden stÃ¼ndlich automatisch entfernt. Angeheftete Elemente und Pinboards werden nie entfernt."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Unpinned items older than the selected period are removed automatically once an hour. Pinned items and pinboards are never removed."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht angeheftete Einträge, die älter als der ausgewählte Zeitraum sind, werden stündlich automatisch entfernt. Angeheftete Elemente und Pinboards werden nie entfernt."
+          }
+        }
+      }
+    },
+    "Version %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@"
+          }
+        }
+      }
+    },
+    "Version %@ (%@)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@ (%@)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@ (%@)"
+          }
+        }
+      }
+    },
+    "Welcome to Cippenheimer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to Cippenheimer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Willkommen bei Cippenheimer"
+          }
+        }
+      }
+    },
+    "Without a password the backup contains your full clipboard history as readable text.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without a password the backup contains your full clipboard history as readable text."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Passwort enthält die Sicherung den gesamten Verlauf als lesbaren Text."
+          }
+        }
+      }
+    },
+    "Wrong password or damaged backup file.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrong password or damaged backup file."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falsches Passwort oder beschädigte Sicherungsdatei."
+          }
+        }
+      }
+    },
+    "Your clipboard history, one shortcut away. Everything stays on this Mac.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your clipboard history, one shortcut away. Everything stays on this Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihr Zwischenablage-Verlauf, nur einen Kurzbefehl entfernt. Alles bleibt auf diesem Mac."
+          }
         }
       }
     },
     "forever": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "unbegrenzt"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "forever"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unbegrenzt"
+          }
         }
       }
     },
     "items": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EintrÃ¤ge"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "items"
           }
-        }
-      }
-    },
-    "items.json and pinboards.json Â· %d items (%d pinned) Â· %d pinboards Â· stored only on this Mac": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "items.json und pinboards.json Â· %d EintrÃ¤ge (%d angeheftet) Â· %d Pinboards Â· nur auf diesem Mac gespeichert"
+            "value": "Einträge"
           }
-        },
+        }
+      }
+    },
+    "items.json and pinboards.json · %d items (%d pinned) · %d pinboards · stored only on this Mac": {
+      "extractionState": "manual",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "items.json and pinboards.json Â· %d items (%d pinned) Â· %d pinboards Â· stored only on this Mac"
+            "value": "items.json and pinboards.json · %d items (%d pinned) · %d pinboards · stored only on this Mac"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "items.json und pinboards.json · %d Einträge (%d angeheftet) · %d Pinboards · nur auf diesem Mac gespeichert"
+          }
+        }
+      }
+    },
+    "macOS has not registered Cippenheimer as a login item yet. Quit the app, open it again from the Applications folder, then try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS has not registered Cippenheimer as a login item yet. Quit the app, open it again from the Applications folder, then try again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS hat Cippenheimer noch nicht als Anmeldeobjekt registriert. Beende die App, öffne sie erneut aus dem Programme-Ordner und versuche es noch einmal."
           }
         }
       }
     },
     "one day": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "einem Tag"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "one day"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "einem Tag"
+          }
         }
       }
     },
     "one month": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "einem Monat"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "one month"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "einem Monat"
+          }
         }
       }
     },
     "one week": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "einer Woche"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "one week"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "einer Woche"
+          }
         }
       }
     },
     "one year": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "einem Jahr"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "one year"
           }
-        }
-      }
-    },
-    "â%@â will be deleted. Its items stay in your clipboard history but are no longer pinned to this board.": {
-      "localizations": {
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "â%@â wird gelÃ¶scht. Die Elemente bleiben im Zwischenablage-Verlauf, sind aber nicht mehr an dieses Pinboard angeheftet."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "â%@â will be deleted. Its items stay in your clipboard history but are no longer pinned to this board."
+            "value": "einem Jahr"
           }
         }
       }
     },
-    "ââ§V â open clipboard drawer": {
+    "“%@” will be deleted. Its items stay in your clipboard history but are no longer pinned to this board.": {
+      "extractionState": "manual",
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ââ§V â Zwischenablage Ã¶ffnen"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ââ§V â open clipboard drawer"
+            "value": "“%@” will be deleted. Its items stay in your clipboard history but are no longer pinned to this board."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ wird gelöscht. Die Elemente bleiben im Zwischenablage-Verlauf, sind aber nicht mehr an dieses Pinboard angeheftet."
+          }
+        }
+      }
+    },
+    "⌘⇧V — open clipboard drawer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘⇧V — open clipboard drawer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘⇧V — Zwischenablage öffnen"
           }
         }
       }

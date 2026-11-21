@@ -2,6 +2,30 @@
 
 Short architecture decision records (ADRs). Newest first.
 
+## 2026-11-21 — Archive diffing uses fingerprints, not full item copies
+
+- **Context:** `HistoryArchive.previous` retained a full `[UUID: ClipboardItem]`
+  copy (including image/RTF payloads) solely to skip re-encoding unchanged records.
+  Measurement showed the benchmark's ~359 MB peak is the one-time legacy migration;
+  steady state was flat but carried that second payload copy.
+- **Decision:** Store a SHA-256 fingerprint per item (`contentHash` already covers
+  text/HTML/URL/color/files/RTF/image; favicon and metadata are added). Unchanged
+  records are still reused without re-encoding; steady-state RSS drops ~353 → ~242 MB.
+  The benchmark reports `resident_bytes` (current) next to `peak_resident_bytes`.
+- **Consequences:** Correctness depends on the fingerprint covering every stored
+  field; any new `ClipboardItem` field must be added to `fingerprint(of:)`. Further
+  migration-peak reduction would need streaming JSON parsing and is deferred.
+
+## 2026-11-21 — Settings tabs via toggled stacks, not NSTabView
+
+- **Context:** The settings list grew long; tabs improve scannability. Existing tests
+  require the window content view to stay an `NSScrollView` and the 580×720 default.
+- **Decision:** A segmented header switches four prebuilt section stacks by `isHidden`
+  inside the existing scroll view (NSStackView skips hidden arranged subviews). The
+  selection is persisted (`Cippenheimer.settingsTab`). No NSTabView, no window-size change.
+- **Consequences:** All controls exist in the hierarchy at once; visibility-based tests
+  must select each tab before asserting. Resize/scroll guarantees are unchanged.
+
 ## 2026-11-21 — Export and backup are separate, restore merges
 
 - **Context:** The user wants plain-text/Markdown export for other programs plus a

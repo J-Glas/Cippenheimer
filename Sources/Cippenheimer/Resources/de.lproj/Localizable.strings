@@ -35,10 +35,8 @@
 "Cancel" = "Abbrechen";
 "Rename" = "Umbenennen";
 "Delete" = "Löschen";
-"All" = "Alle";
 "Create pinboard" = "Pinboard erstellen";
 "Pinboard actions" = "Pinboard-Aktionen";
-"Search clipboard" = "Zwischenablage durchsuchen";
 "No matching items\nTry a different search." = "Keine Treffer\nVersuchen Sie eine andere Suche.";
 "This pinboard is empty\nPin an item to keep it here." = "Dieses Pinboard ist leer\nHeften Sie ein Element an, um es hier zu behalten.";
 "Nothing copied yet\nCopy text, links, images or colors to see them here." = "Noch nichts kopiert\nKopieren Sie Text, Links, Bilder oder Farben, um sie hier zu sehen.";
@@ -50,21 +48,12 @@
 "%dd ago" = "vor %d T.";
 "Press Space or Esc to close" = "Leertaste oder Esc zum Schließen";
 "Close preview" = "Vorschau schließen";
-"Text" = "Text";
-"Rich Text" = "Formatierter Text";
-"HTML" = "HTML";
-"Link" = "Link";
-"Image" = "Bild";
-"File" = "Datei";
-"Color" = "Farbe";
 "%d files" = "%d Dateien";
-"Color value" = "Farbwert";
 "Image · %d KB" = "Bild · %d KB";
 "Image · %d×%d" = "Bild · %d×%d";
 "HTML content" = "HTML-Inhalt";
 "Rich text" = "Formatierter Text";
 "Unknown App" = "Unbekannte App";
-"Pinboard %d" = "Pinboard %d";
 "New Pinboard" = "Neues Pinboard";
 "Rename “%@”…" = "„%@“ umbenennen…";
 "Change Color" = "Farbe ändern";
@@ -353,3 +342,24 @@
 "Copy something first, then export or back it up." = "Kopiere zuerst etwas, dann kannst du es exportieren oder sichern.";
 "OK" = "OK";
 "macOS has not registered Cippenheimer as a login item yet. Quit the app, open it again from the Applications folder, then try again." = "macOS hat Cippenheimer noch nicht als Anmeldeobjekt registriert. Beende die App, öffne sie erneut aus dem Programme-Ordner und versuche es noch einmal.";
+
+/* Settings tabs and tag management */
+"Appearance" = "Darstellung";
+"System" = "System";
+"Settings sections" = "Einstellungsbereiche";
+"Choose how the drawer looks. System follows macOS." = "Lege fest, wie der Drawer aussieht. „System“ folgt macOS.";
+"Tags" = "Tags";
+"Manage Tags…" = "Tags verwalten…";
+"Rename, recolor or delete tags. Changes apply immediately." = "Tags umbenennen, umfärben oder löschen. Änderungen gelten sofort.";
+"Manage Tags" = "Tags verwalten";
+"Add Tag" = "Tag hinzufügen";
+"Add" = "Hinzufügen";
+"%d tags" = "%d Tags";
+"No tags yet. Create one below." = "Noch keine Tags. Lege unten einen an.";
+"Name" = "Name";
+"Tag color" = "Tag-Farbe";
+"Delete Tag" = "Tag löschen";
+"Delete Tag?" = "Tag löschen?";
+"Deleting “%@” also removes it from every item." = "„%@“ wird auch von allen Einträgen entfernt.";
+"The name is empty or already in use." = "Der Name ist leer oder bereits vergeben.";
+"Done" = "Fertig";

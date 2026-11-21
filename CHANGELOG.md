@@ -3,6 +3,31 @@
 All notable changes to Cippenheimer. Versions follow semantic versioning and
 `CFBundleShortVersionString` must match the `vX.Y.Z` git tag.
 
+## 1.4.0 — 2026-11-21
+
+### Settings and tags
+
+- The settings window is organized into **tabs** (Capture, Data, Appearance,
+  System) with a remembered selection, instead of one long scrolling list.
+- New **Manage Tags** window (Settings → Data and the drawer's tag editor):
+  create, rename, recolor and delete tags; deleting asks for confirmation and
+  removes the tag from every item. Changes apply immediately.
+
+### Memory
+
+- The encrypted archive no longer keeps a second full copy of every item in
+  memory to detect unchanged records; it stores SHA-256 fingerprints instead.
+  Steady-state resident memory in the 10,000-item benchmark drops from ~353 MB
+  to ~242 MB. The remaining ~359 MB peak is the one-time legacy migration.
+- The benchmark now reports current resident bytes alongside the historical
+  peak, so steady state and the migration peak are distinguishable.
+
+### Localization
+
+- `Localizable.xcstrings` is regenerated from the shipped `.strings` files by
+  `scripts/sync-xcstrings.py` (325 keys, no mojibake); duplicate and conflicting
+  `.strings` entries were removed (a German "Pinboard %d" was untranslated).
+
 ## 1.3.2 — 2026-11-21
 
 ### Fixes

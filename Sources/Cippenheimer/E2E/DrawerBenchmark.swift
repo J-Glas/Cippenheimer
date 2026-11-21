@@ -124,10 +124,23 @@ enum DrawerBenchmark {
         getrusage(RUSAGE_SELF, &usage)
         let report: [String: Any] = ["event": "drawer-benchmark", "items": items.count,
                                     "search_ms": searchMilliseconds, "scroll_ms": scrollMilliseconds,
-                                    "peak_resident_bytes": usage.ru_maxrss, "samples": timings.count, "p95_ms": p95, "cold_ms": timings[0],
+                                    "peak_resident_bytes": usage.ru_maxrss, "resident_bytes": currentResidentBytes(), "samples": timings.count, "p95_ms": p95, "cold_ms": timings[0],
                                     "prewarm_ms": prewarmMilliseconds]
         print(String(decoding: try JSONSerialization.data(withJSONObject: report), as: UTF8.self))
         guard p95 < 200 else { throw Failure.budgetExceeded }
+    }
+
+    /// Current resident set size, unlike `ru_maxrss` which is the historical peak.
+    /// Reporting both distinguishes the one-time migration peak from steady state.
+    private static func currentResidentBytes() -> Int {
+        var info = mach_task_basic_info()
+        var count = mach_msg_type_number_t(MemoryLayout<mach_task_basic_info>.size / MemoryLayout<natural_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) { pointer in
+            pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(MACH_TASK_BASIC_INFO), $0, &count)
+            }
+        }
+        return result == KERN_SUCCESS ? Int(info.resident_size) : 0
     }
 
     /// Pumps the main run loop until `condition` holds or the timeout elapses.

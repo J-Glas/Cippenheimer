@@ -75,6 +75,16 @@ that the history is then readable text. **Restore Backup…** merges a backup on
 Mac: existing data is kept, duplicates are skipped by content hash, and pinboards,
 tags and filters are matched by name.
 
+## Settings, tags and localization
+
+The settings window is organized into tabs (Capture, Data, Appearance, System) and
+remembers the last selection. **Manage Tags** (Settings → Data, and the drawer's tag
+editor) creates, renames, recolors and deletes tags; deletion asks for confirmation
+and removes the tag from every item. The English and German strings live in
+`Sources/Cippenheimer/Resources/*.lproj/Localizable.strings`.
+`Localizable.xcstrings` is an unshipped source mirror; regenerate it after editing
+strings with `python3 scripts/sync-xcstrings.py`.
+
 ## Development
 
 Use Xcode 16 or newer, or matching Command Line Tools. SwiftPM uses Apple frameworks.

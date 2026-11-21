@@ -62,4 +62,13 @@ enum HexColor {
         let blue = CGFloat(value & 0xFF) / 255.0
         return NSColor(srgbRed: red, green: green, blue: blue, alpha: 1.0)
     }
+
+    /// Formats a color as `#RRGGBB` in the sRGB color space.
+    static func hexString(from color: NSColor) -> String {
+        guard let rgb = color.usingColorSpace(.sRGB) else { return "#000000" }
+        let red = Int((rgb.redComponent * 255).rounded())
+        let green = Int((rgb.greenComponent * 255).rounded())
+        let blue = Int((rgb.blueComponent * 255).rounded())
+        return String(format: "#%02X%02X%02X", red, green, blue)
+    }
 }

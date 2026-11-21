@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Darwin
 
@@ -24,7 +25,10 @@ final class HistoryArchive {
     private let cipher = StoreCipher.shared
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
-    private var previous: [UUID: ClipboardItem] = [:]
+    /// Content fingerprints of the last committed generation. Storing hashes
+    /// instead of full items avoids retaining a second copy of every image/RTF
+    /// payload in memory just to detect unchanged records on the next write.
+    private var previous: [UUID: String] = [:]
     private var references: [UUID: UUID] = [:]
     private var generation: UUID?
     private var lastBoards: [Pinboard]?
@@ -56,7 +60,7 @@ final class HistoryArchive {
                 }
                 generation = index.generation
                 references = mapped
-                previous = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) })
+                previous = Dictionary(uniqueKeysWithValues: items.map { ($0.id, Self.fingerprint(of: $0)) })
                 lastBoards = index.boards
                 needsMigration = false
                 // Repair the compatibility copy after an interrupted commit.
@@ -95,7 +99,7 @@ final class HistoryArchive {
             var ordered: [UUID] = []
             for item in snapshot.items {
                 let reference: UUID
-                if let old = references[item.id], previous[item.id] == item {
+                if let old = references[item.id], previous[item.id] == Self.fingerprint(of: item) {
                     reference = old
                 } else {
                     reference = UUID()
@@ -119,7 +123,7 @@ final class HistoryArchive {
             let obsolete = Set(references.values).subtracting(ordered)
             generation = index.generation
             references = mapped
-            previous = Dictionary(uniqueKeysWithValues: snapshot.items.map { ($0.id, $0) })
+            previous = Dictionary(uniqueKeysWithValues: snapshot.items.map { ($0.id, Self.fingerprint(of: $0)) })
             needsMigration = false
             if lastBoards != snapshot.boards {
                 try cipher.writeEncryptedFile(data: encoder.encode(snapshot.boards), to: boardsURL)
@@ -129,6 +133,32 @@ final class HistoryArchive {
                 try FileManager.default.removeItem(at: recordURL(reference))
             }
         }
+    }
+
+    /// Collision-resistant fingerprint covering every stored field.
+    ///
+    /// `contentHash` already hashes text, HTML, URL, color, files, RTF and the
+    /// image payload; the favicon and the metadata fields are added here so an
+    /// unchanged record can be reused without re-encoding or re-encrypting it.
+    private static func fingerprint(of item: ClipboardItem) -> String {
+        var hasher = SHA256()
+        hasher.update(data: Data(item.contentHash.utf8))
+        if let favicon = item.faviconData {
+            hasher.update(data: favicon)
+        }
+        let metadata = [
+            item.kind.rawValue,
+            item.isPinned ? "1" : "0",
+            item.pinboardIDs.map(\.uuidString).sorted().joined(separator: ","),
+            item.urlTitle ?? "",
+            item.sourceAppName,
+            item.sourceBundleID ?? "",
+            item.sourceColorHex,
+            String(item.createdAt.timeIntervalSinceReferenceDate),
+            String(item.byteSize)
+        ].joined(separator: "\u{1E}")
+        hasher.update(data: Data(metadata.utf8))
+        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
     private func readIfPresent(_ url: URL) throws -> Data? {

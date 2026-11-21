@@ -39,6 +39,19 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 
 ## Requirement log (newest first)
 
+### 2026-11-21 — Optional polish backlog ("leg los")
+- **Requirement:** Work through the optional backlog: memory optimization, Settings tabs,
+  tag rename/recolor/delete UI, and `Localizable.xcstrings` cleanup.
+- **Status:** done in **1.4.0**.
+  - Settings tabs (Capture/Data/Appearance/System, remembered selection).
+  - Manage Tags window (create/rename/recolor/delete) from Settings → Data and the drawer.
+  - Memory: archive keeps SHA-256 fingerprints instead of a second full item copy;
+    benchmark steady-state RSS ~353 → ~242 MB; peak (~359 MB) is the one-time migration.
+    Benchmark reports current resident bytes next to the peak.
+  - xcstrings regenerated via `scripts/sync-xcstrings.py` (325 keys); duplicate/conflicting
+    `.strings` entries removed.
+- **Verified:** `swift test` 104/104; package-dmg E2E + benchmark; real settings/tag flows.
+
 ### 2026-11-21 — Backup/restore buttons appeared dead (bug report)
 - **Requirement:** "backup und restore knopf funktioniert noch gar nicht"; later clarified:
   the menu bar works, the settings-window buttons do not.

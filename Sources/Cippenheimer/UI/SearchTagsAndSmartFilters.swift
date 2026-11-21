@@ -1279,6 +1279,7 @@ final class TagEditorView: NSView {
     private let titleLabel = NSTextField(labelWithString: L10n.tr("Tags"))
     private let chipsStack = NSStackView()
     private let assignButton = NSButton()
+    private let manageButton = NSButton()
     private let newTagField = NSTextField()
     private let colorWell = NSColorWell()
     private let addButton = NSButton()
@@ -1358,6 +1359,15 @@ final class TagEditorView: NSView {
         assignButton.setAccessibilityLabel(L10n.tr("Assign existing tag"))
         assignButton.setAccessibilityHelp(L10n.tr("Shows the tags that are not assigned to this item yet."))
 
+        manageButton.title = L10n.tr(L10nKey.manageTags)
+        manageButton.bezelStyle = .rounded
+        manageButton.controlSize = .small
+        manageButton.font = .systemFont(ofSize: 11)
+        manageButton.target = self
+        manageButton.action = #selector(manageTagsPressed)
+        manageButton.toolTip = L10n.tr(L10nKey.manageTagsSubtitle)
+        manageButton.setAccessibilityLabel(L10n.tr(L10nKey.manageTags))
+
         newTagField.placeholderString = L10n.tr("New tag name")
         newTagField.font = .systemFont(ofSize: 11)
         newTagField.controlSize = .small
@@ -1398,6 +1408,7 @@ final class TagEditorView: NSView {
         rootStack.addArrangedSubview(titleLabel)
         rootStack.addArrangedSubview(chipsStack)
         rootStack.addArrangedSubview(assignButton)
+        rootStack.addArrangedSubview(manageButton)
         rootStack.addArrangedSubview(inputRow)
         rootStack.addArrangedSubview(statusLabel)
 
@@ -1410,6 +1421,10 @@ final class TagEditorView: NSView {
     }
 
     // MARK: Actions
+
+    @objc private func manageTagsPressed() {
+        TagManagerWindowController.present(tagStore: tagStore)
+    }
 
     @objc private func assignPressed() {
         let assigned = tagStore.tagIDs(for: itemID)

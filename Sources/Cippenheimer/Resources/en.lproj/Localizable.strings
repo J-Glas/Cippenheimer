@@ -35,10 +35,8 @@
 "Cancel" = "Cancel";
 "Rename" = "Rename";
 "Delete" = "Delete";
-"All" = "All";
 "Create pinboard" = "Create pinboard";
 "Pinboard actions" = "Pinboard actions";
-"Search clipboard" = "Search clipboard";
 "No matching items\nTry a different search." = "No matching items\nTry a different search.";
 "This pinboard is empty\nPin an item to keep it here." = "This pinboard is empty\nPin an item to keep it here.";
 "Nothing copied yet\nCopy text, links, images or colors to see them here." = "Nothing copied yet\nCopy text, links, images or colors to see them here.";
@@ -50,21 +48,12 @@
 "%dd ago" = "%dd ago";
 "Press Space or Esc to close" = "Press Space or Esc to close";
 "Close preview" = "Close preview";
-"Text" = "Text";
-"Rich Text" = "Rich Text";
-"HTML" = "HTML";
-"Link" = "Link";
-"Image" = "Image";
-"File" = "File";
-"Color" = "Color";
 "%d files" = "%d files";
-"Color value" = "Color value";
 "Image · %d KB" = "Image · %d KB";
 "Image · %d×%d" = "Image · %d×%d";
 "HTML content" = "HTML content";
 "Rich text" = "Rich text";
 "Unknown App" = "Unknown App";
-"Pinboard %d" = "Pinboard %d";
 "New Pinboard" = "New Pinboard";
 "Rename “%@”…" = "Rename “%@”…";
 "Change Color" = "Change Color";
@@ -353,3 +342,24 @@
 "Copy something first, then export or back it up." = "Copy something first, then export or back it up.";
 "OK" = "OK";
 "macOS has not registered Cippenheimer as a login item yet. Quit the app, open it again from the Applications folder, then try again." = "macOS has not registered Cippenheimer as a login item yet. Quit the app, open it again from the Applications folder, then try again.";
+
+/* Settings tabs and tag management */
+"Appearance" = "Appearance";
+"System" = "System";
+"Settings sections" = "Settings sections";
+"Choose how the drawer looks. System follows macOS." = "Choose how the drawer looks. System follows macOS.";
+"Tags" = "Tags";
+"Manage Tags…" = "Manage Tags…";
+"Rename, recolor or delete tags. Changes apply immediately." = "Rename, recolor or delete tags. Changes apply immediately.";
+"Manage Tags" = "Manage Tags";
+"Add Tag" = "Add Tag";
+"Add" = "Add";
+"%d tags" = "%d tags";
+"No tags yet. Create one below." = "No tags yet. Create one below.";
+"Name" = "Name";
+"Tag color" = "Tag color";
+"Delete Tag" = "Delete Tag";
+"Delete Tag?" = "Delete Tag?";
+"Deleting “%@” also removes it from every item." = "Deleting “%@” also removes it from every item.";
+"The name is empty or already in use." = "The name is empty or already in use.";
+"Done" = "Done";

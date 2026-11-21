@@ -38,8 +38,10 @@ import ServiceManagement
 //      `CFBundleLocalizations` with `en` and `de`.
 //    - Replace existing user-facing literals with `L10n.tr(L10nKey.xxx)` or
 //      `L10n.tr("English string")`. Format strings use `L10n.format`.
-//    - `Localizable.xcstrings` mirrors the same 106 keys. Ship either the
-//      `.xcstrings` file or the two `.lproj` folders, not both, because both
+//    - `Localizable.xcstrings` is a source-tree mirror of the same keys for Xcode;
+//      it is NOT shipped (build.sh copies only the `.lproj` folders). Regenerate it
+//      after editing strings with `python3 scripts/sync-xcstrings.py`. Ship either
+//      the `.xcstrings` file or the two `.lproj` folders, not both, because both
 //      compile to `Localizable.strings` and would overwrite each other.
 //
 // 4. App icon
@@ -209,6 +211,29 @@ enum L10nKey {
     static let backupWrongPassword = "Wrong password or damaged backup file."
     static let nothingToExportTitle = "No Clipboard History"
     static let nothingToExportMessage = "Copy something first, then export or back it up."
+
+    // Settings tabs
+    static let appearanceSection = "Appearance"
+    static let systemSection = "System"
+    static let settingsSections = "Settings sections"
+    static let appearanceNote = "Choose how the drawer looks. System follows macOS."
+
+    // Tag management
+    static let tagsSection = "Tags"
+    static let tagsNote = "Rename, recolor or delete tags. Changes apply immediately."
+    static let manageTagsTitle = "Manage Tags"
+    static let manageTagsSubtitle = "Rename, recolor or delete tags. Changes apply immediately."
+    static let addTagSection = "Add Tag"
+    static let addTagButton = "Add"
+    static let tagCount = "%d tags"
+    static let noTagsYet = "No tags yet. Create one below."
+    static let tagNameLabel = "Name"
+    static let tagColor = "Tag color"
+    static let deleteTag = "Delete Tag"
+    static let deleteTagTitle = "Delete Tag?"
+    static let deleteTagMessage = "Deleting “%@” also removes it from every item."
+    static let tagNameRejected = "The name is empty or already in use."
+    static let doneButton = "Done"
 
     // Drawer
     static let allPinboard = "All"
