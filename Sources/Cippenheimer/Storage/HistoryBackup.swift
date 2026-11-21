@@ -78,13 +78,15 @@ enum HistoryBackupError: LocalizedError, Equatable {
 /// access to this machine's Keychain.
 enum HistoryBackupCodec {
     static let plainMagic = Data("CIPBKP1\n".utf8)
+    /// Legacy encrypted format: magic + salt + GCM box (KDF rounds probed).
     static let encryptedMagic = Data("CIPBKP1E".utf8)
+    /// Current encrypted format: magic + rounds (4-byte BE) + salt + GCM box.
+    static let parameterizedMagic = Data("CIPBKP2E".utf8)
     static let saltLength = 16
     static let keyLength = 32
     /// OWASP Password Storage guidance for PBKDF2-HMAC-SHA256 is 600,000
-    /// iterations. Backups written with the previous default remain readable via
-    /// the legacy fallback in `decode`; a future format version should embed the
-    /// KDF parameters in the header instead of probing.
+    /// iterations. New backups embed the round count in the header
+    /// (`parameterizedMagic`); legacy `encryptedMagic` files are still readable.
     static let pbkdf2Rounds: UInt32 = 600_000
     static let legacyPBKDF2Rounds: UInt32 = 210_000
 
@@ -119,16 +121,40 @@ enum HistoryBackupCodec {
         guard let combined = sealed.combined else {
             throw HistoryBackupError.keyDerivationFailed
         }
-        return encryptedMagic + salt + combined
+        var roundsBE = rounds.bigEndian
+        let roundsData = withUnsafeBytes(of: &roundsBE) { Data($0) }
+        return parameterizedMagic + roundsData + salt + combined
     }
 
     /// Whether the file carries an encrypted body.
     static func isEncrypted(_ data: Data) -> Bool {
-        data.starts(with: encryptedMagic)
+        data.starts(with: encryptedMagic) || data.starts(with: parameterizedMagic)
     }
 
     /// Parses a backup file, decrypting it when a password is supplied.
     static func decode(_ data: Data, password: String?) throws -> HistoryBackupPayload {
+        if data.starts(with: parameterizedMagic) {
+            guard let password, !password.isEmpty else {
+                throw HistoryBackupError.passwordRequired
+            }
+            let body = data.dropFirst(parameterizedMagic.count)
+            guard body.count > 4 + saltLength else { throw HistoryBackupError.notABackup }
+            let rounds = body.prefix(4).reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }
+            // Sanity-bound the advertised work factor before deriving a key.
+            guard rounds > 0, rounds <= 10_000_000 else { throw HistoryBackupError.notABackup }
+            let rest = body.dropFirst(4)
+            let salt = Data(rest.prefix(saltLength))
+            let combined = Data(rest.dropFirst(saltLength))
+            let key = try deriveKey(password: password, salt: salt, rounds: rounds)
+            let json: Data
+            do {
+                json = try AES.GCM.open(AES.GCM.SealedBox(combined: combined), using: key)
+            } catch {
+                throw HistoryBackupError.wrongPassword
+            }
+            return try decodePayload(json)
+        }
+
         if data.starts(with: encryptedMagic) {
             guard let password, !password.isEmpty else {
                 throw HistoryBackupError.passwordRequired

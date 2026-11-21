@@ -1,4 +1,6 @@
 import AppKit
+import CommonCrypto
+import CryptoKit
 import Foundation
 import Testing
 @testable import Cippenheimer
@@ -36,12 +38,15 @@ struct SecurityHardeningTests {
     // MARK: - Capture limits (CIP-01)
 
     @Test func oversizedPasteboardTextIsTruncated() throws {
+        configureTestCipher()
         let directory = try makeTemporaryDirectory()
         defer { removeTemporaryDirectory(directory) }
-        let store = try makeStore(directory: directory)
+        let pasteboard = NSPasteboard.withUniqueName()
+        let store = ClipboardStore(storageDirectory: directory, pasteboard: pasteboard)
 
         let huge = String(repeating: "a", count: 3 * 1024 * 1024)
-        writePasteboardString(huge)
+        pasteboard.clearContents()
+        pasteboard.setString(huge, forType: .string)
         let item = try #require(store.capturePasteboard())
         let text = try #require(item.text)
         #expect(text.utf8.count <= 2 * 1024 * 1024)
@@ -49,11 +54,14 @@ struct SecurityHardeningTests {
     }
 
     @Test func normalPasteboardTextIsUnchanged() throws {
+        configureTestCipher()
         let directory = try makeTemporaryDirectory()
         defer { removeTemporaryDirectory(directory) }
-        let store = try makeStore(directory: directory)
+        let pasteboard = NSPasteboard.withUniqueName()
+        let store = ClipboardStore(storageDirectory: directory, pasteboard: pasteboard)
 
-        writePasteboardString("hello security audit")
+        pasteboard.clearContents()
+        pasteboard.setString("hello security audit", forType: .string)
         let item = try #require(store.capturePasteboard())
         #expect(item.text == "hello security audit")
     }
@@ -138,8 +146,56 @@ struct SecurityHardeningTests {
             pinboards: []
         )
         let data = try HistoryBackupCodec.encode(payload, password: "audit-password")
+        #expect(data.starts(with: HistoryBackupCodec.parameterizedMagic))
         let restored = try HistoryBackupCodec.decode(data, password: "audit-password")
         #expect(restored.items == payload.items)
+    }
+
+    @Test func legacyHeaderlessEncryptedBackupStillDecodes() throws {
+        // Construct a CIPBKP1E file (no rounds header) with the legacy 210k KDF,
+        // exercising the decode probe for pre-parameterization backups.
+        let payload = HistoryBackupPayload(
+            items: [ClipboardItem(kind: .text, text: "old", contentHash: "h")], pinboards: []
+        )
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .custom { date, enc in
+            var container = enc.singleValueContainer()
+            try container.encode(String(date.timeIntervalSinceReferenceDate))
+        }
+        encoder.outputFormatting = [.sortedKeys]
+        let json = try encoder.encode(payload)
+        let password = "legacy-password"
+        let salt = Data((0..<16).map { _ in UInt8.random(in: UInt8.min...UInt8.max) })
+        var derived = Data(count: 32)
+        let passwordBytes = Array(password.utf8)
+        let status = derived.withUnsafeMutableBytes { derivedBuffer in
+            salt.withUnsafeBytes { saltBuffer in
+                CCKeyDerivationPBKDF(
+                    CCPBKDFAlgorithm(kCCPBKDF2), password, passwordBytes.count,
+                    saltBuffer.bindMemory(to: UInt8.self).baseAddress, salt.count,
+                    CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256),
+                    HistoryBackupCodec.legacyPBKDF2Rounds,
+                    derivedBuffer.bindMemory(to: UInt8.self).baseAddress, 32
+                )
+            }
+        }
+        #expect(status == kCCSuccess)
+        let sealed = try AES.GCM.seal(json, using: SymmetricKey(data: derived))
+        let legacy = HistoryBackupCodec.encryptedMagic + salt + sealed.combined!
+        let restored = try HistoryBackupCodec.decode(legacy, password: password)
+        #expect(restored.items.first?.text == "old")
+    }
+
+    @Test func parameterizedHeaderRejectsAbsurdRounds() throws {
+        let payload = HistoryBackupPayload(
+            items: [ClipboardItem(kind: .text, text: "x", contentHash: "h")], pinboards: []
+        )
+        var data = try HistoryBackupCodec.encode(payload, password: "x")
+        // Overwrite the 4-byte round count (after the 8-byte magic) with 0xFFFFFFFF.
+        data[8] = 0xFF; data[9] = 0xFF; data[10] = 0xFF; data[11] = 0xFF
+        #expect(throws: HistoryBackupError.notABackup) {
+            try HistoryBackupCodec.decode(data, password: "x")
+        }
     }
 
     // MARK: - AAD record binding (CIP-08)
