@@ -76,14 +76,30 @@ final class PasteService {
         return application.activate(options: [])
     }
 
-    /// Posts `Cmd+V` after the target application had a moment to regain focus.
-    private func scheduleCommandVPaste(target: NSRunningApplication, copiedGeneration: Int) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+    /// Posts `Cmd+V` once the target application is frontmost again.
+    ///
+    /// Activation is asynchronous, so the target is polled for a short, bounded
+    /// window. The paste is abandoned when the target quits, another app takes
+    /// focus first, or the pasteboard changed in the meantime.
+    private func scheduleCommandVPaste(
+        target: NSRunningApplication,
+        copiedGeneration: Int,
+        attempt: Int = 0
+    ) {
+        let interval = 0.03
+        let maxAttempts = 25
+        DispatchQueue.main.asyncAfter(deadline: .now() + (attempt == 0 ? 0.06 : interval)) { [weak self] in
             guard !target.isTerminated,
-                  NSWorkspace.shared.frontmostApplication?.processIdentifier == target.processIdentifier,
                   NSPasteboard.general.changeCount == copiedGeneration,
                   AXIsProcessTrusted() else { return }
-            Self.sendCommandV(to: target.processIdentifier)
+            let frontmost = NSWorkspace.shared.frontmostApplication?.processIdentifier
+            guard frontmost == target.processIdentifier else {
+                if attempt < maxAttempts {
+                    self?.scheduleCommandVPaste(target: target, copiedGeneration: copiedGeneration, attempt: attempt + 1)
+                }
+                return
+            }
+            Self.sendCommandV()
         }
     }
 
@@ -93,7 +109,11 @@ final class PasteService {
     }
 
     /// Sends `Cmd+V` to the focused application. Only call when Accessibility is granted.
-    private static func sendCommandV(to process: pid_t) {
+    ///
+    /// Events go through the session event tap, which every app (including
+    /// Electron and Java apps) receives like real keyboard input. The caller has
+    /// already verified that the intended target is frontmost.
+    private static func sendCommandV() {
         guard AXIsProcessTrusted() else { return }
         guard let source = CGEventSource(stateID: .combinedSessionState) else { return }
         let keyV: CGKeyCode = 9
@@ -105,8 +125,8 @@ final class PasteService {
 
         keyDown.flags = .maskCommand
         keyUp.flags = .maskCommand
-        keyDown.postToPid(process)
-        keyUp.postToPid(process)
+        keyDown.post(tap: .cgSessionEventTap)
+        keyUp.post(tap: .cgSessionEventTap)
     }
 
     // MARK: - Pasteboard representations
