@@ -319,3 +319,36 @@
 "Quick preview" = "Quick preview";
 "Quick preview: %@" = "Quick preview: %@";
 "Press Space or Escape to close the preview. Use the close button to dismiss." = "Press Space or Escape to close the preview. Use the close button to dismiss.";
+
+/* Export, backup and restore */
+"Export History…" = "Export History…";
+"Backup History…" = "Backup History…";
+"Restore Backup…" = "Restore Backup…";
+"Format" = "Format";
+"Scope" = "Scope";
+"All History" = "All History";
+"Export creates readable files for other apps. Backup saves everything losslessly, including images, pinboards and tags, and can be restored on any Mac." = "Export creates readable files for other apps. Backup saves everything losslessly, including images, pinboards and tags, and can be restored on any Mac.";
+"Encrypt with password" = "Encrypt with password";
+"Password" = "Password";
+"Confirm" = "Confirm";
+"At least 8 characters. The password cannot be recovered." = "At least 8 characters. The password cannot be recovered.";
+"Without a password the backup contains your full clipboard history as readable text." = "Without a password the backup contains your full clipboard history as readable text.";
+"The passwords do not match." = "The passwords do not match.";
+"The password must be at least 8 characters." = "The password must be at least 8 characters.";
+"Backup Created" = "Backup Created";
+"%d items and all settings saved. Keep the file and the password in a safe place." = "%d items and all settings saved. Keep the file and the password in a safe place.";
+"Restore Backup?" = "Restore Backup?";
+"Adds up to %d items, %d pinboards, %d tags and %d filters. Existing data is kept; duplicates are skipped." = "Adds up to %d items, %d pinboards, %d tags and %d filters. Existing data is kept; duplicates are skipped.";
+"Restore" = "Restore";
+"Restore Complete" = "Restore Complete";
+"%d items added, %d duplicates skipped, %d pinboards, %d tags, %d filters." = "%d items added, %d duplicates skipped, %d pinboards, %d tags, %d filters.";
+"Enter Backup Password" = "Enter Backup Password";
+"This backup is encrypted." = "This backup is encrypted.";
+"Export Complete" = "Export Complete";
+"%d items exported as %@." = "%d items exported as %@.";
+"This file is not a Cippenheimer backup." = "This file is not a Cippenheimer backup.";
+"This backup was created by a newer version of Cippenheimer." = "This backup was created by a newer version of Cippenheimer.";
+"Wrong password or damaged backup file." = "Wrong password or damaged backup file.";
+"No Clipboard History" = "No Clipboard History";
+"Copy something first, then export or back it up." = "Copy something first, then export or back it up.";
+"OK" = "OK";

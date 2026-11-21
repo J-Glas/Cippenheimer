@@ -3,6 +3,21 @@
 Portable, curated summary of what was discussed and done. Newest first.
 This is **not** a raw transcript: keep it short, factual and free of secrets or user data.
 
+## 2026-11-21 — Export, backup and restore (1.3.0)
+
+- **Asked:** Plain-text/Markdown export for other programs plus a backup function;
+  decide separate vs combined based on other clipboard managers and best practices.
+- **Done:** Researched CopyQ/Maccy/Paste; chose separate-but-adjacent (CopyQ model).
+  Export (TXT/MD/JSON/CSV, all or one pinboard), lossless password-encrypted
+  `.cipbackup` (AES-256-GCM + PBKDF2-SHA256 210k), merge-restore that never overwrites.
+  Settings → Data + menu bar, DE/EN. Fixed two date-precision traps so backups are
+  truly lossless (reference-date strings, not JSON numbers / 1970 epoch).
+- **Verified:** `swift test` → 99/99; `./scripts/package-dmg.sh` → E2E 51/51 +
+  extended 10/10 (new `extended.data.portability` probe), benchmark p95 ≈ 19 ms /
+  cold ≈ 16 ms; `dist/Cippenheimer-1.3.0-universal.dmg` + SHA-256; installed 1.3.0
+  and relaunched (no crash logs).
+- **Next:** Notarization still needs Apple credentials; optional polish backlog unchanged.
+
 ## 2026-11-21 — Requirements file as the single source of truth
 
 - **Asked:** Record all user requirements in a project file so any other AI always knows

@@ -319,3 +319,36 @@
 "Quick preview" = "Schnellvorschau";
 "Quick preview: %@" = "Schnellvorschau: %@";
 "Press Space or Escape to close the preview. Use the close button to dismiss." = "Leertaste oder Escape schließt die Vorschau. Die Schließen-Schaltfläche blendet sie ebenfalls aus.";
+
+/* Export, backup and restore */
+"Export History…" = "Verlauf exportieren…";
+"Backup History…" = "Verlauf sichern…";
+"Restore Backup…" = "Sicherung wiederherstellen…";
+"Format" = "Format";
+"Scope" = "Umfang";
+"All History" = "Gesamter Verlauf";
+"Export creates readable files for other apps. Backup saves everything losslessly, including images, pinboards and tags, and can be restored on any Mac." = "Export erstellt lesbare Dateien für andere Programme. Eine Sicherung speichert alles verlustfrei – inklusive Bildern, Pinboards und Tags – und lässt sich auf jedem Mac wiederherstellen.";
+"Encrypt with password" = "Mit Passwort verschlüsseln";
+"Password" = "Passwort";
+"Confirm" = "Bestätigen";
+"At least 8 characters. The password cannot be recovered." = "Mindestens 8 Zeichen. Das Passwort kann nicht wiederhergestellt werden.";
+"Without a password the backup contains your full clipboard history as readable text." = "Ohne Passwort enthält die Sicherung den gesamten Verlauf als lesbaren Text.";
+"The passwords do not match." = "Die Passwörter stimmen nicht überein.";
+"The password must be at least 8 characters." = "Das Passwort muss mindestens 8 Zeichen lang sein.";
+"Backup Created" = "Sicherung erstellt";
+"%d items and all settings saved. Keep the file and the password in a safe place." = "%d Einträge und alle Einstellungen gesichert. Bewahre die Datei und das Passwort sicher auf.";
+"Restore Backup?" = "Sicherung wiederherstellen?";
+"Adds up to %d items, %d pinboards, %d tags and %d filters. Existing data is kept; duplicates are skipped." = "Fügt bis zu %d Einträge, %d Pinboards, %d Tags und %d Filter hinzu. Vorhandene Daten bleiben erhalten; Duplikate werden übersprungen.";
+"Restore" = "Wiederherstellen";
+"Restore Complete" = "Wiederherstellung abgeschlossen";
+"%d items added, %d duplicates skipped, %d pinboards, %d tags, %d filters." = "%d Einträge hinzugefügt, %d Duplikate übersprungen, %d Pinboards, %d Tags, %d Filter.";
+"Enter Backup Password" = "Passwort der Sicherung";
+"This backup is encrypted." = "Diese Sicherung ist verschlüsselt.";
+"Export Complete" = "Export abgeschlossen";
+"%d items exported as %@." = "%d Einträge als %@ exportiert.";
+"This file is not a Cippenheimer backup." = "Diese Datei ist keine Cippenheimer-Sicherung.";
+"This backup was created by a newer version of Cippenheimer." = "Diese Sicherung wurde mit einer neueren Version von Cippenheimer erstellt.";
+"Wrong password or damaged backup file." = "Falsches Passwort oder beschädigte Sicherungsdatei.";
+"No Clipboard History" = "Kein Verlauf vorhanden";
+"Copy something first, then export or back it up." = "Kopiere zuerst etwas, dann kannst du es exportieren oder sichern.";
+"OK" = "OK";

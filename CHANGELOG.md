@@ -3,6 +3,26 @@
 All notable changes to Cippenheimer. Versions follow semantic versioning and
 `CFBundleShortVersionString` must match the `vX.Y.Z` git tag.
 
+## 1.3.0 — 2026-11-21
+
+### Export and backup
+
+- **Export History…** writes the history (all items or one pinboard) as Plain
+  Text, Markdown, JSON or CSV for use in other apps. JSON and CSV carry
+  metadata (type, source app, timestamp, pinboards, tags, content hash); JSON
+  also embeds images as base64. Markdown uses fenced blocks with metadata;
+  plain text separates items with a `---` line.
+- **Backup History…** saves a lossless `.cipbackup` snapshot of everything:
+  items including images/RTF/HTML, pinboards, tags with assignments and smart
+  filters. Encrypted with a user password by default (AES-256-GCM,
+  PBKDF2-HMAC-SHA256, 210,000 rounds); an unencrypted option is offered with an
+  explicit warning. Timestamps round-trip exactly.
+- **Restore Backup…** merges a backup into the live history on any Mac:
+  nothing is overwritten or deleted, duplicates are skipped by content hash,
+  pinboards/tags/filters match by name, and tag assignments are re-attached.
+- Available from Settings → Data and from the menu bar menu. Localized in
+  German and English.
+
 ## 1.2.0 — 2026-11-21
 
 ### Drawer

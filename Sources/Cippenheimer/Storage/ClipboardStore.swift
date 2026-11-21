@@ -373,6 +373,114 @@ final class ClipboardStore {
         notify()
     }
 
+    /// Merges restored backup data into the live history without ever deleting
+    /// or overwriting existing entries (the CopyQ import model).
+    ///
+    /// Items are deduplicated by content hash; duplicates keep their local
+    /// identity and gain any new pinboard memberships. Pinboards are matched by
+    /// name (case-insensitive) or created. The returned maps let the caller
+    /// re-attach tag assignments to the local identifiers.
+    @discardableResult
+    func mergeImportedItems(
+        _ imported: [ClipboardItem],
+        pinboards importedBoards: [Pinboard]
+    ) -> ClipboardImportReport {
+        var report = ClipboardImportReport()
+        guard !loadFailed else { return report }
+
+        for board in importedBoards {
+            if let existing = pinboards.first(where: {
+                $0.name.caseInsensitiveCompare(board.name) == .orderedSame
+            }) {
+                report.pinboardIDMap[board.id] = existing.id
+            } else {
+                let created = Pinboard(name: board.name, colorHex: board.colorHex)
+                pinboards.append(created)
+                report.pinboardIDMap[board.id] = created.id
+                report.addedPinboards += 1
+            }
+        }
+
+        var hashToLocalID: [String: UUID] = [:]
+        for item in items {
+            hashToLocalID[item.contentHash] = item.id
+        }
+        var knownIDs = Set(items.map(\.id))
+        var newcomers: [ClipboardItem] = []
+
+        for importedItem in imported {
+            let mappedBoards = Set(importedItem.pinboardIDs.compactMap { report.pinboardIDMap[$0] })
+
+            if let localID = hashToLocalID[importedItem.contentHash] {
+                report.itemIDMap[importedItem.id] = localID
+                if let index = items.firstIndex(where: { $0.id == localID }) {
+                    let union = items[index].pinboardIDs.union(mappedBoards)
+                    if union != items[index].pinboardIDs {
+                        items[index].pinboardIDs = union
+                        items[index].isPinned = !union.isEmpty
+                    }
+                }
+                report.skippedDuplicates += 1
+                continue
+            }
+
+            var item = importedItem
+            // A colliding identifier with different content must not break the
+            // Identifiable contract; give the newcomer a fresh identity.
+            if knownIDs.contains(item.id) {
+                item = Self.copyWithNewID(item)
+            }
+            item.pinboardIDs = mappedBoards
+            item.isPinned = !mappedBoards.isEmpty
+            newcomers.append(item)
+            knownIDs.insert(item.id)
+            hashToLocalID[item.contentHash] = item.id
+            report.itemIDMap[importedItem.id] = item.id
+            report.addedItems += 1
+        }
+
+        if !newcomers.isEmpty || !report.pinboardIDMap.isEmpty {
+            items.append(contentsOf: newcomers)
+            // Stable newest-first order, matching `reload()`.
+            items = items.enumerated()
+                .sorted { lhs, rhs in
+                    if lhs.element.createdAt != rhs.element.createdAt {
+                        return lhs.element.createdAt > rhs.element.createdAt
+                    }
+                    return lhs.offset < rhs.offset
+                }
+                .map(\.element)
+            trimHistory()
+            persistMutation()
+            notify()
+        }
+        return report
+    }
+
+    private static func copyWithNewID(_ item: ClipboardItem) -> ClipboardItem {
+        ClipboardItem(
+            id: UUID(),
+            kind: item.kind,
+            text: item.text,
+            rtfData: item.rtfData,
+            html: item.html,
+            urlString: item.urlString,
+            urlTitle: item.urlTitle,
+            faviconData: item.faviconData,
+            imagePNGData: item.imagePNGData,
+            filePaths: item.filePaths,
+            colorHex: item.colorHex,
+            sourceBundleID: item.sourceBundleID,
+            sourceAppName: item.sourceAppName,
+            sourceColorHex: item.sourceColorHex,
+            contentHash: item.contentHash,
+            createdAt: item.createdAt,
+            isPinned: item.isPinned,
+            pinboardIDs: item.pinboardIDs,
+            byteSize: item.byteSize
+        )
+    }
+
     func clearHistory(keepPinned: Bool) {
         guard !loadFailed else { return }
         if keepPinned {
@@ -916,4 +1024,15 @@ private extension ClipboardItem {
         }
         return url.host ?? url.absoluteString
     }
+}
+
+/// Outcome of merging a restored backup into the live history.
+struct ClipboardImportReport {
+    var addedItems = 0
+    var skippedDuplicates = 0
+    var addedPinboards = 0
+    /// Imported item identifier mapped to the local identifier after deduplication.
+    var itemIDMap: [UUID: UUID] = [:]
+    /// Imported pinboard identifier mapped to the local identifier.
+    var pinboardIDMap: [UUID: UUID] = [:]
 }

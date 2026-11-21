@@ -58,6 +58,23 @@ default. To exclude other apps from future capture, pick them under **Excluded
 application bundle IDs** in Settings. Clear history from the drawer or Settings.
 If the history cannot be read, the store blocks writes instead of overwriting it.
 
+## Export and backup
+
+**Export History…** (Settings → Data or the menu bar) writes the history as Plain
+Text, Markdown, JSON or CSV, either for all items or a single pinboard. Plain text
+separates items with a `---` line; Markdown uses headings and fenced blocks with
+metadata; JSON and CSV include type, source app, timestamp, pinboards, tags and a
+content hash, and JSON embeds images as base64. This is designed for importing into
+other apps.
+
+**Backup History…** writes a single `.cipbackup` file that restores exactly:
+items including images/RTF/HTML, pinboards, tags with their assignments and smart
+filters. The file is encrypted with a password by default (AES-256-GCM with
+PBKDF2-HMAC-SHA256 key derivation); an unencrypted backup is possible but warns
+that the history is then readable text. **Restore Backup…** merges a backup on any
+Mac: existing data is kept, duplicates are skipped by content hash, and pinboards,
+tags and filters are matched by name.
+
 ## Development
 
 Use Xcode 16 or newer, or matching Command Line Tools. SwiftPM uses Apple frameworks.

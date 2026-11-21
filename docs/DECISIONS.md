@@ -2,6 +2,28 @@
 
 Short architecture decision records (ADRs). Newest first.
 
+## 2026-11-21 — Export and backup are separate, restore merges
+
+- **Context:** The user wants plain-text/Markdown export for other programs plus a
+  backup function, and asked whether to combine them. Research: CopyQ separates
+  Export/Import (optional password, import never overwrites) from directory-level
+  backup; Maccy has no export (community CSV tools); Paste relies on iCloud sync.
+- **Decision:** Two adjacent features in Settings → Data and the menu bar.
+  **Export** is lossy and readable (TXT/MD/JSON/CSV, all history or one pinboard);
+  JSON/CSV carry metadata and JSON embeds images. **Backup** is a lossless
+  `.cipbackup` JSON envelope (items, pinboards, tags + assignments, smart filters),
+  password-encrypted by default with AES-256-GCM + PBKDF2-HMAC-SHA256 (210k rounds,
+  random salt); unencrypted is allowed with a warning. **Restore merges** (CopyQ
+  model): dedupe by content hash, match pinboards/tags/filters by name, re-attach
+  tag assignments via the returned ID maps; never delete or overwrite.
+- **Consequences:** `HistoryExporter` and `HistoryBackupCodec` are pure and unit
+  tested; `ClipboardStore.mergeImportedItems` is additive (no frozen signature
+  changed). Backup timestamps use the shortest round-trippable string of
+  `timeIntervalSinceReferenceDate` — JSON numbers and the 1970-epoch conversion
+  both lose sub-second precision on Darwin. Tag/SmartFilter types live in the UI
+  area but are referenced from Storage (same module); moving them to Models would
+  break the frozen contract, so the coupling is accepted.
+
 ## 2026-11-21 — Releases are refreshed with every version bump
 
 - **Context:** The `v1.1.0` tag predated the resizable drawer and the Releases page still

@@ -82,6 +82,7 @@ enum ExtendedE2EChecks {
         static let tags = "extended.tags.engine"
         static let selection = "extended.selection.coordinator"
         static let hotkey = "extended.hotkey.persistence"
+        static let dataPortability = "extended.data.portability"
     }
 
     private static let stateLock = NSLock()

@@ -39,6 +39,18 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 
 ## Requirement log (newest first)
 
+### 2026-11-21 — Data export (plain text, Markdown) + backup/restore
+- **Requirement:** Export clipboard data as plain text and Markdown so it can be imported
+  into other programs later; add a backup function. Decide whether export and backup
+  should be separate or combined, based on how other clipboard managers do it and on
+  best practices.
+- **Decision (research: CopyQ, Maccy, Paste):** separate but adjacent. Export = lossy,
+  readable interchange (TXT/MD/JSON/CSV, all history or one pinboard). Backup = lossless
+  `.cipbackup` (items incl. images, pinboards, tags, smart filters), password-encrypted
+  by default. Restore = merge, never overwrite (CopyQ model). See `docs/DECISIONS.md`.
+- **Status:** implemented in **1.3.0** — Settings → Data + menu bar; German/English;
+  23 new unit tests (99 total) and an E2E probe for export/backup/merge.
+
 ### 2026-11-21 — Requirements must live in the project (S6)
 - **Requirement:** Write all user requirements into a project file any AI can read, so
   the current state and the goal are always clear.

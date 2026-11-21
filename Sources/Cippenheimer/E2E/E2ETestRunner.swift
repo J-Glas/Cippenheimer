@@ -670,6 +670,64 @@ final class E2ETestRunner {
             }
             return .pass("hotkey \(configuration.displayString)")
         }
+
+        ExtendedE2EChecks.register(ExtendedE2EChecks.ProbeName.dataPortability) { context in
+            let store = context.store
+            let items = store.items
+            guard !items.isEmpty else {
+                return .fail("no captured items available for export/backup checks")
+            }
+
+            // Every export format produces output; JSON stays machine-readable.
+            for format in HistoryExportFormat.allCases {
+                let data = HistoryExporter.data(
+                    items: items,
+                    pinboards: store.pinboards,
+                    tagNames: [:],
+                    format: format
+                )
+                guard !data.isEmpty else {
+                    return .fail("export format \(format.rawValue) produced no output")
+                }
+            }
+            let json = HistoryExporter.data(items: items, pinboards: store.pinboards, tagNames: [:], format: .json)
+            guard let parsed = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
+                  let exportedItems = parsed["items"] as? [[String: Any]],
+                  exportedItems.count == items.count else {
+                return .fail("JSON export is not parseable or lost items")
+            }
+
+            // Backup round trips, plain and encrypted; wrong passwords fail closed.
+            let payload = HistoryBackupPayload(items: items, pinboards: store.pinboards)
+            do {
+                let plain = try HistoryBackupCodec.encode(payload, password: nil)
+                let restored = try HistoryBackupCodec.decode(plain, password: nil)
+                guard restored.items.count == items.count else {
+                    return .fail("plain backup round trip lost items")
+                }
+                let secret = "e2e-backup-password"
+                let encrypted = try HistoryBackupCodec.encode(payload, password: secret)
+                guard HistoryBackupCodec.isEncrypted(encrypted) else {
+                    return .fail("password backup was not encrypted")
+                }
+                if (try? HistoryBackupCodec.decode(encrypted, password: "wrong-password")) != nil {
+                    return .fail("wrong password decrypted the backup")
+                }
+                let decrypted = try HistoryBackupCodec.decode(encrypted, password: secret)
+                guard decrypted.items.map(\.contentHash) == items.map(\.contentHash) else {
+                    return .fail("encrypted backup round trip changed items")
+                }
+            } catch {
+                return .fail("backup codec threw: \(error.localizedDescription)")
+            }
+
+            // Merging the same items again must not duplicate anything.
+            let report = store.mergeImportedItems(items, pinboards: store.pinboards)
+            guard report.addedItems == 0, report.skippedDuplicates == items.count else {
+                return .fail("merge duplicated existing items: added=\(report.addedItems) skipped=\(report.skippedDuplicates)")
+            }
+            return .pass("export formats, encrypted backup and deduplicated merge work")
+        }
     }
 
     // MARK: - Bookkeeping

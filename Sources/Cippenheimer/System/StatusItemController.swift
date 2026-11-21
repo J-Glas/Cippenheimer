@@ -9,8 +9,9 @@ final class StatusItemController: NSObject {
     var onOpenDrawer: (() -> Void)?
     var retentionManager: RetentionManager?
 
-    private let store: ClipboardStore
-    private let drawer: DrawerController
+    /// Shared with the export and backup actions in the settings window.
+    let store: ClipboardStore
+    let drawer: DrawerController
     private let hotkeyManager: HotkeyManager
     private var statusItem: NSStatusItem?
     private var settingsWindow: NSWindow?
@@ -63,6 +64,11 @@ final class StatusItemController: NSObject {
 
         addItem(to: menu, title: L10n.tr(L10nKey.clearHistory), action: #selector(clearHistoryFromMenu))
         addItem(to: menu, title: L10n.tr(L10nKey.revealDataFolder), action: #selector(revealStorage))
+
+        menu.addItem(.separator())
+        addItem(to: menu, title: L10n.tr(L10nKey.exportHistory), action: #selector(exportHistory))
+        addItem(to: menu, title: L10n.tr(L10nKey.backupHistory), action: #selector(backupHistory))
+        addItem(to: menu, title: L10n.tr(L10nKey.restoreBackup), action: #selector(restoreBackup))
 
         menu.addItem(.separator())
         addItem(to: menu, title: L10n.tr(L10nKey.settings), action: #selector(openSettings), keyEquivalent: ",")
@@ -351,6 +357,20 @@ final class StatusItemController: NSObject {
             retentionView.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         }
 
+        let dataActions = NSStackView(views: [
+            makeRoundedButton(L10n.tr(L10nKey.exportHistory), #selector(exportHistory)),
+            makeRoundedButton(L10n.tr(L10nKey.backupHistory), #selector(backupHistory)),
+            makeRoundedButton(L10n.tr(L10nKey.restoreBackup), #selector(restoreBackup))
+        ])
+        dataActions.orientation = .horizontal
+        dataActions.spacing = 8
+        dataActions.alignment = .centerY
+        stack.addArrangedSubview(dataActions)
+
+        let dataNote = makeWrappingNote(L10n.tr(L10nKey.exportAndBackupNote))
+        stack.addArrangedSubview(dataNote)
+        dataNote.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+
         stack.addArrangedSubview(makeSectionTitle(L10n.tr(L10nKey.autoPasteSection)))
 
         let trusted = PasteService.isAccessibilityTrusted
@@ -471,6 +491,12 @@ final class StatusItemController: NSObject {
         return label
     }
 
+    private func makeRoundedButton(_ title: String, _ action: Selector) -> NSButton {
+        let button = NSButton(title: title, target: self, action: action)
+        button.bezelStyle = .rounded
+        return button
+    }
+
     private func makeWrappingNote(_ text: String) -> NSTextField {
         let label = NSTextField(wrappingLabelWithString: text)
         label.font = .systemFont(ofSize: 11)
@@ -556,7 +582,7 @@ final class StatusItemController: NSObject {
         )
     }
 
-    private func refreshStorageSummary() {
+    func refreshStorageSummary() {
         storageSummaryLabel?.stringValue = storageSummaryText()
         sensitiveCheckbox?.state = store.ignoreSensitiveContent ? .on : .off
         pauseCheckbox?.state = store.isPaused ? .on : .off

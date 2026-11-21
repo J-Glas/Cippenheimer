@@ -65,6 +65,16 @@ final class DrawerController: NSObject {
         panel
     }
 
+    /// Tag storage shared with the data export and backup actions.
+    var dataTagStore: TagStore {
+        tagStore
+    }
+
+    /// Smart-filter storage shared with the data export and backup actions.
+    var dataSmartFilterStore: SmartFilterStore {
+        smartFilterStore
+    }
+
     init(store: ClipboardStore) {
         self.store = store
         self.tagStore = TagStore(storageDirectory: store.storageDirectory)
