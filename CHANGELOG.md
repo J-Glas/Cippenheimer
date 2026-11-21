@@ -3,6 +3,25 @@
 All notable changes to Cippenheimer. Versions follow semantic versioning and
 `CFBundleShortVersionString` must match the `vX.Y.Z` git tag.
 
+## 1.3.2 — 2026-11-21
+
+### Fixes
+
+- **Settings buttons work again.** The background-drag hit test converted the
+  click point into the content view's flipped coordinate space before calling
+  `hitTest` (which expects superview space). Clicks in the lower half of the
+  settings window hit the background and were swallowed as window drags, so
+  Export/Backup/Restore looked dead while the menu bar worked. The hit test now
+  uses window base coordinates; the decision is a pure, unit-tested function.
+- Verified with a real mouse click through the Accessibility API, plus a
+  regression test asserting no visible control starts a window drag.
+
+### Process
+
+- Added `docs/DEBUGGING.md`: case study of the diagnosis loop and rules to avoid
+  it (reproduce first, verify at the failing layer, instrument instead of
+  guessing, distrust in-process event simulation).
+
 ## 1.3.1 — 2026-11-21
 
 ### Fixes

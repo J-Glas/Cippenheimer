@@ -251,7 +251,8 @@ failure before exiting `1`.
 This repository is set up so another AI assistant can continue without the old chat.
 
 - Before changing code, read `docs/REQUIREMENTS.md`, `docs/HANDOFF.md`, `docs/SESSIONS.md`
-  and `docs/DECISIONS.md`.
+  and `docs/DECISIONS.md`. For UI/event bugs also read `docs/DEBUGGING.md` (reproduce
+  with a real click first, verify at the failing layer, instrument instead of guessing).
 - Whenever the user states a requirement or goal, record it in `docs/REQUIREMENTS.md`
   (dated, with status and verification evidence) and keep its current-state summary accurate.
 - At the end of every session, update those files:

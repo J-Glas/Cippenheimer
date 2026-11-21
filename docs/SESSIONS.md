@@ -3,6 +3,21 @@
 Portable, curated summary of what was discussed and done. Newest first.
 This is **not** a raw transcript: keep it short, factual and free of secrets or user data.
 
+## 2026-11-21 — Real root cause of dead settings buttons (1.3.2) + debugging playbook
+
+- **Asked:** Buttons still dead in 1.3.1; menu bar works. Later: explain the diagnosis
+  loop and remember it.
+- **Done:** Reproduced with a real CGEvent click via Accessibility; instrumented
+  `sendEvent`/hit test/action in the live app. Root cause: the background-drag hit test
+  converted the point into the content view's flipped space before `hitTest` (superview
+  space expected) → lower-half clicks swallowed as drags. Fixed the coordinate space and
+  extracted `SettingsWindow.shouldStartBackgroundDrag` (pure, unit tested for every visible
+  control). Reverted the E2E probe to `performClick` (in-process synthetic events do not
+  drive NSButton tracking). Wrote `docs/DEBUGGING.md` with the loop analysis and six rules.
+- **Verified:** real mouse click opens the Backup sheet (instrumented run showed
+  `ACTION backupHistory action received`); `swift test` 102/102; package-dmg E2E + benchmark.
+- **Next:** Notarization still needs Apple credentials.
+
 ## 2026-11-21 — Data action buttons fixed (1.3.1)
 
 - **Asked:** Backup/restore buttons did nothing in the settings window.

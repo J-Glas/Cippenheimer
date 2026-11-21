@@ -40,16 +40,27 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 ## Requirement log (newest first)
 
 ### 2026-11-21 — Backup/restore buttons appeared dead (bug report)
-- **Requirement:** "backup und restore knopf funktioniert noch gar nicht" (settings window).
-- **Diagnosis:** Buttons were correctly wired and the panels did present in an activated
-  app context (verified via a GUI-flow E2E probe). The failure mode was free-floating
-  modal panels of the accessory app opening behind other windows/Spaces when the app
-  was not frontmost.
-- **Fix (1.3.1):** All three panels and their alerts are now **sheets on the settings
-  window** (cannot be lost behind other windows); menu bar actions fall back to
-  app-modal presentation with explicit activation. Also fixed the misleading
-  launch-at-login message for `SMAppService.notFound` while the app IS in /Applications.
-- **Status:** fixed — GUI-flow E2E check clicks all three buttons and asserts sheets.
+- **Requirement:** "backup und restore knopf funktioniert noch gar nicht"; later clarified:
+  the menu bar works, the settings-window buttons do not.
+- **First hypothesis (wrong):** free-floating modal panels behind other windows → sheets
+  (1.3.1). The E2E probe used `performClick`, which bypassed the failing layer, so it
+  could not catch the real bug. See `docs/DEBUGGING.md` for the loop analysis.
+- **Root cause (proven by instrumenting the live app):** `SettingsWindow`'s background-drag
+  hit test converted the click point into the content view's flipped space before calling
+  `hitTest` (which expects superview space). Clicks in the lower window half hit the
+  background and were swallowed as window drags.
+- **Fix (1.3.2):** hit test in window base coordinates; decision extracted into the pure
+  `SettingsWindow.shouldStartBackgroundDrag` and unit tested for every visible control.
+  Sheets from 1.3.1 are kept (better UX). Verified with a real mouse click via Accessibility.
+- **Status:** fixed.
+
+### 2026-11-21 — Debugging loop must not repeat (process requirement)
+- **Requirement:** "du warst in einem endlosen loop gefangen – finde raus warum und merke
+  dir das fürs nächste mal".
+- **Status:** done — `docs/DEBUGGING.md` records the case study, six rules (reproduce first,
+  verify at the failing layer, instrument instead of guessing, stop after two failed
+  hypotheses, distrust in-process event simulation, record evidence) and a real-click
+  procedure. Linked from `AGENTS.md`.
 
 ### 2026-11-21 — Data export (plain text, Markdown) + backup/restore
 - **Requirement:** Export clipboard data as plain text and Markdown so it can be imported

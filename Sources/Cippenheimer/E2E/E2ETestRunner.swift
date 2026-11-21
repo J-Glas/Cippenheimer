@@ -648,6 +648,10 @@ final class E2ETestRunner {
                 guard let button = buttons.first(where: { $0.title == title }) else {
                     return .fail("button missing: \(title) (buttons: \(buttons.map(\.title)))")
                 }
+                // The click routing itself is covered by the settings-window
+                // hit-test unit test and by a real mouse click in the debugging
+                // playbook (docs/DEBUGGING.md); in-process synthetic events do
+                // not drive NSButton tracking reliably.
                 button.performClick(nil)
                 RunLoop.main.run(until: Date().addingTimeInterval(0.4))
                 guard let sheet = settingsWindow.attachedSheet else {

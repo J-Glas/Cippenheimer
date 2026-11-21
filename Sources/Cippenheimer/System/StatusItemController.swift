@@ -684,11 +684,24 @@ final class SettingsWindow: NSWindow {
 
     /// Whether `event` landed on background content rather than on a control.
     private func startsBackgroundDrag(for event: NSEvent) -> Bool {
-        guard let contentView else { return false }
-        let point = contentView.convert(event.locationInWindow, from: nil)
-        guard contentView.bounds.contains(point) else { return false }
+        Self.shouldStartBackgroundDrag(atWindowPoint: event.locationInWindow, in: self)
+    }
+
+    /// Decides whether a mouse-down at `point` (window base coordinates) should
+    /// start a window drag instead of reaching a control.
+    ///
+    /// `hitTest` expects a point in the receiver's *superview* coordinate space,
+    /// which for the content view is the window's base coordinate space — the
+    /// same space `locationInWindow` uses. Converting into the content view's own
+    /// (flipped) space first used to shift the point by the content height, so
+    /// clicks in the lower half of the window hit the background and were
+    /// swallowed as drags instead of reaching their buttons. Kept static and pure
+    /// so the coordinate rule is unit tested.
+    static func shouldStartBackgroundDrag(atWindowPoint point: NSPoint, in window: NSWindow) -> Bool {
+        guard let contentView = window.contentView else { return false }
+        guard contentView.frame.contains(point) else { return false }
         guard let hit = contentView.hitTest(point) else { return true }
-        return !Self.isInteractive(hit, inside: contentView)
+        return !isInteractive(hit, inside: contentView)
     }
 
     /// Walks up from the hit view to the content view and reports whether the

@@ -268,6 +268,7 @@ function pack(stdout = false) {
     ["README.md", path.join(ROOT, "README.md")],
     ["STATUS.md", path.join(ROOT, "STATUS.md")],
     ["docs/REQUIREMENTS.md", path.join(DOCS, "REQUIREMENTS.md")],
+    ["docs/DEBUGGING.md", path.join(DOCS, "DEBUGGING.md")],
     ["docs/HANDOFF.md", HANDOFF],
     ["docs/DECISIONS.md", DECISIONS],
     ["docs/SESSIONS.md", SESSIONS],
