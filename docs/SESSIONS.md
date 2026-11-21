@@ -3,6 +3,16 @@
 Portable, curated summary of what was discussed and done. Newest first.
 This is **not** a raw transcript: keep it short, factual and free of secrets or user data.
 
+## 2026-11-21 — Independent review + second remediation round (1.4.2)
+
+- **Asked:** "steht noch etwas aus, auch im bezug auf meinen langen security prompt".
+- **Done:** Completed Phase 12.5 (independent reviewer agent) and Phase 9 shellcheck
+  (installed 0.11.0, all scripts clean). The reviewer found a real CIP-04 downgrade
+  bypass (plaintext index-shaped object), a TOCTOU, a migration-lockout regression,
+  and edge gaps in CIP-01/02/05/08/18/03. All fixed in `83afd90`, shipped as **1.4.2**.
+- **Verified:** swift test 130/130; E2E 52/52 + extended 11/11; gitleaks 0/0.
+- **Next:** Only owner-cancelled items and optional P3 remain (NEXT.md).
+
 ## 2026-11-21 — Pre-publication security audit + remediation (1.4.1)
 
 - **Asked:** Full local security/privacy audit before any future public release; then

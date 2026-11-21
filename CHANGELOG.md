@@ -3,6 +3,23 @@
 All notable changes to Cippenheimer. Versions follow semantic versioning and
 `CFBundleShortVersionString` must match the `vX.Y.Z` git tag.
 
+## 1.4.2 — 2026-11-21
+
+### Security (independent review of the audit fixes)
+
+- Closed a downgrade bypass: a plaintext *index-shaped* JSON object was previously
+  adopted as the commit point. Only an encrypted index is valid now; the index is
+  read once (no TOCTOU), and a migration marker lets an interrupted first migration
+  self-heal while rejecting any later plaintext downgrade.
+- Backup restore: file-size guard fails closed, mapped file read, per-item payload
+  caps, and far-future timestamps clamped so a restore cannot evict local history.
+- PNG capture requires readable, within-cap image dimensions (overflow-safe).
+- Legacy encrypted records are re-bound to their AAD identity on read; fixed an
+  unreachable boards fallback.
+- Cipher writes always use 0600 (legacy broader permissions tightened on rewrite).
+- Imported file paths keep legal APFS characters (no silent data loss).
+- CSV formula guard broadened (first significant character, CR/LF, full-width).
+
 ## 1.4.1 — 2026-11-21
 
 ### Security (pre-publication audit remediation)

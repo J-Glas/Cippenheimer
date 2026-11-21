@@ -1,6 +1,6 @@
 # NEXT — Cippenheimer
 
-Current version: **1.4.1** (security remediation release). The pre-publication
+Current version: **1.4.2** (security remediation + independent-review fixes). The pre-publication
 security audit is complete; all implementable findings are fixed and shipped.
 The repository is **PRIVATE** and must stay private until the owner explicitly
 authorizes publication (exact repo + the word "public").
@@ -9,7 +9,8 @@ authorizes publication (exact repo + the word "public").
 
 - Full local pre-publication security audit (see `security-audit/`).
 - All MEDIUM + most LOW findings fixed and regression-tested (125 tests).
-- Security fixes merged to `main` and shipped as **1.4.1** (private release).
+- Security fixes merged to `main`, shipped as **1.4.1**; independent-review fixes
+  shipped as **1.4.2** (private releases).
 
 ## Cancelled by owner (2026-11-21) — do NOT pursue
 
