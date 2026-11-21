@@ -363,3 +363,5 @@
 "Deleting “%@” also removes it from every item." = "Deleting “%@” also removes it from every item.";
 "The name is empty or already in use." = "The name is empty or already in use.";
 "Done" = "Done";
+"This backup file is too large to restore." = "This backup file is too large to restore.";
+"This backup contains too many entries to restore safely." = "This backup contains too many entries to restore safely.";

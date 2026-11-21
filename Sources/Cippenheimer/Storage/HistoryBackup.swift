@@ -81,7 +81,12 @@ enum HistoryBackupCodec {
     static let encryptedMagic = Data("CIPBKP1E".utf8)
     static let saltLength = 16
     static let keyLength = 32
-    static let pbkdf2Rounds: UInt32 = 210_000
+    /// OWASP Password Storage guidance for PBKDF2-HMAC-SHA256 is 600,000
+    /// iterations. Backups written with the previous default remain readable via
+    /// the legacy fallback in `decode`; a future format version should embed the
+    /// KDF parameters in the header instead of probing.
+    static let pbkdf2Rounds: UInt32 = 600_000
+    static let legacyPBKDF2Rounds: UInt32 = 210_000
 
     /// Serializes the payload. A non-empty password encrypts the JSON body.
     ///
@@ -90,7 +95,11 @@ enum HistoryBackupCodec {
     /// through the 1970 epoch adds a constant offset whose floating-point
     /// rounding is not reversible for every value, so the reference date is
     /// used to keep the backup truly lossless.
-    static func encode(_ payload: HistoryBackupPayload, password: String?) throws -> Data {
+    static func encode(
+        _ payload: HistoryBackupPayload,
+        password: String?,
+        rounds: UInt32 = pbkdf2Rounds
+    ) throws -> Data {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .custom { date, encoder in
             var container = encoder.singleValueContainer()
@@ -105,7 +114,7 @@ enum HistoryBackupCodec {
             return plainMagic + json
         }
         let salt = Data((0..<saltLength).map { _ in UInt8.random(in: UInt8.min...UInt8.max) })
-        let key = try deriveKey(password: password, salt: salt)
+        let key = try deriveKey(password: password, salt: salt, rounds: rounds)
         let sealed = try AES.GCM.seal(json, using: key)
         guard let combined = sealed.combined else {
             throw HistoryBackupError.keyDerivationFailed
@@ -128,13 +137,19 @@ enum HistoryBackupCodec {
             guard body.count > saltLength else { throw HistoryBackupError.notABackup }
             let salt = Data(body.prefix(saltLength))
             let combined = Data(body.dropFirst(saltLength))
-            let key = try deriveKey(password: password, salt: salt)
+            let key = try deriveKey(password: password, salt: salt, rounds: pbkdf2Rounds)
             let json: Data
             do {
                 json = try AES.GCM.open(AES.GCM.SealedBox(combined: combined), using: key)
             } catch {
-                // GCM authentication fails for a wrong password and for tampering alike.
-                throw HistoryBackupError.wrongPassword
+                // Older backups used fewer PBKDF2 iterations. Try that key before
+                // failing closed; GCM rejects both wrong passwords and tampering.
+                let legacyKey = try deriveKey(password: password, salt: salt, rounds: legacyPBKDF2Rounds)
+                do {
+                    json = try AES.GCM.open(AES.GCM.SealedBox(combined: combined), using: legacyKey)
+                } catch {
+                    throw HistoryBackupError.wrongPassword
+                }
             }
             return try decodePayload(json)
         }
@@ -167,7 +182,7 @@ enum HistoryBackupCodec {
         return payload
     }
 
-    private static func deriveKey(password: String, salt: Data) throws -> SymmetricKey {
+    private static func deriveKey(password: String, salt: Data, rounds: UInt32) throws -> SymmetricKey {
         var derived = Data(count: keyLength)
         let passwordBytes = Array(password.utf8)
         let status = derived.withUnsafeMutableBytes { derivedBuffer in
@@ -179,7 +194,7 @@ enum HistoryBackupCodec {
                     saltBuffer.bindMemory(to: UInt8.self).baseAddress,
                     salt.count,
                     CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256),
-                    pbkdf2Rounds,
+                    rounds,
                     derivedBuffer.bindMemory(to: UInt8.self).baseAddress,
                     keyLength
                 )

@@ -1,6 +1,7 @@
 import AppKit
 import CryptoKit
 import Foundation
+import ImageIO
 
 /// Receives change notifications from the clipboard store.
 protocol ClipboardStoreDelegate: AnyObject {
@@ -409,6 +410,17 @@ final class ClipboardStore {
         var newcomers: [ClipboardItem] = []
 
         for importedItem in imported {
+            // A backup is untrusted input: honour the same password-manager
+            // exclusion that capture applies, so restoring cannot smuggle secrets
+            // past the "Ignore passwords and sensitive content" policy.
+            if ignoreSensitiveContent,
+               Self.isPasswordManagerSource(
+                   bundleID: importedItem.sourceBundleID,
+                   appName: importedItem.sourceAppName
+               ) {
+                report.skippedSensitive += 1
+                continue
+            }
             let mappedBoards = Set(importedItem.pinboardIDs.compactMap { report.pinboardIDMap[$0] })
 
             if let localID = hashToLocalID[importedItem.contentHash] {
@@ -623,6 +635,16 @@ final class ClipboardStore {
         "nordpass", "roboform", "strongbox", "password manager", "passwords"
     ]
 
+    /// Capture limits (CWE-400): any local app can write the pasteboard, so
+    /// representations are bounded before parsing or decoding. This protects the
+    /// main thread and the encrypted store from oversized or hostile payloads.
+    private static let maximumTextBytes = 2 * 1024 * 1024
+    private static let maximumRTFBytes = 2 * 1024 * 1024
+    private static let maximumHTMLBytes = 2 * 1024 * 1024
+    private static let maximumImageBytes = 32 * 1024 * 1024
+    private static let maximumImagePixels = 40_000_000
+    private static let maximumFileCount = 500
+
     private static func isConcealed(_ pasteboard: NSPasteboard) -> Bool {
         let types = (pasteboard.types ?? []) + (pasteboard.pasteboardItems ?? []).flatMap { $0.types }
         return types.contains { type in
@@ -648,17 +670,17 @@ final class ClipboardStore {
 
         let rtfData = nonEmptyData(
             types.contains(.rtf) ? pasteboard.data(forType: .rtf) : nil
-        )
-        let plainText = normalizedText(pasteboard.string(forType: .string))
-            ?? rtfData.flatMap(plainText(fromRTF:))
-        let html = normalizedText(
-            pasteboard.string(forType: .html)
-                ?? (types.contains(.html) ? pasteboard.data(forType: .html).flatMap {
-                    String(data: $0, encoding: .utf8)
-                } : nil)
-        )
+        ).flatMap { $0.count <= maximumRTFBytes ? $0 : nil }
+        let plainText = normalizedText(
+            limitedText(pasteboard.string(forType: .string), byteLimit: maximumTextBytes)
+        ) ?? rtfData.flatMap(plainText(fromRTF:))
+        let htmlData = types.contains(.html) ? pasteboard.data(forType: .html) : nil
+        let htmlString = pasteboard.string(forType: .html) ?? htmlData.flatMap { data in
+            data.count <= maximumHTMLBytes ? String(data: data, encoding: .utf8) : nil
+        }
+        let html = normalizedText(limitedText(htmlString, byteLimit: maximumHTMLBytes))
 
-        var filePaths = readFilePaths(from: pasteboard, types: types)
+        var filePaths = Array(readFilePaths(from: pasteboard, types: types).prefix(maximumFileCount))
         var webURL = readWebURL(from: pasteboard, types: types)
 
         // Some sources publish a file URL through `.URL` instead of `.fileURL`.
@@ -838,16 +860,43 @@ final class ClipboardStore {
         types: Set<NSPasteboard.PasteboardType>
     ) -> Data? {
         if types.contains(.png),
-           let data = nonEmptyData(pasteboard.data(forType: .png)) {
+           let data = nonEmptyData(pasteboard.data(forType: .png)),
+           data.count <= maximumImageBytes,
+           imagePixelCount(of: data).map({ $0 <= maximumImagePixels }) ?? true {
             return data
         }
         if types.contains(.tiff),
            let tiff = nonEmptyData(pasteboard.data(forType: .tiff)),
+           tiff.count <= maximumImageBytes * 4,
+           let pixels = imagePixelCount(of: tiff),
+           pixels <= maximumImagePixels,
            let representation = NSBitmapImageRep(data: tiff),
-           let png = representation.representation(using: .png, properties: [:]) {
+           let png = representation.representation(using: .png, properties: [:]),
+           png.count <= maximumImageBytes {
             return png
         }
         return nil
+    }
+
+    /// Reads pixel dimensions without decoding the image, so a huge TIFF cannot
+    /// allocate gigabytes of RGBA memory before the limit is checked.
+    private static func imagePixelCount(of data: Data) -> Int? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int,
+              width > 0, height > 0 else {
+            return nil
+        }
+        return width * height
+    }
+
+    /// Truncates a string to a UTF-8 byte budget (used for hostile pasteboard text).
+    private static func limitedText(_ value: String?, byteLimit: Int) -> String? {
+        guard let value else { return nil }
+        let data = Data(value.utf8)
+        guard data.count > byteLimit else { return value }
+        return String(decoding: data.prefix(byteLimit), as: UTF8.self)
     }
 
     private static func detectURL(in text: String) -> URL? {
@@ -907,7 +956,7 @@ final class ClipboardStore {
         ) else {
             return nil
         }
-        return normalizedText(attributed.string)
+        return normalizedText(limitedText(attributed.string, byteLimit: maximumTextBytes))
     }
 
     private static func makeItem(
@@ -1030,6 +1079,7 @@ private extension ClipboardItem {
 struct ClipboardImportReport {
     var addedItems = 0
     var skippedDuplicates = 0
+    var skippedSensitive = 0
     var addedPinboards = 0
     /// Imported item identifier mapped to the local identifier after deduplication.
     var itemIDMap: [UUID: UUID] = [:]

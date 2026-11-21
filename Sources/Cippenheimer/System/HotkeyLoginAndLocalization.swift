@@ -209,6 +209,8 @@ enum L10nKey {
     static let backupNotABackup = "This file is not a Cippenheimer backup."
     static let backupUnsupportedVersion = "This backup was created by a newer version of Cippenheimer."
     static let backupWrongPassword = "Wrong password or damaged backup file."
+    static let backupTooLarge = "This backup file is too large to restore."
+    static let backupTooManyEntries = "This backup contains too many entries to restore safely."
     static let nothingToExportTitle = "No Clipboard History"
     static let nothingToExportMessage = "Copy something first, then export or back it up."
 

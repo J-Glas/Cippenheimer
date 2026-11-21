@@ -45,6 +45,10 @@ final class HistoryArchive {
 
     func load() throws -> Snapshot {
         try withStoreLock {
+            // Determine whether the on-disk index is encrypted before the
+            // transparent decryption in `readIfPresent` hides that fact.
+            let rawIndex = try? Data(contentsOf: indexURL)
+            let indexWasEncrypted = rawIndex.map { cipher.isEncrypted($0) } ?? false
             let data = try readIfPresent(indexURL)
             if let data, isIndex(data) {
                 let index = try decodeIndex(data)
@@ -72,8 +76,10 @@ final class HistoryArchive {
                 return Snapshot(items: items, boards: index.boards)
             }
 
-            if data == nil, FileManager.default.fileExists(atPath: recordsURL.path),
-               try FileManager.default.contentsOfDirectory(atPath: recordsURL.path).contains(where: { $0.hasSuffix(".enc") }) {
+            if hasEncryptedRecords(), data == nil || !indexWasEncrypted {
+                // Once records exist, the encrypted index is the only commit
+                // point. A plaintext index here is either a lost commit or a
+                // downgrade/injection attempt; fail closed instead of adopting it.
                 throw ArchiveError.missingIndex
             }
             let items = try data.map { try decoder.decode([ClipboardItem].self, from: $0) } ?? []
@@ -140,25 +146,43 @@ final class HistoryArchive {
     /// `contentHash` already hashes text, HTML, URL, color, files, RTF and the
     /// image payload; the favicon and the metadata fields are added here so an
     /// unchanged record can be reused without re-encoding or re-encrypting it.
-    private static func fingerprint(of item: ClipboardItem) -> String {
+    /// Fields are length-prefixed so separator characters inside a value cannot
+    /// alias two different metadata tuples.
+    static func fingerprint(of item: ClipboardItem) -> String {
         var hasher = SHA256()
-        hasher.update(data: Data(item.contentHash.utf8))
-        if let favicon = item.faviconData {
-            hasher.update(data: favicon)
+        func absorb(_ field: String) {
+            let data = Data(field.utf8)
+            var length = UInt64(data.count).bigEndian
+            withUnsafeBytes(of: &length) { hasher.update(bufferPointer: $0) }
+            hasher.update(data: data)
         }
-        let metadata = [
-            item.kind.rawValue,
-            item.isPinned ? "1" : "0",
-            item.pinboardIDs.map(\.uuidString).sorted().joined(separator: ","),
-            item.urlTitle ?? "",
-            item.sourceAppName,
-            item.sourceBundleID ?? "",
-            item.sourceColorHex,
-            String(item.createdAt.timeIntervalSinceReferenceDate),
-            String(item.byteSize)
-        ].joined(separator: "\u{1E}")
-        hasher.update(data: Data(metadata.utf8))
+        func absorb(_ payload: Data) {
+            var length = UInt64(payload.count).bigEndian
+            withUnsafeBytes(of: &length) { hasher.update(bufferPointer: $0) }
+            hasher.update(data: payload)
+        }
+        absorb(item.contentHash)
+        if let favicon = item.faviconData {
+            absorb(favicon)
+        }
+        absorb(item.kind.rawValue)
+        absorb(item.isPinned ? "1" : "0")
+        absorb(item.pinboardIDs.map(\.uuidString).sorted().joined(separator: ","))
+        absorb(item.urlTitle ?? "")
+        absorb(item.sourceAppName)
+        absorb(item.sourceBundleID ?? "")
+        absorb(item.sourceColorHex)
+        absorb(String(item.createdAt.timeIntervalSinceReferenceDate))
+        absorb(String(item.byteSize))
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+
+    private func hasEncryptedRecords() -> Bool {
+        guard FileManager.default.fileExists(atPath: recordsURL.path),
+              let names = try? FileManager.default.contentsOfDirectory(atPath: recordsURL.path) else {
+            return false
+        }
+        return names.contains { $0.hasSuffix(".enc") }
     }
 
     private func readIfPresent(_ url: URL) throws -> Data? {

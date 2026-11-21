@@ -363,3 +363,5 @@
 "Deleting “%@” also removes it from every item." = "„%@“ wird auch von allen Einträgen entfernt.";
 "The name is empty or already in use." = "Der Name ist leer oder bereits vergeben.";
 "Done" = "Fertig";
+"This backup file is too large to restore." = "Diese Sicherungsdatei ist zu groß für die Wiederherstellung.";
+"This backup contains too many entries to restore safely." = "Diese Sicherung enthält zu viele Einträge für eine sichere Wiederherstellung.";

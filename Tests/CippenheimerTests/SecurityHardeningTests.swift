@@ -1,9 +1,12 @@
+import AppKit
 import Foundation
 import Testing
 @testable import Cippenheimer
 
-/// Regression tests for the local-data permission hardening.
+/// Regression tests for the pre-publication security audit fixes.
 struct SecurityHardeningTests {
+    // MARK: - File permissions (CIP-05)
+
     @Test func ensureDirectoryIsOwnerOnly() throws {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("CippenheimerPermissions-\(UUID().uuidString)", isDirectory: true)
@@ -28,5 +31,152 @@ struct SecurityHardeningTests {
         let attributes = try FileManager.default.attributesOfItem(atPath: directory.path)
         let permissions = (attributes[.posixPermissions] as? NSNumber)?.intValue
         #expect(permissions == 0o700)
+    }
+
+    // MARK: - Capture limits (CIP-01)
+
+    @Test func oversizedPasteboardTextIsTruncated() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+
+        let huge = String(repeating: "a", count: 3 * 1024 * 1024)
+        writePasteboardString(huge)
+        let item = try #require(store.capturePasteboard())
+        let text = try #require(item.text)
+        #expect(text.utf8.count <= 2 * 1024 * 1024)
+        #expect(!text.isEmpty)
+    }
+
+    @Test func normalPasteboardTextIsUnchanged() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+
+        writePasteboardString("hello security audit")
+        let item = try #require(store.capturePasteboard())
+        #expect(item.text == "hello security audit")
+    }
+
+    // MARK: - Fingerprint integrity (CIP-09)
+
+    @Test func fingerprintCannotAliasMetadataWithSeparators() {
+        let id = UUID()
+        let first = ClipboardItem(
+            id: id, kind: .url, urlString: "https://example.com",
+            urlTitle: "x\u{1E}y", sourceAppName: "z", contentHash: "same-hash"
+        )
+        let second = ClipboardItem(
+            id: id, kind: .url, urlString: "https://example.com",
+            urlTitle: "x", sourceAppName: "y\u{1E}z", contentHash: "same-hash"
+        )
+        #expect(HistoryArchive.fingerprint(of: first) != HistoryArchive.fingerprint(of: second))
+    }
+
+    @Test func identicalItemsShareAFingerprint() {
+        let item = ClipboardItem(kind: .text, text: "stable", contentHash: "h")
+        #expect(HistoryArchive.fingerprint(of: item) == HistoryArchive.fingerprint(of: item))
+    }
+
+    // MARK: - Plaintext downgrade rejection (CIP-04)
+
+    @Test func plaintextIndexIsRejectedOnceRecordsExist() throws {
+        configureTestCipher()
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let archive = HistoryArchive(directory: directory)
+        let item = ClipboardItem(kind: .text, text: "genuine", contentHash: "genuine-hash")
+        try archive.write(HistoryArchive.Snapshot(items: [item], boards: []))
+
+        // Replace the encrypted index with a plaintext legacy array.
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let injected = ClipboardItem(kind: .text, text: "injected", contentHash: "injected-hash")
+        try encoder.encode([injected]).write(to: directory.appendingPathComponent("items.json"))
+
+        var rejected = false
+        do {
+            _ = try archive.load()
+        } catch {
+            rejected = true
+        }
+        #expect(rejected, "a plaintext index must not be adopted once encrypted records exist")
+    }
+
+    @Test func genuineLegacyPlaintextStoreStillMigrates() throws {
+        configureTestCipher()
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let item = ClipboardItem(kind: .text, text: "legacy", contentHash: "legacy-hash")
+        try encoder.encode([item]).write(to: directory.appendingPathComponent("items.json"))
+
+        let archive = HistoryArchive(directory: directory)
+        let snapshot = try archive.load()
+        #expect(snapshot.items.count == 1)
+        #expect(archive.needsMigration)
+    }
+
+    // MARK: - Backup KDF compatibility (CIP-06)
+
+    @Test func legacyIterationBackupsStillDecode() throws {
+        let payload = HistoryBackupPayload(
+            items: [ClipboardItem(kind: .text, text: "legacy backup", contentHash: "h")],
+            pinboards: []
+        )
+        let data = try HistoryBackupCodec.encode(
+            payload, password: "audit-password", rounds: HistoryBackupCodec.legacyPBKDF2Rounds
+        )
+        let restored = try HistoryBackupCodec.decode(data, password: "audit-password")
+        #expect(restored.items == payload.items)
+    }
+
+    @Test func currentIterationBackupsDecode() throws {
+        let payload = HistoryBackupPayload(
+            items: [ClipboardItem(kind: .text, text: "current backup", contentHash: "h")],
+            pinboards: []
+        )
+        let data = try HistoryBackupCodec.encode(payload, password: "audit-password")
+        let restored = try HistoryBackupCodec.decode(data, password: "audit-password")
+        #expect(restored.items == payload.items)
+    }
+
+    // MARK: - Import policy (CIP-07)
+
+    @Test func importSkipsPasswordManagerSourcesWhenPolicyEnabled() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let previous = store.ignoreSensitiveContent
+        store.ignoreSensitiveContent = true
+        defer { store.ignoreSensitiveContent = previous }
+
+        let secret = ClipboardItem(
+            kind: .text, text: "pw",
+            sourceBundleID: "com.1password.1password", sourceAppName: "1Password",
+            contentHash: "secret-hash"
+        )
+        let normal = ClipboardItem(kind: .text, text: "ok", contentHash: "normal-hash")
+        let report = store.mergeImportedItems([secret, normal], pinboards: [])
+        #expect(report.skippedSensitive == 1)
+        #expect(report.addedItems == 1)
+        #expect(store.items.count == 1)
+        #expect(store.items.first?.text == "ok")
+    }
+
+    // MARK: - Import limits (CIP-02)
+
+    @Test func importLimitsRejectOversizedPayloads() {
+        let manyItems = (0...StatusItemController.maximumImportItems).map {
+            ClipboardItem(kind: .text, text: "x", contentHash: "h\($0)")
+        }
+        let payload = HistoryBackupPayload(items: manyItems, pinboards: [])
+        #expect(StatusItemController.importLimitsExceeded(payload))
+
+        let normal = HistoryBackupPayload(
+            items: [ClipboardItem(kind: .text, text: "x", contentHash: "h")], pinboards: []
+        )
+        #expect(!StatusItemController.importLimitsExceeded(normal))
     }
 }

@@ -123,6 +123,16 @@ struct HistoryExportTests {
         #expect(csv.contains("\"a; b\""))
     }
 
+    @Test func csvNeutralizesFormulaInjection() {
+        let formula = ClipboardItem(kind: .text, text: "=HYPERLINK(\"http://evil\",\"x\")", contentHash: "h")
+        let plus = ClipboardItem(kind: .text, text: "+1+1", contentHash: "h2")
+        let csv = HistoryExporter.csv(items: [formula, plus], boardNames: [:], tagNames: [:])
+        // Dangerous leading characters are prefixed with an apostrophe; quoting stays RFC 4180.
+        #expect(csv.contains("\"'=HYPERLINK(\"\"http://evil\"\",\"\"x\"\")\""))
+        #expect(csv.contains("\"'+1+1\""))
+        #expect(!csv.contains("\"=HYPERLINK"))
+    }
+
     @Test func emptyHistoryStillProducesAHeaderRow() {
         let csv = HistoryExporter.csv(items: [], boardNames: [:], tagNames: [:])
         #expect(csv.components(separatedBy: "\r\n").filter { !$0.isEmpty }.count == 1)

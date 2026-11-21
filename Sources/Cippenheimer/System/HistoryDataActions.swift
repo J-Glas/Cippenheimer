@@ -52,6 +52,8 @@ extension StatusItemController {
             )
             do {
                 try data.write(to: url, options: .atomic)
+                // Exports contain clipboard content; keep them owner-only.
+                try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
                 self.presentAlert(
                     title: L10n.tr(L10nKey.exportDoneTitle),
                     message: L10n.format(L10nKey.exportDoneMessage, items.count, options.format.displayName)
@@ -115,6 +117,9 @@ extension StatusItemController {
                         password: options.encrypt ? options.password : nil
                     )
                     try data.write(to: url, options: .atomic)
+                    // Backups contain the full history; keep them owner-only even
+                    // when the user chose an unencrypted file.
+                    try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
                     self.presentAlert(
                         title: L10n.tr(L10nKey.backupSuccessTitle),
                         message: L10n.format(L10nKey.backupSuccessMessage, payload.items.count)
@@ -142,6 +147,16 @@ extension StatusItemController {
 
         presentPanel(panel) { [weak self] response in
             guard let self, response == .OK, let url = panel.url else { return }
+            // Bound the file before reading it into memory (CWE-400).
+            let fileSize = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+            guard fileSize <= Self.maximumBackupBytes else {
+                self.presentAlert(
+                    title: L10n.tr(L10nKey.settingsTitle),
+                    message: L10n.tr(L10nKey.backupTooLarge),
+                    style: .warning
+                )
+                return
+            }
             let data: Data
             do {
                 data = try Data(contentsOf: url)
@@ -164,6 +179,14 @@ extension StatusItemController {
     private func decodeRestore(data: Data, password: String?) {
         do {
             let payload = try HistoryBackupCodec.decode(data, password: password)
+            guard !Self.importLimitsExceeded(payload) else {
+                presentAlert(
+                    title: L10n.tr(L10nKey.settingsTitle),
+                    message: L10n.tr(L10nKey.backupTooManyEntries),
+                    style: .warning
+                )
+                return
+            }
             confirmRestore(payload)
         } catch let backupError as HistoryBackupError {
             switch backupError {
@@ -406,6 +429,25 @@ extension StatusItemController {
         case .keyDerivationFailed:
             return error.localizedDescription
         }
+    }
+
+    // MARK: - Import limits
+
+    /// Bounds for untrusted backup files (CWE-400). A shared `.cipbackup` is a
+    /// plausible social-engineering vector, so size and counts are capped before
+    /// anything is merged into the live history.
+    static let maximumBackupBytes = 512 * 1024 * 1024
+    static let maximumImportItems = 100_000
+    static let maximumImportPinboards = 1_000
+    static let maximumImportTags = 10_000
+    static let maximumImportFilters = 1_000
+
+    /// Pure limit check so the bounds can be unit tested without a panel.
+    static func importLimitsExceeded(_ payload: HistoryBackupPayload) -> Bool {
+        payload.items.count > maximumImportItems
+            || payload.pinboards.count > maximumImportPinboards
+            || payload.tags.count > maximumImportTags
+            || payload.smartFilters.count > maximumImportFilters
     }
 
     // MARK: - File types
