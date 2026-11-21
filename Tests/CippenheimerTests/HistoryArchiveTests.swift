@@ -36,7 +36,9 @@ struct HistoryArchiveTests {
         let records = directory.appendingPathComponent("records")
         let files = try FileManager.default.contentsOfDirectory(at: records, includingPropertiesForKeys: nil)
         let imageURL = try #require(files.first { url in
-            guard let data = try? StoreCipher.shared.readEncryptedFile(at: url),
+            // Records are AAD-bound to their UUID filename; derive the same AAD.
+            let aad = Data("record:\(url.deletingPathExtension().lastPathComponent)".utf8)
+            guard let data = try? StoreCipher.shared.readEncryptedFile(at: url, authenticating: aad),
                   let record = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return false }
             return record["kind"] as? String == "image"
         })

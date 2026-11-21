@@ -142,6 +142,58 @@ struct SecurityHardeningTests {
         #expect(restored.items == payload.items)
     }
 
+    // MARK: - AAD record binding (CIP-08)
+
+    @Test func swappedRecordsAreRejected() throws {
+        configureTestCipher()
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let archive = HistoryArchive(directory: directory)
+        let first = ClipboardItem(kind: .text, text: "A", contentHash: "ha")
+        let second = ClipboardItem(kind: .text, text: "B", contentHash: "hb")
+        try archive.write(HistoryArchive.Snapshot(items: [first, second], boards: []))
+
+        let records = directory.appendingPathComponent("records")
+        let files = try FileManager.default.contentsOfDirectory(at: records, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "enc" }
+        #expect(files.count == 2)
+        let data0 = try Data(contentsOf: files[0])
+        let data1 = try Data(contentsOf: files[1])
+        try data1.write(to: files[0])
+        try data0.write(to: files[1])
+
+        var rejected = false
+        do {
+            _ = try archive.load()
+        } catch {
+            rejected = true
+        }
+        #expect(rejected, "swapping AAD-bound records between filenames must fail closed")
+    }
+
+    @Test func legacyRecordsWithoutAADStillLoad() throws {
+        configureTestCipher()
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let archive = HistoryArchive(directory: directory)
+        let item = ClipboardItem(kind: .text, text: "legacy", contentHash: "hl")
+        try archive.write(HistoryArchive.Snapshot(items: [item], boards: []))
+
+        // Rewrite the record without AAD to simulate a pre-binding file.
+        let records = directory.appendingPathComponent("records")
+        let file = try #require(
+            FileManager.default.contentsOfDirectory(at: records, includingPropertiesForKeys: nil)
+                .first { $0.pathExtension == "enc" }
+        )
+        let aad = Data("record:\(file.deletingPathExtension().lastPathComponent)".utf8)
+        let plaintext = try StoreCipher.shared.readEncryptedFile(at: file, authenticating: aad)
+        try StoreCipher.shared.writeEncryptedFile(data: plaintext, to: file)
+
+        let snapshot = try archive.load()
+        #expect(snapshot.items.count == 1)
+        #expect(snapshot.items.first?.text == "legacy")
+    }
+
     // MARK: - Symlink / fallback hardening (CIP-17)
 
     @Test func symlinkedLockFileIsRejected() throws {

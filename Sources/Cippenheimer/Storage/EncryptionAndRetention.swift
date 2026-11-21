@@ -245,12 +245,12 @@ final class StoreCipher {
     }
 
     /// Encrypts arbitrary data and prepends the versioned envelope header.
-    func encrypt(_ data: Data) throws -> Data {
+    func encrypt(_ data: Data, authenticating: Data? = nil) throws -> Data {
         let key = try masterKey()
 
         let sealed: AES.GCM.SealedBox
         do {
-            sealed = try AES.GCM.seal(data, using: key)
+            sealed = try AES.GCM.seal(data, using: key, authenticating: authenticating ?? Data())
         } catch {
             throw StoreCipherError.encryptionFailed(error)
         }
@@ -267,7 +267,7 @@ final class StoreCipher {
     }
 
     /// Decrypts data produced by `encrypt(_:)` and validates the envelope.
-    func decrypt(_ data: Data) throws -> Data {
+    func decrypt(_ data: Data, authenticating: Data? = nil) throws -> Data {
         guard isEncrypted(data) else {
             throw StoreCipherError.notEncrypted
         }
@@ -284,7 +284,7 @@ final class StoreCipher {
         }
         do {
             let box = try AES.GCM.SealedBox(combined: payload)
-            return try AES.GCM.open(box, using: try masterKey(createIfMissing: false))
+            return try AES.GCM.open(box, using: try masterKey(createIfMissing: false), authenticating: authenticating ?? Data())
         } catch let error as StoreCipherError {
             throw error
         } catch {
@@ -295,12 +295,12 @@ final class StoreCipher {
     // MARK: File helpers
 
     /// Reads a file and decrypts it. Throws `.notEncrypted` for plaintext files.
-    func readEncryptedFile(at url: URL) throws -> Data {
+    func readEncryptedFile(at url: URL, authenticating: Data? = nil) throws -> Data {
         let data = try readData(at: url)
         guard isEncrypted(data) else {
             throw StoreCipherError.notEncrypted
         }
-        return try decrypt(data)
+        return try decrypt(data, authenticating: authenticating)
     }
 
     /// Reads a file, transparently returning plaintext for legacy unencrypted files.
@@ -364,8 +364,8 @@ final class StoreCipher {
     /// Encrypts `data` and writes it atomically to `url`.
     ///
     /// Existing file permissions are preserved (new files are created with `0600`).
-    func writeEncryptedFile(data: Data, to url: URL) throws {
-        let encrypted = try encrypt(data)
+    func writeEncryptedFile(data: Data, to url: URL, authenticating: Data? = nil) throws {
+        let encrypted = try encrypt(data, authenticating: authenticating)
         try atomicWrite(encrypted, to: url)
     }
 

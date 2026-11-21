@@ -49,13 +49,13 @@ final class HistoryArchive {
             // transparent decryption in `readIfPresent` hides that fact.
             let rawIndex = try? Data(contentsOf: indexURL)
             let indexWasEncrypted = rawIndex.map { cipher.isEncrypted($0) } ?? false
-            let data = try readIfPresent(indexURL)
+            let data = try readIfPresent(indexURL, authenticating: Self.indexAAD)
             if let data, isIndex(data) {
                 let index = try decodeIndex(data)
                 var items: [ClipboardItem] = []
                 var mapped: [UUID: UUID] = [:]
                 for reference in index.records {
-                    let record = try cipher.readEncryptedFile(at: recordURL(reference))
+                    let record = try readRecord(reference)
                     let item = try decoder.decode(ClipboardItem.self, from: record)
                     guard mapped.updateValue(reference, forKey: item.id) == nil else {
                         throw ArchiveError.duplicateIdentifier
@@ -68,9 +68,10 @@ final class HistoryArchive {
                 lastBoards = index.boards
                 needsMigration = false
                 // Repair the compatibility copy after an interrupted commit.
-                let boardsData = try? cipher.readEncryptedFile(at: boardsURL)
+                let boardsData = try? cipher.readEncryptedFile(at: boardsURL, authenticating: Self.boardsAAD)
+                    ?? cipher.readEncryptedFile(at: boardsURL)
                 if boardsData.flatMap({ try? decoder.decode([Pinboard].self, from: $0) }) != index.boards {
-                    try cipher.writeEncryptedFile(data: encoder.encode(index.boards), to: boardsURL)
+                    try cipher.writeEncryptedFile(data: encoder.encode(index.boards), to: boardsURL, authenticating: Self.boardsAAD)
                 }
                 try removeOrphans(keeping: Set(index.records))
                 return Snapshot(items: items, boards: index.boards)
@@ -83,7 +84,7 @@ final class HistoryArchive {
                 throw ArchiveError.missingIndex
             }
             let items = try data.map { try decoder.decode([ClipboardItem].self, from: $0) } ?? []
-            let boardsData = try readIfPresent(boardsURL)
+            let boardsData = try readIfPresent(boardsURL, authenticating: Self.boardsAAD)
             let boards = try boardsData.map { try decoder.decode([Pinboard].self, from: $0) } ?? []
             guard Set(items.map(\.id)).count == items.count else { throw ArchiveError.duplicateIdentifier }
             generation = nil
@@ -97,7 +98,7 @@ final class HistoryArchive {
 
     func write(_ snapshot: Snapshot) throws {
         try withStoreLock {
-            let existing = try readIfPresent(indexURL)
+            let existing = try readIfPresent(indexURL, authenticating: Self.indexAAD)
             let current = try existing.flatMap { isIndex($0) ? try decodeIndex($0).generation : nil }
             guard generation == current else { throw ArchiveError.changedOnDisk }
 
@@ -110,9 +111,9 @@ final class HistoryArchive {
                 } else {
                     reference = UUID()
                     let data = try encoder.encode(item)
-                    try cipher.writeEncryptedFile(data: data, to: recordURL(reference))
+                    try cipher.writeEncryptedFile(data: data, to: recordURL(reference), authenticating: Self.recordAAD(reference))
                     if needsMigration {
-                        guard try cipher.readEncryptedFile(at: recordURL(reference)) == data else {
+                        guard try cipher.readEncryptedFile(at: recordURL(reference), authenticating: Self.recordAAD(reference)) == data else {
                             throw StoreCipherError.verificationFailed(recordURL(reference))
                         }
                     }
@@ -125,14 +126,14 @@ final class HistoryArchive {
 
             // The index includes board memberships and definitions in one atomic commit.
             let index = Index(records: ordered, boards: snapshot.boards)
-            try cipher.writeEncryptedFile(data: encoder.encode(index), to: indexURL)
+            try cipher.writeEncryptedFile(data: encoder.encode(index), to: indexURL, authenticating: Self.indexAAD)
             let obsolete = Set(references.values).subtracting(ordered)
             generation = index.generation
             references = mapped
             previous = Dictionary(uniqueKeysWithValues: snapshot.items.map { ($0.id, Self.fingerprint(of: $0)) })
             needsMigration = false
             if lastBoards != snapshot.boards {
-                try cipher.writeEncryptedFile(data: encoder.encode(snapshot.boards), to: boardsURL)
+                try cipher.writeEncryptedFile(data: encoder.encode(snapshot.boards), to: boardsURL, authenticating: Self.boardsAAD)
                 lastBoards = snapshot.boards
             }
             for reference in obsolete {
@@ -177,6 +178,24 @@ final class HistoryArchive {
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
+    /// Additional authenticated data binds each encrypted file to its identity,
+    /// so a record swapped to another UUID filename (or a rolled-back generation)
+    /// is rejected. Legacy files without AAD remain readable via the fallback.
+    private static func recordAAD(_ reference: UUID) -> Data {
+        Data("record:\(reference.uuidString)".utf8)
+    }
+    private static let indexAAD = Data("cippenheimer-index-v1".utf8)
+    private static let boardsAAD = Data("cippenheimer-boards-v1".utf8)
+
+    private func readRecord(_ reference: UUID) throws -> Data {
+        let url = recordURL(reference)
+        if let data = try? cipher.readEncryptedFile(at: url, authenticating: Self.recordAAD(reference)) {
+            return data
+        }
+        // Legacy record written before AAD binding.
+        return try cipher.readEncryptedFile(at: url)
+    }
+
     private func hasEncryptedRecords() -> Bool {
         guard FileManager.default.fileExists(atPath: recordsURL.path),
               let names = try? FileManager.default.contentsOfDirectory(atPath: recordsURL.path) else {
@@ -185,10 +204,16 @@ final class HistoryArchive {
         return names.contains { $0.hasSuffix(".enc") }
     }
 
-    private func readIfPresent(_ url: URL) throws -> Data? {
+    private func readIfPresent(_ url: URL, authenticating: Data? = nil) throws -> Data? {
         do {
             let data = try Data(contentsOf: url)
-            return cipher.isEncrypted(data) ? try cipher.decrypt(data) : data
+            guard cipher.isEncrypted(data) else { return data }
+            if let authenticating,
+               let decrypted = try? cipher.decrypt(data, authenticating: authenticating) {
+                return decrypted
+            }
+            // Legacy file written before AAD binding (empty AAD).
+            return try cipher.decrypt(data)
         } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
             return nil
         }
