@@ -21,6 +21,9 @@ All notable changes to Cippenheimer. Versions follow semantic versioning and
 
 ### Drawer and keyboard
 
+- The drawer opens at a proportional width (about 60 % of the screen, capped at
+  1040 points) instead of spanning almost the whole display. Every edge and
+  corner resizes it like a normal window, and the chosen size is remembered.
 - Adaptive frosted panel for light and dark mode, plus a System/Light/Dark
   preference in Settings.
 - The drawer dismisses when another app takes focus and no longer reactivates

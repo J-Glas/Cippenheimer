@@ -418,6 +418,16 @@ final class E2ETestRunner {
             )
         )
         check(frame.width > 600, "drawer.width", detail: String(format: "width=%.1f", frame.width))
+        // The drawer is a proportional overlay now, not a full-screen strip.
+        check(
+            frame.width <= visibleFrame.width - 40,
+            "drawer.default-width",
+            detail: String(
+                format: "width=%.1f visible.width=%.1f",
+                frame.width,
+                visibleFrame.width
+            )
+        )
         check(frame.height > 200, "drawer.height", detail: String(format: "height=%.1f", frame.height))
         check(
             abs(frame.midX - visibleFrame.midX) <= 40,

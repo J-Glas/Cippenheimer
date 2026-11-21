@@ -1269,7 +1269,7 @@ final class DrawerController: NSObject {
 
         let panel = DrawerPanel(
             contentRect: .zero,
-            styleMask: [.borderless, .nonactivatingPanel],
+            styleMask: [.borderless, .nonactivatingPanel, .resizable],
             backing: .buffered,
             defer: false
         )
@@ -1284,6 +1284,10 @@ final class DrawerController: NSObject {
         panel.animationBehavior = .none
         panel.isMovableByWindowBackground = true
         panel.tabbingMode = .disallowed
+        panel.contentMinSize = NSSize(
+            width: DrawerTheme.minimumPanelWidth,
+            height: DrawerTheme.minimumPanelHeight
+        )
         panel.delegate = self
 
         let effect = NSVisualEffectView()
@@ -1304,6 +1308,16 @@ final class DrawerController: NSObject {
         contentView.autoresizingMask = [.width, .height]
         contentView.frame = effect.bounds
         effect.addSubview(contentView)
+
+        // Borderless panels have no frame to grab; this overlay provides edge
+        // resize handles with the familiar macOS cursors.
+        let resizeHandle = DrawerResizeHandleView()
+        resizeHandle.autoresizingMask = [.width, .height]
+        resizeHandle.frame = effect.bounds
+        resizeHandle.onResizeFinished = { [weak self] size in
+            self?.storeDrawerSize(size)
+        }
+        effect.addSubview(resizeHandle)
 
         panel.onKeyDown = { [weak self] event in
             self?.handleKeyEvent(event) ?? false
@@ -1342,27 +1356,74 @@ final class DrawerController: NSObject {
     private func layoutPanel(_ panel: DrawerPanel) {
         guard let screen = NSScreen.main ?? NSScreen.screens.first else { return }
         let visible = screen.visibleFrame
-        let width = min(visible.width, max(DrawerTheme.minimumPanelWidth, visible.width - 48))
-        let height = DrawerTheme.panelHeight
+        let size = DrawerTheme.drawerSize(for: visible, stored: storedDrawerSize)
         let origin = NSPoint(
-            x: visible.midX - width / 2,
+            x: visible.midX - size.width / 2,
             y: visible.minY + DrawerTheme.bottomInset
         )
-        let frame = NSRect(origin: origin, size: NSSize(width: width, height: height))
+        let frame = NSRect(origin: origin, size: size)
+        updateResizeBounds(for: panel, visible: visible)
         panel.setFrame(frame, display: false)
         lastLaidOutFrame = frame
+    }
+
+    /// Applies the current screen's size limits to the resize handles.
+    private func updateResizeBounds(for panel: DrawerPanel, visible: NSRect) {
+        let minimum = NSSize(
+            width: DrawerTheme.minimumPanelWidth,
+            height: DrawerTheme.minimumPanelHeight
+        )
+        let maximum = NSSize(
+            width: max(minimum.width, visible.width - DrawerTheme.panelEdgeInset * 2),
+            height: max(minimum.height, visible.height - DrawerTheme.panelEdgeInset * 2)
+        )
+        panel.contentMaxSize = NSSize(width: visible.width, height: visible.height)
+        guard let handle = panel.contentView?.subviews.compactMap({ $0 as? DrawerResizeHandleView }).first else {
+            return
+        }
+        handle.minimumSize = minimum
+        handle.maximumSize = maximum
     }
 
     /// Keeps a user-positioned drawer on a visible screen after display changes.
     private func clampPanelToVisibleScreen(_ panel: DrawerPanel) {
         guard let screen = panel.screen ?? NSScreen.main ?? NSScreen.screens.first else { return }
         let visible = screen.visibleFrame
+        updateResizeBounds(for: panel, visible: visible)
         var frame = panel.frame
-        frame.size.width = min(frame.width, visible.width)
-        frame.size.height = min(frame.height, visible.height)
+        frame.size.width = min(
+            max(frame.width, DrawerTheme.minimumPanelWidth),
+            max(DrawerTheme.minimumPanelWidth, visible.width - DrawerTheme.panelEdgeInset * 2)
+        )
+        frame.size.height = min(
+            max(frame.height, DrawerTheme.minimumPanelHeight),
+            max(DrawerTheme.minimumPanelHeight, visible.height - DrawerTheme.panelEdgeInset * 2)
+        )
         frame.origin.x = min(max(frame.minX, visible.minX), visible.maxX - frame.width)
         frame.origin.y = min(max(frame.minY, visible.minY), visible.maxY - frame.height)
         panel.setFrame(frame, display: false)
+    }
+
+    // MARK: - Drawer size persistence
+
+    private static let sizeDefaultsKey = "Cippenheimer.drawerSize"
+
+    /// Size the user chose by dragging the drawer edges, if any.
+    private var storedDrawerSize: NSSize? {
+        guard let stored = UserDefaults.standard.dictionary(forKey: Self.sizeDefaultsKey),
+              let width = stored["width"] as? Double,
+              let height = stored["height"] as? Double,
+              width > 0, height > 0 else {
+            return nil
+        }
+        return NSSize(width: width, height: height)
+    }
+
+    private func storeDrawerSize(_ size: NSSize) {
+        UserDefaults.standard.set(
+            ["width": Double(size.width), "height": Double(size.height)],
+            forKey: Self.sizeDefaultsKey
+        )
     }
 
     @objc private func screenParametersDidChange() {

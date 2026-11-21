@@ -37,6 +37,8 @@ Gatekeeper on other Macs: open **System Settings → Privacy & Security** and ch
   **⌘A** to select all, **⌘C** to copy and **Delete** to remove.
 - **⌘P** assigns the selection to a pinboard. **Home/End** and **Page Up/Down**
   jump through long histories. **⌥⌘C** copies as plain text.
+- Drag the top edge to move the drawer, or any edge/corner to resize it. The
+  drawer opens at about 60 % of the screen width and remembers the size you pick.
 - Click outside the drawer to dismiss it, like any other overlay.
 - Pin, edit or tag entries from the drawer. Use Settings to configure the
   shortcut, appearance, history capacity, retention period, and launch at login.

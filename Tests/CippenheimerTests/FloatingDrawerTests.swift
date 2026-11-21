@@ -31,7 +31,7 @@ struct FloatingDrawerTests {
                 descendants(of: view).compactMap { $0 as? DrawerDragHandleView }.first
             }
 
-            let visible = screen.visibleFrame
+            let visible = (panel.screen ?? screen).visibleFrame
             let width = min(panel.frame.width, visible.width)
             let height = min(panel.frame.height, visible.height)
             let target = NSPoint(

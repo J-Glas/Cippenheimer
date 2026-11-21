@@ -2,6 +2,18 @@
 
 Short architecture decision records (ADRs). Newest first.
 
+## 2026-11-21 — Resizable overlay drawer with a remembered size
+
+- **Context:** The borderless panel filled almost the whole screen width and could only
+  be moved; it behaved like a strip, not like a window.
+- **Decision:** Default to ~62 % of the screen width (minimum 720, maximum 1040 points)
+  and add edge/corner resize handles to the borderless panel. Resize math lives in
+  `DrawerResizeGeometry` (pure, unit tested); the frame stays inside the visible screen
+  and respects a 720x360 minimum. The chosen size is stored under
+  `Cippenheimer.drawerSize` and reused on the next launch.
+- **Consequences:** The drawer feels like a normal macOS window; the filter bar's fixed
+  control widths set the 720-point floor. Any future chrome must accept that minimum.
+
 ## 2026-11-21 — Adaptive drawer appearance instead of a fixed dark HUD
 
 - **Context:** The panel used the permanently dark `.hudWindow` material while every

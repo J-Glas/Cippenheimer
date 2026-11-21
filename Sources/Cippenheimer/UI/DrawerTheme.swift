@@ -27,6 +27,13 @@ enum DrawerTheme {
     // Panel geometry
     static let panelHeight: CGFloat = 430
     static let minimumPanelWidth: CGFloat = 720
+    static let minimumPanelHeight: CGFloat = 360
+    static let maximumPanelWidth: CGFloat = 1040
+    /// Default width as a fraction of the screen. The drawer used to span almost
+    /// the full display; a proportional width feels like an app window instead.
+    static let panelWidthRatio: CGFloat = 0.62
+    /// Smallest gap kept between the drawer and the screen edges.
+    static let panelEdgeInset: CGFloat = 24
     static let bottomInset: CGFloat = 12
     static let panelCornerRadius: CGFloat = 20
     static let panelSlideDistance: CGFloat = 14
@@ -73,6 +80,27 @@ enum DrawerTheme {
     /// Whether the user asked for stronger separation between surfaces.
     static var prefersIncreasedContrast: Bool {
         NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
+    }
+
+    /// Resolves the drawer size for the current screen.
+    ///
+    /// - Parameters:
+    ///   - visible: Visible frame of the target screen.
+    ///   - stored: Size the user chose by resizing the drawer, if any.
+    /// - Returns: A size that fits the screen and respects the minimum bounds.
+    static func drawerSize(for visible: NSRect, stored: NSSize?) -> NSSize {
+        let inset = panelEdgeInset
+        let maxWidth = max(minimumPanelWidth, visible.width - inset * 2)
+        let maxHeight = max(minimumPanelHeight, visible.height - inset * 2)
+
+        let proposedWidth = stored?.width
+            ?? min(maximumPanelWidth, max(minimumPanelWidth, visible.width * panelWidthRatio))
+        let proposedHeight = stored?.height ?? panelHeight
+
+        return NSSize(
+            width: min(max(proposedWidth, minimumPanelWidth), maxWidth),
+            height: min(max(proposedHeight, minimumPanelHeight), maxHeight)
+        )
     }
 
     /// Whether animations should be suppressed.
