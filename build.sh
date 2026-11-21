@@ -35,7 +35,10 @@ rm -rf "$BUNDLE_DIR"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 if [[ "${#binaries[@]}" == "2" ]]; then
     lipo -create "${binaries[@]}" -output "$MACOS_DIR/$APP_NAME"
-    lipo -verify_arch arm64 x86_64 "$MACOS_DIR/$APP_NAME"
+    # The Command Line Tools lipo rejects a shared arch list ("requires exactly
+    # one input file"), so verify one architecture at a time.
+    lipo -verify_arch arm64 "$MACOS_DIR/$APP_NAME"
+    lipo -verify_arch x86_64 "$MACOS_DIR/$APP_NAME"
 else
     cp "${binaries[0]}" "$MACOS_DIR/$APP_NAME"
 fi

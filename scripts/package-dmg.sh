@@ -83,7 +83,8 @@ installed="$work/installed/Cippenheimer.app"
 mkdir "$work/installed"
 ditto "$mount/Cippenheimer.app" "$installed"
 codesign --verify --deep --strict "$installed"
-lipo -verify_arch arm64 x86_64 "$installed/Contents/MacOS/Cippenheimer"
+lipo -verify_arch arm64 "$installed/Contents/MacOS/Cippenheimer"
+lipo -verify_arch x86_64 "$installed/Contents/MacOS/Cippenheimer"
 for language in de en; do
     plutil -lint "$installed/Contents/Resources/$language.lproj/Localizable.strings"
 done

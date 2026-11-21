@@ -552,7 +552,7 @@ final class DrawerController: NSObject {
         event: NSEvent?
     ) {
         let menu = makePinboardMenu(pinboardID: pinboardID)
-        presentingMenu {
+        suppressingFocusLoss {
             if let event {
                 NSMenu.popUpContextMenu(menu, with: event, for: anchor)
             } else {
@@ -647,7 +647,8 @@ final class DrawerController: NSObject {
     /// Runs a modal alert from the non-activating drawer and restores key focus.
     private func runAlert(_ alert: NSAlert) -> NSApplication.ModalResponse {
         NSApp.activate()
-        let response = alert.runModal()
+        // The alert takes key status; do not treat that as a focus loss.
+        let response = suppressingFocusLoss { alert.runModal() }
         panel?.makeKey()
         return response
     }
@@ -746,7 +747,7 @@ final class DrawerController: NSObject {
             menu.addItem(manage)
         }
 
-        presentingMenu {
+        suppressingFocusLoss {
             menu.popUp(positioning: nil, at: NSPoint(x: 0, y: 0), in: anchor)
         }
     }
@@ -794,8 +795,12 @@ final class DrawerController: NSObject {
         popover.behavior = .transient
         popover.contentSize = NSSize(width: 300, height: 240)
         popover.contentViewController = controller
-        popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
+        // Assign before showing: otherwise a key-window change during `show` would
+        // look like a focus loss and dismiss the drawer under the popover.
         tagPopover = popover
+        suppressingFocusLoss {
+            popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
+        }
     }
 
     private func presentItemContextMenu(index: Int, event: NSEvent) {
@@ -856,7 +861,7 @@ final class DrawerController: NSObject {
         deleteItem.representedObject = item.id.uuidString
         menu.addItem(deleteItem)
 
-        presentingMenu {
+        suppressingFocusLoss {
             NSMenu.popUpContextMenu(menu, with: event, for: contentView)
         }
     }
@@ -1138,7 +1143,7 @@ final class DrawerController: NSObject {
                 let ids = selection.selectedIDs.isEmpty ? [id] : selection.selectedIDs
                 let menu = makeAssignmentMenu(for: ids)
                 let anchor = contentView.anchorRect(forItemIndex: selectedIndex)
-                presentingMenu {
+                suppressingFocusLoss {
                     menu.popUp(
                         positioning: nil,
                         at: anchor.map { NSPoint(x: $0.midX, y: $0.maxY) } ?? NSPoint(x: 24, y: 24),
@@ -1326,9 +1331,9 @@ final class DrawerController: NSObject {
         layer.borderColor = DrawerTheme.panelBorderColor(dark: dark).cgColor
     }
 
-    /// Runs a menu presentation without dismissing the drawer on focus loss.
+    /// Runs a menu, popover or alert without dismissing the drawer on focus loss.
     @discardableResult
-    private func presentingMenu<T>(_ body: () -> T) -> T {
+    private func suppressingFocusLoss<T>(_ body: () -> T) -> T {
         menuPresentationDepth += 1
         defer { menuPresentationDepth -= 1 }
         return body()

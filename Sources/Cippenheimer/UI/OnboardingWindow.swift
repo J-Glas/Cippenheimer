@@ -3,8 +3,11 @@ import Foundation
 
 /// First-run assistant. Explains the shortcut, the privacy model and how pasting
 /// works, then never appears again unless the user opts in from Settings.
-final class OnboardingWindowController: NSObject {
+final class OnboardingWindowController: NSObject, NSWindowDelegate {
     private static let completedKey = "Cippenheimer.didCompleteOnboarding"
+
+    /// Keeps the controller and its window alive while the assistant is visible.
+    private static var active: OnboardingWindowController?
 
     /// `true` once the user dismissed the assistant at least once.
     static var hasCompleted: Bool {
@@ -18,12 +21,19 @@ final class OnboardingWindowController: NSObject {
     /// Shows the assistant only on the first launch.
     static func presentIfNeeded(hotkey: HotkeyConfiguration) {
         guard !hasCompleted else { return }
-        OnboardingWindowController(hotkey: hotkey).present()
+        presentAgain(hotkey: hotkey)
     }
 
     /// Shows the assistant on demand (used by the Settings window).
     static func presentAgain(hotkey: HotkeyConfiguration) {
-        OnboardingWindowController(hotkey: hotkey).present()
+        if let active {
+            NSApp.activate()
+            active.window?.makeKeyAndOrderFront(nil)
+            return
+        }
+        let controller = OnboardingWindowController(hotkey: hotkey)
+        active = controller
+        controller.present()
     }
 
     private let hotkey: HotkeyConfiguration
@@ -51,12 +61,20 @@ final class OnboardingWindowController: NSObject {
         window.title = L10n.tr("Welcome to Cippenheimer")
         window.titlebarAppearsTransparent = true
         window.isReleasedWhenClosed = false
+        window.delegate = self
         window.contentView = content
         window.center()
         self.window = window
 
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        window = nil
+        if OnboardingWindowController.active === self {
+            OnboardingWindowController.active = nil
+        }
     }
 
     private func makeContent() -> NSView {
