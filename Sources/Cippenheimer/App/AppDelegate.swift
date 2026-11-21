@@ -88,6 +88,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         _ = hotkeyManager.register()
 
+        // Render the drawer once off screen so the first hotkey press is as fast
+        // as every later one.
+        DispatchQueue.main.async { [weak self] in
+            self?.drawer.prewarm()
+        }
+
         // Lets other components ask for the settings window without linking to
         // `StatusItemController` directly.
         settingsObserver = NotificationCenter.default.addObserver(

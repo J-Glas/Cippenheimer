@@ -178,6 +178,33 @@ final class DrawerController: NSObject {
         onClose?()
     }
 
+    /// Builds the panel, its view hierarchy, the filter facets and the first page
+    /// of results ahead of the first hotkey press, so that opening the drawer only
+    /// has to order an already rendered window front.
+    func prewarm() {
+        guard !isVisible else { return }
+        let panel = ensurePanel()
+        if panel.frame == .zero || panel.frame == lastLaidOutFrame {
+            layoutPanel(panel)
+        }
+        guard let effect = panel.contentView else { return }
+        contentView.autoresizingMask = [.width, .height]
+        contentView.frame = effect.bounds
+        updateResults()
+        contentView.layoutSubtreeIfNeeded()
+
+        // Let the window server allocate the backing store while the panel is
+        // fully transparent and never key, then take it off screen again.
+        panel.alphaValue = 0
+        panel.ignoresMouseEvents = true
+        panel.orderFrontRegardless()
+        panel.displayIfNeeded()
+        CATransaction.flush()
+        panel.orderOut(nil)
+        panel.ignoresMouseEvents = false
+        panel.alphaValue = 1
+    }
+
     func toggle() {
         if isVisible {
             hide()
