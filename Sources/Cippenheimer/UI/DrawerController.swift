@@ -36,6 +36,9 @@ final class DrawerController: NSObject {
     private var tagPopover: NSPopover?
     private var animationToken = 0
     private var lastLaidOutFrame: NSRect = .zero
+    /// Nested menu/alert presentations temporarily suspend focus-loss dismissal.
+    private var menuPresentationDepth = 0
+    private var appearanceObserver: NSObjectProtocol?
 
     private static let layoutModeDefaultsKey = "Cippenheimer.drawerLayoutMode"
 
@@ -80,10 +83,23 @@ final class DrawerController: NSObject {
             name: NSApplication.didChangeScreenParametersNotification,
             object: nil
         )
+        appearanceObserver = NotificationCenter.default.addObserver(
+            forName: DrawerAppearancePreference.didChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.applyAppearancePreference()
+        }
+        contentView.onAppearanceChanged = { [weak self] in
+            self?.updatePanelChrome()
+        }
     }
 
     deinit {
         removeLocalKeyMonitor()
+        if let appearanceObserver {
+            NotificationCenter.default.removeObserver(appearanceObserver)
+        }
         NotificationCenter.default.removeObserver(self)
     }
 
@@ -92,6 +108,7 @@ final class DrawerController: NSObject {
     func show() {
         animationToken += 1
         let panel = ensurePanel()
+        applyAppearancePreference()
         // Keep a frame the user moved away from the default bottom anchor.
         if panel.frame == .zero || panel.frame == lastLaidOutFrame {
             layoutPanel(panel)
@@ -131,6 +148,13 @@ final class DrawerController: NSObject {
     }
 
     func hide() {
+        hide(restoringPreviousApplication: true)
+    }
+
+    /// - Parameter restoringPreviousApplication: `false` when the drawer dismisses
+    ///   because the user clicked somewhere else. Activating the remembered app in
+    ///   that case would steal focus back from the app the user just chose.
+    private func hide(restoringPreviousApplication: Bool) {
         removeLocalKeyMonitor()
         contentView.dismissQuickPreview()
 
@@ -151,11 +175,11 @@ final class DrawerController: NSObject {
         let token = animationToken
 
         guard let panel else {
-            onClose?()
+            if restoringPreviousApplication { onClose?() }
             return
         }
 
-        if let effect = panel.contentView, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+        if let effect = panel.contentView, !DrawerTheme.prefersReducedMotion {
             NSAnimationContext.runAnimationGroup { context in
                 context.duration = DrawerTheme.animationDuration
                 context.timingFunction = CAMediaTimingFunction(name: .easeIn)
@@ -175,7 +199,7 @@ final class DrawerController: NSObject {
             panel.orderOut(nil)
         }
 
-        onClose?()
+        if restoringPreviousApplication { onClose?() }
     }
 
     /// Builds the panel, its view hierarchy, the filter facets and the first page
@@ -184,6 +208,7 @@ final class DrawerController: NSObject {
     func prewarm() {
         guard !isVisible else { return }
         let panel = ensurePanel()
+        applyAppearancePreference()
         if panel.frame == .zero || panel.frame == lastLaidOutFrame {
             layoutPanel(panel)
         }
@@ -386,7 +411,9 @@ final class DrawerController: NSObject {
             let primary = self.currentItems.firstIndex(where: { $0.id == clickedID }) ?? index
             self.contentView.setSelection(ids: self.selection.selectedIDs, primaryIndex: primary)
             self.updateBulkActions()
-
+            // Hand focus back to the drawer so Cmd+A/C/E and Delete act on the
+            // selection instead of the search field the drawer focuses on open.
+            self.panel?.makeFirstResponder(nil)
         }
         contentView.onCardActivated = { [weak self] index in
             self?.activate(index: index)
@@ -518,11 +545,13 @@ final class DrawerController: NSObject {
         event: NSEvent?
     ) {
         let menu = makePinboardMenu(pinboardID: pinboardID)
-        if let event {
-            NSMenu.popUpContextMenu(menu, with: event, for: anchor)
-        } else {
-            let point = NSPoint(x: anchor.bounds.minX, y: anchor.bounds.maxY + 2)
-            menu.popUp(positioning: nil, at: point, in: anchor)
+        presentingMenu {
+            if let event {
+                NSMenu.popUpContextMenu(menu, with: event, for: anchor)
+            } else {
+                let point = NSPoint(x: anchor.bounds.minX, y: anchor.bounds.maxY + 2)
+                menu.popUp(positioning: nil, at: point, in: anchor)
+            }
         }
     }
 
@@ -623,6 +652,37 @@ final class DrawerController: NSObject {
         // The pasteboard now contains all selected items; keep the drawer open.
     }
 
+    /// Copies the selection as plain text, ignoring rich representations.
+    private func copySelectionAsPlainText() {
+        let items: [ClipboardItem]
+        if selection.isEmpty {
+            guard let selectedItemID,
+                  let item = currentItems.first(where: { $0.id == selectedItemID }) else { return }
+            items = [item]
+        } else {
+            items = selection.selectedItems(from: currentItems)
+        }
+        guard !items.isEmpty else { return }
+
+        let text = items.map(Self.plainText(for:)).joined(separator: "\n")
+        guard !text.isEmpty else { return }
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+        store.noteOwnWrite(changeCount: pasteboard.changeCount)
+    }
+
+    private static func plainText(for item: ClipboardItem) -> String {
+        switch item.kind {
+        case .url:
+            return item.urlString ?? item.text ?? ""
+        case .file:
+            return item.filePaths.joined(separator: "\n")
+        default:
+            return item.text ?? item.previewText
+        }
+    }
+
     private func deleteSelectionWithConfirmation() {
         let count = selection.selectedCount
         guard count > 0 else { return }
@@ -679,7 +739,9 @@ final class DrawerController: NSObject {
             menu.addItem(manage)
         }
 
-        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: 0), in: anchor)
+        presentingMenu {
+            menu.popUp(positioning: nil, at: NSPoint(x: 0, y: 0), in: anchor)
+        }
     }
 
     @objc private func applyBulkTag(_ sender: NSMenuItem) {
@@ -787,7 +849,9 @@ final class DrawerController: NSObject {
         deleteItem.representedObject = item.id.uuidString
         menu.addItem(deleteItem)
 
-        NSMenu.popUpContextMenu(menu, with: event, for: contentView)
+        presentingMenu {
+            NSMenu.popUpContextMenu(menu, with: event, for: contentView)
+        }
     }
 
     private struct PinAction {
@@ -960,8 +1024,30 @@ final class DrawerController: NSObject {
     private func moveSelection(by delta: Int) {
         guard !currentItems.isEmpty else { return }
         let current = selectedIndex
+        moveSelection(to: current + delta)
+    }
+
+    private func moveSelection(to index: Int) {
+        guard !currentItems.isEmpty else { return }
+        select(index: index, scroll: true)
+    }
+
+    /// Extends the selection with Shift+Arrow, keeping the existing anchor.
+    private func extendSelection(by delta: Int) {
+        guard !currentItems.isEmpty else { return }
+        let current = selectedIndex
         let next = min(max(current + delta, 0), currentItems.count - 1)
-        select(index: next, scroll: true)
+        guard next != current else { return }
+        let itemID = currentItems[next].id
+        selection.handleClick(
+            itemID: itemID,
+            visibleIDs: currentItems.map(\.id),
+            modifiers: [.shift]
+        )
+        selectedItemID = itemID
+        contentView.setSelection(ids: selection.selectedIDs, primaryIndex: next)
+        contentView.setSelectedIndex(next, scroll: true)
+        updateBulkActions()
     }
 
     private func activate(index: Int) {
@@ -1021,6 +1107,12 @@ final class DrawerController: NSObject {
                 contentView.dismissQuickPreview()
                 return true
             }
+            // Commercial norm: the first Escape clears the search, the second
+            // clears a multi-selection and only the third closes the drawer.
+            if !contentView.searchText.isEmpty {
+                contentView.clearSearch()
+                return true
+            }
             if selection.selectedCount > 1 {
                 selection.clear()
                 contentView.setSelection(ids: [], primaryIndex: selectedIndex)
@@ -1037,7 +1129,14 @@ final class DrawerController: NSObject {
             if characters == "p", let id = selectedItemID, !isFiltering {
                 let ids = selection.selectedIDs.isEmpty ? [id] : selection.selectedIDs
                 let menu = makeAssignmentMenu(for: ids)
-                menu.popUp(positioning: nil, at: NSPoint(x: 50, y: 50), in: contentView)
+                let anchor = contentView.anchorRect(forItemIndex: selectedIndex)
+                presentingMenu {
+                    menu.popUp(
+                        positioning: nil,
+                        at: anchor.map { NSPoint(x: $0.midX, y: $0.maxY) } ?? NSPoint(x: 24, y: 24),
+                        in: contentView
+                    )
+                }
                 return true
             }
             if characters == "a", !isSearchFieldFocused {
@@ -1047,13 +1146,19 @@ final class DrawerController: NSObject {
                 return true
             }
 
-            if characters == "c", !isSearchFieldFocused {
+            if characters == "c", !flags.contains(.option), !isSearchFieldFocused {
                 copySelection()
                 return true
             }
 
             if characters == "e", !isSearchFieldFocused {
                 editSelectedItem()
+                return true
+            }
+
+            // Opt+Cmd+C mirrors "Copy as Plain Text" from the context menu.
+            if characters == "c", flags.contains(.option), !isSearchFieldFocused {
+                copySelectionAsPlainText()
                 return true
             }
 
@@ -1073,6 +1178,12 @@ final class DrawerController: NSObject {
             return false
         }
 
+        // Shift+Left/Right extends the selection like Finder.
+        if flags.contains(.shift), event.keyCode == 123 || event.keyCode == 124 {
+            extendSelection(by: event.keyCode == 123 ? -1 : 1)
+            return true
+        }
+
         switch event.keyCode {
         case 123: // Left arrow
             if isSearchFieldFocused && !contentView.searchText.isEmpty { return false }
@@ -1087,6 +1198,18 @@ final class DrawerController: NSObject {
             return true
         case 125: // Down arrow
             moveSelection(by: 1)
+            return true
+        case 115: // Home
+            moveSelection(to: 0)
+            return true
+        case 119: // End
+            moveSelection(to: currentItems.count - 1)
+            return true
+        case 116: // Page Up
+            moveSelection(by: -Self.pageStep)
+            return true
+        case 121: // Page Down
+            moveSelection(by: Self.pageStep)
             return true
         case 36, 76: // Return / keypad Enter
             activateSelected()
@@ -1103,9 +1226,26 @@ final class DrawerController: NSObject {
             deleteSelectionWithConfirmation()
             return true
         default:
-            return false
+            return forwardPrintableCharacter(event)
         }
     }
+
+    /// Sends a printable keystroke to the search field so "type to filter" keeps
+    /// working after the user selected a card with the mouse.
+    private func forwardPrintableCharacter(_ event: NSEvent) -> Bool {
+        guard !isSearchFieldFocused,
+              let characters = event.characters,
+              !characters.isEmpty,
+              characters.unicodeScalars.allSatisfy({ !CharacterSet.controlCharacters.contains($0) }) else {
+            return false
+        }
+        contentView.focusSearch()
+        contentView.insertSearchText(characters)
+        return true
+    }
+
+    /// Page step that mirrors roughly one visible row of cards.
+    private static let pageStep = 5
 
     // MARK: - Panel
 
@@ -1131,9 +1271,10 @@ final class DrawerController: NSObject {
         panel.animationBehavior = .none
         panel.isMovableByWindowBackground = true
         panel.tabbingMode = .disallowed
+        panel.delegate = self
 
         let effect = NSVisualEffectView()
-        effect.material = .hudWindow
+        effect.material = DrawerTheme.panelMaterial
         effect.blendingMode = .behindWindow
         effect.state = .active
         effect.wantsLayer = true
@@ -1144,7 +1285,6 @@ final class DrawerController: NSObject {
         ]
         effect.layer?.masksToBounds = true
         effect.layer?.borderWidth = 1
-        effect.layer?.borderColor = NSColor.white.withAlphaComponent(0.14).cgColor
         effect.autoresizingMask = [.width, .height]
         panel.contentView = effect
 
@@ -1157,7 +1297,32 @@ final class DrawerController: NSObject {
         }
 
         self.panel = panel
+        applyAppearancePreference()
         return panel
+    }
+
+    /// Applies the persisted light/dark preference to the panel.
+    private func applyAppearancePreference() {
+        guard let panel else { return }
+        let preference = DrawerAppearancePreference.current
+        if panel.appearance != preference.appearance {
+            panel.appearance = preference.appearance
+        }
+        updatePanelChrome()
+    }
+
+    /// Re-resolves appearance-dependent chrome (the panel hairline).
+    private func updatePanelChrome() {
+        guard let panel, let layer = panel.contentView?.layer else { return }
+        let dark = DrawerTheme.isDark(panel.effectiveAppearance)
+        layer.borderColor = DrawerTheme.panelBorderColor(dark: dark).cgColor
+    }
+
+    /// Runs a menu presentation without dismissing the drawer on focus loss.
+    private func presentingMenu<T>(_ body: () -> T) -> T {
+        menuPresentationDepth += 1
+        defer { menuPresentationDepth -= 1 }
+        return body()
     }
 
     private func layoutPanel(_ panel: DrawerPanel) {
@@ -1198,5 +1363,22 @@ final class DrawerController: NSObject {
             contentView.frame = effect.bounds
             contentView.needsLayout = true
         }
+    }
+}
+
+// MARK: - Focus loss
+
+extension DrawerController: NSWindowDelegate {
+    /// Dismisses the drawer when the user clicks another application, matching the
+    /// behavior of commercial clipboard overlays.
+    ///
+    /// Menus, popovers and modal alerts temporarily take key status away from the
+    /// panel; dismissing in those cases would close the drawer mid-interaction.
+    func windowDidResignKey(_ notification: Notification) {
+        guard isVisible, menuPresentationDepth == 0 else { return }
+        guard NSApp.modalWindow == nil else { return }
+        guard tagPopover?.isShown != true else { return }
+        guard !contentView.isQuickPreviewVisible else { return }
+        hide(restoringPreviousApplication: false)
     }
 }

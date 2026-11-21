@@ -267,3 +267,19 @@
 
 "Excluded application bundle IDs" = "Excluded application bundle IDs";
 "History storage is unavailable. Check disk and keychain access, then reopen the app." = "History storage is unavailable. Check disk and keychain access, then reopen the app.";
+
+/* Appearance and About */
+"Appearance" = "Appearance";
+"Drawer appearance" = "Drawer appearance";
+"System" = "System";
+"Light" = "Light";
+"Dark" = "Dark";
+"About" = "About";
+"Version %@" = "Version %@";
+"Version %@ (%@)" = "Version %@ (%@)";
+"Cippenheimer — %@" = "Cippenheimer — %@";
+
+/* Application exclusions */
+"Choose Application…" = "Choose Application…";
+"Exclude" = "Exclude";
+"Choose applications whose clipboard content should never be captured." = "Choose applications whose clipboard content should never be captured.";

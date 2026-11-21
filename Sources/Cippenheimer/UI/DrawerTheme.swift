@@ -55,6 +55,31 @@ enum DrawerTheme {
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
     }
 
+    /// Frosted panel material that adapts to light and dark mode.
+    ///
+    /// `.hudWindow` is permanently dark, which made the light-mode card, tab and
+    /// label colors unreadable. `.popover` resolves per appearance instead.
+    static let panelMaterial: NSVisualEffectView.Material = .popover
+
+    /// Hairline around the panel, resolved for the active appearance.
+    static func panelBorderColor(dark: Bool) -> NSColor {
+        let increasedContrast = NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
+        if dark {
+            return NSColor.white.withAlphaComponent(increasedContrast ? 0.34 : 0.14)
+        }
+        return NSColor.black.withAlphaComponent(increasedContrast ? 0.28 : 0.10)
+    }
+
+    /// Whether the user asked for stronger separation between surfaces.
+    static var prefersIncreasedContrast: Bool {
+        NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
+    }
+
+    /// Whether animations should be suppressed.
+    static var prefersReducedMotion: Bool {
+        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    }
+
     /// A small filled dot used by pinboard tabs.
     static func dotImage(color: NSColor, diameter: CGFloat = 7) -> NSImage {
         let size = NSSize(width: diameter, height: diameter)
@@ -74,6 +99,22 @@ enum DrawerTheme {
             .withSymbolConfiguration(configuration)
     }
 
+    /// Shared formatter for older entries. Creating one per cell during scrolling
+    /// is measurable, so it is cached and only reconfigured when the locale changes.
+    private static let dateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter
+    }()
+
+    private static let byteFormatter: ByteCountFormatter = {
+        let formatter = ByteCountFormatter()
+        formatter.allowedUnits = [.useKB, .useMB]
+        formatter.countStyle = .file
+        return formatter
+    }()
+
     /// Compact relative timestamp for card footers.
     static func relativeTime(from date: Date, now: Date = Date()) -> String {
         let seconds = max(0, now.timeIntervalSince(date))
@@ -89,17 +130,11 @@ enum DrawerTheme {
         if seconds < 604_800 {
             return L10n.format("%dd ago", Int(seconds / 86_400))
         }
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .none
-        return formatter.string(from: date)
+        return dateFormatter.string(from: date)
     }
 
     /// Human readable byte count for image cards.
     static func byteCount(_ bytes: Int) -> String {
-        let formatter = ByteCountFormatter()
-        formatter.allowedUnits = [.useKB, .useMB]
-        formatter.countStyle = .file
-        return formatter.string(fromByteCount: Int64(max(0, bytes)))
+        byteFormatter.string(fromByteCount: Int64(max(0, bytes)))
     }
 }

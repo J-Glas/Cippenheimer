@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import UniformTypeIdentifiers
 
 /// Owns the menu bar icon, its quick actions and the settings window.
 final class StatusItemController: NSObject {
@@ -18,6 +19,7 @@ final class StatusItemController: NSObject {
     private weak var pauseCheckbox: NSButton?
     private weak var sensitiveCheckbox: NSButton?
     private weak var storageSummaryLabel: NSTextField?
+    private weak var exclusionsField: NSTextField?
 
     init(store: ClipboardStore, drawer: DrawerController, hotkeyManager: HotkeyManager) {
         self.store = store
@@ -285,9 +287,19 @@ final class StatusItemController: NSObject {
         exclusions.target = self
         exclusions.action = #selector(updateExclusions(_:))
         exclusions.cell?.sendsActionOnEndEditing = true
+        exclusionsField = exclusions
         stack.addArrangedSubview(exclusionsLabel)
         stack.addArrangedSubview(exclusions)
         exclusions.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+
+        // Bundle identifiers are hard to remember; let the user pick an app instead.
+        let chooseExcludedButton = NSButton(
+            title: L10n.tr("Choose Application…"),
+            target: self,
+            action: #selector(chooseExcludedApplication)
+        )
+        chooseExcludedButton.bezelStyle = .rounded
+        stack.addArrangedSubview(chooseExcludedButton)
 
         let privacyNote = makeWrappingNote(
             L10n.tr(L10nKey.privacyNote)
@@ -373,6 +385,18 @@ final class StatusItemController: NSObject {
         stack.addArrangedSubview(pinboardNote)
         pinboardNote.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
 
+        stack.addArrangedSubview(makeSectionTitle(L10n.tr("Appearance")))
+        let appearanceControl = NSSegmentedControl(
+            labels: DrawerAppearancePreference.allCases.map(\.displayName),
+            trackingMode: .selectOne,
+            target: self,
+            action: #selector(changeAppearance(_:))
+        )
+        appearanceControl.selectedSegment =
+            DrawerAppearancePreference.allCases.firstIndex(of: .current) ?? 0
+        appearanceControl.setAccessibilityLabel(L10n.tr("Drawer appearance"))
+        stack.addArrangedSubview(appearanceControl)
+
         stack.addArrangedSubview(makeSectionTitle(L10n.tr(L10nKey.launchAtLogin)))
         let launchAtLoginView = LaunchAtLoginSettingsView()
         stack.addArrangedSubview(launchAtLoginView)
@@ -384,6 +408,7 @@ final class StatusItemController: NSObject {
             guard let self, let hotkeyRow else { return }
             if self.hotkeyManager.rebind(to: configuration) {
                 hotkeyRow.setStatus(L10n.tr(L10nKey.hotkeyRegistered), isError: false)
+                self.syncMenuState()
             } else {
                 hotkeyRow.apply(self.hotkeyManager.configuration)
                 hotkeyRow.setStatus(L10n.tr(L10nKey.hotkeyUnavailable), isError: true)
@@ -391,6 +416,14 @@ final class StatusItemController: NSObject {
         }
         stack.addArrangedSubview(hotkeyRow)
         hotkeyRow.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+
+        stack.addArrangedSubview(makeSectionTitle(L10n.tr("About")))
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
+        let versionLabel = makeValueLabel(L10n.format("Version %@ (%@)", version, build))
+        versionLabel.textColor = .secondaryLabelColor
+        versionLabel.isSelectable = true
+        stack.addArrangedSubview(versionLabel)
 
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: container.topAnchor, constant: 22),
@@ -468,6 +501,32 @@ final class StatusItemController: NSObject {
         field.stringValue = store.excludedBundleIDs.sorted().joined(separator: ", ")
     }
 
+    @objc private func chooseExcludedApplication() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.application]
+        panel.allowsMultipleSelection = true
+        panel.canChooseDirectories = false
+        panel.prompt = L10n.tr("Exclude")
+        panel.message = L10n.tr("Choose applications whose clipboard content should never be captured.")
+        NSApp.activate()
+        guard panel.runModal() == .OK, let field = exclusionsField else { return }
+
+        var identifiers = store.excludedBundleIDs
+        for url in panel.urls {
+            if let identifier = Bundle(url: url)?.bundleIdentifier {
+                identifiers.insert(identifier)
+            }
+        }
+        store.excludedBundleIDs = identifiers
+        field.stringValue = identifiers.sorted().joined(separator: ", ")
+    }
+
+    @objc private func changeAppearance(_ sender: NSSegmentedControl) {
+        let cases = DrawerAppearancePreference.allCases
+        guard cases.indices.contains(sender.selectedSegment) else { return }
+        DrawerAppearancePreference.store(cases[sender.selectedSegment])
+    }
+
     private func storageSummaryText() -> String {
         if store.persistenceIssue != nil {
             return L10n.tr("History storage is unavailable. Check disk and keychain access, then reopen the app.")
@@ -533,6 +592,24 @@ final class StatusItemController: NSObject {
         sensitiveMenuItem?.state = store.ignoreSensitiveContent ? .on : .off
         pauseCheckbox?.state = store.isPaused ? .on : .off
         sensitiveCheckbox?.state = store.ignoreSensitiveContent ? .on : .off
+        updateStatusItemAppearance()
+        // Keep an open settings window in sync with live history changes.
+        if settingsWindow?.isVisible == true {
+            refreshStorageSummary()
+        }
+    }
+
+    /// Shows pause state and the current shortcut on the menu bar icon.
+    private func updateStatusItemAppearance() {
+        guard let button = statusItem?.button else { return }
+        let symbol = store.isPaused ? "pause.circle" : "doc.on.clipboard"
+        if let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Cippenheimer") {
+            image.isTemplate = true
+            button.image = image
+        }
+        let shortcut = hotkeyManager.configuration.displayString
+        button.toolTip = L10n.format("Cippenheimer — %@", shortcut)
+        button.setAccessibilityLabel("Cippenheimer")
     }
 }
 

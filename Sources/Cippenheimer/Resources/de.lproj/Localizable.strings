@@ -267,3 +267,19 @@
 
 "Excluded application bundle IDs" = "Ausgeschlossene Apps (Bundle-IDs)";
 "History storage is unavailable. Check disk and keychain access, then reopen the app." = "Verlaufsspeicher nicht verfügbar. Bitte Laufwerk und Schlüsselbund prüfen und die App erneut öffnen.";
+
+/* Appearance and About */
+"Appearance" = "Darstellung";
+"Drawer appearance" = "Darstellung des Drawers";
+"System" = "System";
+"Light" = "Hell";
+"Dark" = "Dunkel";
+"About" = "Über";
+"Version %@" = "Version %@";
+"Version %@ (%@)" = "Version %@ (%@)";
+"Cippenheimer — %@" = "Cippenheimer — %@";
+
+/* Application exclusions */
+"Choose Application…" = "App auswählen…";
+"Exclude" = "Ausschließen";
+"Choose applications whose clipboard content should never be captured." = "Wählen Sie Apps aus, deren Zwischenablage-Inhalte nie erfasst werden sollen.";

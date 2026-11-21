@@ -13,6 +13,8 @@ final class DrawerContentView: NSView {
     var onCardContextMenu: ((Int, NSEvent) -> Void)?
     var onLayoutModeChanged: ((DrawerLayoutMode) -> Void)?
     var onCloseRequested: (() -> Void)?
+    /// Called when the effective appearance (light/dark) changes.
+    var onAppearanceChanged: (() -> Void)?
 
     private let tabScrollView = NSScrollView()
     private let tabStack = NSStackView()
@@ -71,6 +73,11 @@ final class DrawerContentView: NSView {
     }
 
     override var isFlipped: Bool { true }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        onAppearanceChanged?()
+    }
 
     /// Let the borderless drawer be dragged from empty top-bar/background areas.
     override var mouseDownCanMoveWindow: Bool { true }
@@ -307,6 +314,25 @@ final class DrawerContentView: NSView {
     func focusSearch() {
         guard let window else { return }
         window.makeFirstResponder(searchField)
+    }
+
+    /// Appends typed characters to the search query (type-to-filter).
+    func insertSearchText(_ text: String) {
+        searchField.stringValue += text
+        lastQuery = searchField.stringValue
+        if let editor = searchField.currentEditor() {
+            editor.moveToEndOfDocument(nil)
+        }
+        onQueryChanged?(searchField.stringValue)
+    }
+
+    /// Frame of the item at `index` in this view's coordinates, or `nil` when it
+    /// has no layout attributes yet. Used to anchor popups to the selection.
+    func anchorRect(forItemIndex index: Int) -> NSRect? {
+        guard index >= 0, index < items.count else { return nil }
+        let path = IndexPath(item: index, section: 0)
+        guard let attributes = collection.layoutAttributesForItem(at: path) else { return nil }
+        return collection.convert(attributes.frame, to: self)
     }
 
     func setSearchText(_ text: String) {
