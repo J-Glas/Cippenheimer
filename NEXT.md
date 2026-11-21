@@ -11,21 +11,27 @@ authorizes publication (exact repo + the word "public").
 - All MEDIUM + most LOW findings fixed and regression-tested (125 tests).
 - Security fixes merged to `main` and shipped as **1.4.1** (private release).
 
-## Blockers — require the owner (cannot be completed autonomously)
+## Cancelled by owner (2026-11-21) — do NOT pursue
 
-1. **Notarization.** Needs an Apple Developer ID Application certificate (.p12) and
-   an App Store Connect notary API key, configured as the six `private-release`
-   secrets (`SIGN_IDENTITY`, `CERTIFICATE_P12_BASE64`, `CERTIFICATE_PASSWORD`,
-   `NOTARY_KEY_BASE64`, `NOTARY_KEY_ID`, `NOTARY_ISSUER`). Until then, releases are
-   ad-hoc signed (Gatekeeper warnings on other Macs).
-2. **Keychain device-binding decision (CIP-10).** Decide whether *new* installs use
-   `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`. Do NOT change existing items
-   (would orphan current history). Product/security trade-off for the owner.
-3. **Legal / provenance review.** Confirm `AppIcon` artwork ownership/license;
-   review MIT + bundled assets; note the historical URL-fetching code if publishing
-   history. Requires human legal judgment.
-4. **Release-asset policy (F7).** Decide what happens to existing private release
-   DMGs and the private-only release gate if the repo ever goes public.
+- **Notarization** (Developer ID + notary secrets): dropped. Releases stay ad-hoc
+  signed for the owner's own Macs; no public binary distribution.
+- **Keychain device-binding decision**: dropped. Keep `AfterFirstUnlock` as-is.
+- **Legal / provenance review** (AppIcon, MIT, historical URL code): dropped.
+
+## Release-asset policy (recommended, adopted)
+
+**Binaries stay private even if the source ever becomes public.** Because
+notarization is cancelled, public DMGs would be ad-hoc signed (Gatekeeper warnings)
+and old artifacts may contain stale code. Therefore:
+
+1. Before any public visibility flip, **remove/unpublish all GitHub release assets**
+   (delete the releases or strip their assets). Source may be public; builds may not.
+2. Keep the private release pipeline (`publish-release.sh`, `private-release.yml`)
+   as the only distribution channel; both already refuse to run on a public repo.
+3. Optionally retire the legacy `v1.0.0`–`v1.0.6` ad-hoc releases (stale; 1.0.0–1.0.4
+   binaries no longer exist locally).
+4. This policy is recorded in `security-audit/PUBLICATION-CHECKLIST.md` and must be
+   applied before flipping visibility.
 
 ## Optional enhancements (LOW / INFO, not blocking)
 
@@ -41,6 +47,8 @@ authorizes publication (exact repo + the word "public").
 
 ## Before any publication
 
-Follow `security-audit/PUBLICATION-CHECKLIST.md`. Re-run gitleaks + tests/E2E,
-resolve the blockers above, and obtain explicit owner authorization. Publication
-readiness is currently **REVIEW REQUIRED**.
+Follow `security-audit/PUBLICATION-CHECKLIST.md`. Re-run gitleaks + tests/E2E, apply
+the release-asset policy (remove/unpublish all release assets), and obtain explicit
+owner authorization (exact repo + "public"). For private use the project is
+technically ready; public readiness is **REVIEW REQUIRED** until the asset cleanup
+and authorization are done.

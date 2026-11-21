@@ -45,8 +45,10 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
   stoppen", "weiter bis alles fertig"). Never publish; no external uploads; mask secrets.
 - **Status:** done — see `security-audit/` (Report/Findings/Remediation/Checklist).
   No CRITICAL/HIGH; no secrets/real PII. All MEDIUM + most LOW fixed, shipped as 1.4.1
-  (private). Owner-only blockers (notarization, keychain decision, legal, release-asset
-  policy) recorded in `NEXT.md`. Publication remains gated on explicit owner authorization.
+  (private). Owner cancelled notarization, keychain device-binding and legal/provenance
+  review (2026-11-21). Adopted release-asset policy: binaries stay private; strip all
+  release assets before any public flip. See `NEXT.md`. Publication gated on explicit
+  owner authorization.
 
 ### 2026-11-21 — Background-first execution (standing rule)
 - **Requirement:** Never steal focus during automated work in the active session:
