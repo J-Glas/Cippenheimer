@@ -3,6 +3,17 @@
 Portable, curated summary of what was discussed and done. Newest first.
 This is **not** a raw transcript: keep it short, factual and free of secrets or user data.
 
+## 2026-11-21 — Requirements file as the single source of truth
+
+- **Asked:** Record all user requirements in a project file so any other AI always knows
+  the current state and the goal.
+- **Done:** Created `docs/REQUIREMENTS.md` (product goal, standing rules S1–S6, release
+  acceptance criteria, dated requirement log with status/evidence, current state, open
+  goals). Wired into `AGENTS.md` (read/update protocol), `docs/HANDOFF.md` (pointer) and
+  `scripts/handoff.mjs` (included in `pack`, required by `check`).
+- **Verified:** `node scripts/handoff.mjs check` → OK; `pack` includes REQUIREMENTS.md.
+- **Next:** Every new user requirement gets a dated entry here; notarization still blocked.
+
 ## 2026-11-21 — Releases brought in sync (1.1.0 + 1.2.0 published)
 
 - **Asked:** The GitHub release was still old; releases must always be updated with changes.

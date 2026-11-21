@@ -250,8 +250,12 @@ failure before exiting `1`.
 
 This repository is set up so another AI assistant can continue without the old chat.
 
-- Before changing code, read `docs/HANDOFF.md`, `docs/SESSIONS.md` and `docs/DECISIONS.md`.
-- At the end of every session, update those three files:
+- Before changing code, read `docs/REQUIREMENTS.md`, `docs/HANDOFF.md`, `docs/SESSIONS.md`
+  and `docs/DECISIONS.md`.
+- Whenever the user states a requirement or goal, record it in `docs/REQUIREMENTS.md`
+  (dated, with status and verification evidence) and keep its current-state summary accurate.
+- At the end of every session, update those files:
+  - `docs/REQUIREMENTS.md`: new/changed requirements, status, open goals.
   - `docs/HANDOFF.md`: current objective, state, next steps, known issues.
   - `docs/SESSIONS.md`: a concise entry (asked / done / decisions / verified / next).
   - `docs/DECISIONS.md`: only durable architecture decisions.

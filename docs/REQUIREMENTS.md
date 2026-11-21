@@ -1,0 +1,98 @@
+# Requirements & Goals
+
+Single source of truth for what the user wants Cippenheimer to be. **Every AI session
+must read this file before changing code** and update it whenever the user states a new
+requirement or a requirement's status changes. Keep entries dated, factual and short;
+record verification evidence (exact command + result), never secrets or user data.
+
+Companion files: `docs/HANDOFF.md` (current state), `docs/SESSIONS.md` (session log),
+`docs/DECISIONS.md` (architecture decisions), `AGENTS.md` (hard rules and contracts).
+
+## Product goal
+
+A commercial-grade, installable macOS clipboard manager inspired by Paste
+(https://pasteapp.io/): premium UI/UX, strong performance, strict privacy, packaged as
+a universal `.app` / `.dmg`. Distribution is **private only** — the repository, its
+releases and artifacts must never become public.
+
+## Standing rules (apply to every session)
+
+| # | Rule |
+| --- | --- |
+| S1 | Never make any repository or release public. Verify `origin` is PRIVATE before every push and release. |
+| S2 | Work autonomously; no unnecessary questions. Small, clean commits; commit and push after every change so there is always a rollback point. |
+| S3 | English only in source code (comments, logs, test descriptions). Clean architecture and best practices; respect the ownership areas and frozen contracts in `AGENTS.md`. |
+| S4 | Chat answers to the user: short and structured (bullets). Detailed plans and reasoning go into the doc files, not the chat. |
+| S5 | Every version bump ends with an updated GitHub release: build + tests green → commit → push → tag `vX.Y.Z` matching the bundle version → `./scripts/publish-release.sh`. Tag, app, changelog and release must always agree. |
+| S6 | Record every user requirement in this file (dated, with status) so any other AI knows the current state and the goal. |
+
+## Acceptance criteria for a release (definition of done)
+
+1. Real hotkey path with 10,000 synthetic items: drawer open p95 < 200 ms.
+2. Universal binary and DMG (arm64 + x86_64), verified with `lipo -archs`.
+3. Developer ID signing + Apple notarization, stapled, Gatekeeper-accepted.
+4. GUI test, Gatekeeper check, first install **and** upgrade pass before a private release.
+5. `swift test`, `./build.sh` (E2E) and CI green.
+
+Status: 1, 2, 5 are met (p95 ≈ 21 ms, E2E 50/50, CI green). 3 and 4 are **blocked** on
+Apple credentials (see Open goals). Current releases are ad-hoc signed and say so.
+
+## Requirement log (newest first)
+
+### 2026-11-21 — Requirements must live in the project (S6)
+- **Requirement:** Write all user requirements into a project file any AI can read, so
+  the current state and the goal are always clear.
+- **Status:** done — this file, wired into `AGENTS.md`, `scripts/handoff.mjs` (pack/check)
+  and `docs/HANDOFF.md`.
+
+### 2026-11-21 — Releases must always be up to date (S5)
+- **Requirement:** The GitHub release was still old after changes; it must always be
+  adjusted accordingly.
+- **Status:** done — `scripts/publish-release.sh` created; releases `v1.1.0` and `v1.2.0`
+  published in the private repo with verified universal DMG + SHA-256; **1.2.0 is Latest**.
+  Rule recorded in `AGENTS.md` and `docs/DECISIONS.md`.
+
+### 2026-11-21 — Push after every change
+- **Requirement:** Changes must always be pushed to GitHub following best practices.
+- **Status:** done/verified — `main` matched `origin/main` at the time; the perceived gap
+  was the stale `v1.1.0` tag, fixed by the 1.2.0 bump. Process: verify PRIVATE → commit →
+  push → tag → release.
+
+### 2026-11-21 — Drawer must resize like a normal macOS window
+- **Requirement:** The drawer spanned the screen and could only be dragged; it must
+  shrink/grow dynamically like a normal window.
+- **Status:** done in **1.2.0** — proportional default (~62 % of screen width, 720–1040 pt),
+  every edge/corner resizable with standard cursors, 720×360 minimum, stays on screen,
+  size remembered (`Cippenheimer.drawerSize`), top-centre grip still moves it.
+  Verified: 76 unit tests, E2E 50/50 incl. a check rejecting a full-width default.
+
+### 2026-11-20/21 — Commercial-grade upgrade (continuation after Codex quota)
+- **Requirement:** Turn Cippenheimer into a commercial-grade, installable app: premium
+  UI/UX, performance, privacy, `.app`/DMG; keep everything private; delete the public
+  releases repo; make BifrostBar repos private.
+- **Status:** done in **1.1.0** — encrypted per-record history, no network, sensitive-content
+  filter, adaptive light/dark drawer, focus-loss dismissal, full keyboard model, onboarding,
+  thumbnail prewarm, universal DMG pipeline, first green CI. Public releases repo deleted;
+  BifrostBar repos private. Remaining gap: notarization (see Open goals).
+
+## Current state (summary)
+
+- Version **1.2.0** (build 9) on `main`, tag `v1.2.0`, release **Latest** (private, ad-hoc
+  universal DMG + SHA-256). Installed and running on the user's Mac.
+- 76 unit tests, E2E 50/50, benchmark p95 ≈ 21 ms / cold ≈ 17 ms, CI green.
+- Exact git/verification facts: `docs/HANDOFF.md` (auto-generated block).
+
+## Open goals / backlog
+
+1. **Notarization (blocked, needs user action):** Apple Developer ID Application `.p12` +
+   App Store Connect notary API key as the six secrets (`SIGN_IDENTITY`,
+   `CERTIFICATE_P12_BASE64`, `CERTIFICATE_PASSWORD`, `NOTARY_KEY_BASE64`, `NOTARY_KEY_ID`,
+   `NOTARY_ISSUER`) and the `private-release` environment. Then dispatch **Prepare private
+   draft release** with the current tag and replace the ad-hoc release.
+2. **Launch at login:** not enabled; the app does not survive a reboot until the user
+   toggles Settings → "Beim Anmelden öffnen" (`SMAppService`).
+3. **Cleanup (optional):** retire legacy ad-hoc releases `v1.0.0`–`v1.0.6`; binaries for
+   1.0.0–1.0.4 no longer exist anywhere.
+4. **Polish (optional audit items):** peak memory ~396 MB → lazy-load large image payloads;
+   tabbed Settings; tag rename/recolor/delete UI; search-match highlighting; Cmd+1–9 card
+   hints; regenerate corrupted `Localizable.xcstrings` (mojibake, 240 vs 250 keys).

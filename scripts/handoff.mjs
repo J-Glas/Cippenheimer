@@ -267,6 +267,7 @@ function pack(stdout = false) {
     ["CLAUDE.md", path.join(ROOT, "CLAUDE.md")],
     ["README.md", path.join(ROOT, "README.md")],
     ["STATUS.md", path.join(ROOT, "STATUS.md")],
+    ["docs/REQUIREMENTS.md", path.join(DOCS, "REQUIREMENTS.md")],
     ["docs/HANDOFF.md", HANDOFF],
     ["docs/DECISIONS.md", DECISIONS],
     ["docs/SESSIONS.md", SESSIONS],
@@ -311,7 +312,7 @@ function pack(stdout = false) {
 }
 
 function check() {
-  const required = ["AGENTS.md", "CLAUDE.md", "docs/HANDOFF.md", "docs/SESSIONS.md", "docs/DECISIONS.md", "scripts/handoff.mjs"];
+  const required = ["AGENTS.md", "CLAUDE.md", "docs/REQUIREMENTS.md", "docs/HANDOFF.md", "docs/SESSIONS.md", "docs/DECISIONS.md", "scripts/handoff.mjs"];
   const missing = required.filter((file) => !fs.existsSync(path.join(ROOT, file)));
   const handoff = read(HANDOFF);
   const problems = [];
