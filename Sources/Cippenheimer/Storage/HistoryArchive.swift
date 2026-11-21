@@ -45,12 +45,19 @@ final class HistoryArchive {
 
     func load() throws -> Snapshot {
         try withStoreLock {
-            // Determine whether the on-disk index is encrypted before the
-            // transparent decryption in `readIfPresent` hides that fact.
+            // Read the index ONCE and derive both the encryption flag and the
+            // content from the same buffer (no TOCTOU between two reads).
             let rawIndex = try? Data(contentsOf: indexURL)
             let indexWasEncrypted = rawIndex.map { cipher.isEncrypted($0) } ?? false
-            let data = try readIfPresent(indexURL, authenticating: Self.indexAAD)
-            if let data, isIndex(data) {
+            let data: Data?
+            if let rawIndex, indexWasEncrypted {
+                data = (try? cipher.decrypt(rawIndex, authenticating: Self.indexAAD))
+                    ?? (try? cipher.decrypt(rawIndex))
+            } else {
+                data = rawIndex
+            }
+            // Only an ENCRYPTED index-shaped document is a valid commit point.
+            if let data, indexWasEncrypted, isIndex(data) {
                 let index = try decodeIndex(data)
                 var items: [ClipboardItem] = []
                 var mapped: [UUID: UUID] = [:]
@@ -68,8 +75,8 @@ final class HistoryArchive {
                 lastBoards = index.boards
                 needsMigration = false
                 // Repair the compatibility copy after an interrupted commit.
-                let boardsData = try? cipher.readEncryptedFile(at: boardsURL, authenticating: Self.boardsAAD)
-                    ?? cipher.readEncryptedFile(at: boardsURL)
+                let boardsData = (try? cipher.readEncryptedFile(at: boardsURL, authenticating: Self.boardsAAD))
+                    ?? (try? cipher.readEncryptedFile(at: boardsURL))
                 if boardsData.flatMap({ try? decoder.decode([Pinboard].self, from: $0) }) != index.boards {
                     try cipher.writeEncryptedFile(data: encoder.encode(index.boards), to: boardsURL, authenticating: Self.boardsAAD)
                 }
@@ -77,11 +84,19 @@ final class HistoryArchive {
                 return Snapshot(items: items, boards: index.boards)
             }
 
-            if hasEncryptedRecords(), data == nil || !indexWasEncrypted {
-                // Once records exist, the encrypted index is the only commit
-                // point. A plaintext index here is either a lost commit or a
-                // downgrade/injection attempt; fail closed instead of adopting it.
-                throw ArchiveError.missingIndex
+            if hasEncryptedRecords() {
+                // A completed migration is marked. Any plaintext/missing index
+                // afterwards is a downgrade or injection: fail closed.
+                if migrationMarkerExists() {
+                    throw ArchiveError.missingIndex
+                }
+                // Interrupted FIRST migration (records written, index not yet
+                // committed): allow only a genuine legacy ARRAY to self-heal. An
+                // index-shaped plaintext object is never a legitimate legacy
+                // store and is always rejected, closing the downgrade bypass.
+                guard let data, !isIndex(data) else {
+                    throw ArchiveError.missingIndex
+                }
             }
             let items = try data.map { try decoder.decode([ClipboardItem].self, from: $0) } ?? []
             let boardsData = try readIfPresent(boardsURL, authenticating: Self.boardsAAD)
@@ -132,6 +147,9 @@ final class HistoryArchive {
             references = mapped
             previous = Dictionary(uniqueKeysWithValues: snapshot.items.map { ($0.id, Self.fingerprint(of: $0)) })
             needsMigration = false
+            // Mark the store as fully migrated so a later plaintext index is rejected.
+            try? Data("1".utf8).write(to: markerURL, options: .atomic)
+            try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: markerURL.path)
             if lastBoards != snapshot.boards {
                 try cipher.writeEncryptedFile(data: encoder.encode(snapshot.boards), to: boardsURL, authenticating: Self.boardsAAD)
                 lastBoards = snapshot.boards
@@ -192,8 +210,16 @@ final class HistoryArchive {
         if let data = try? cipher.readEncryptedFile(at: url, authenticating: Self.recordAAD(reference)) {
             return data
         }
-        // Legacy record written before AAD binding.
-        return try cipher.readEncryptedFile(at: url)
+        // Legacy record written before AAD binding; upgrade it opportunistically.
+        let data = try cipher.readEncryptedFile(at: url)
+        try? cipher.writeEncryptedFile(data: data, to: url, authenticating: Self.recordAAD(reference))
+        return data
+    }
+
+    private var markerURL: URL { directory.appendingPathComponent(".encrypted-store") }
+
+    private func migrationMarkerExists() -> Bool {
+        FileManager.default.fileExists(atPath: markerURL.path)
     }
 
     private func hasEncryptedRecords() -> Bool {

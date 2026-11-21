@@ -317,7 +317,83 @@ struct SecurityHardeningTests {
     @Test func importedFilePathsAreSanitized() {
         let paths = ["/Users/me/file.txt", "relative/path", "/tmp/a\u{0}b", "/tmp/line\nbreak", String(repeating: "/x", count: 3000)]
         let clean = ClipboardStore.sanitizedFilePaths(paths)
-        #expect(clean == ["/Users/me/file.txt"])
+        // Tab/newline are legal APFS characters and must survive (no data loss).
+        #expect(clean == ["/Users/me/file.txt", "/tmp/line\nbreak"])
+    }
+
+    // MARK: - CIP-04 review fixes (index-shaped bypass, TOCTOU, migration lockout)
+
+    @Test func plaintextIndexShapedObjectIsRejected() throws {
+        configureTestCipher()
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let archive = HistoryArchive(directory: directory)
+        let item = ClipboardItem(kind: .text, text: "genuine", contentHash: "g")
+        try archive.write(HistoryArchive.Snapshot(items: [item], boards: []))
+
+        // Inject a plaintext INDEX-SHAPED object (the old guard missed this).
+        let injected = Data(#"{"version":1,"generation":"\#(UUID().uuidString)","records":[],"boards":[]}"#.utf8)
+        try injected.write(to: directory.appendingPathComponent("items.json"))
+
+        var rejected = false
+        do { _ = try archive.load() } catch { rejected = true }
+        #expect(rejected, "a plaintext index-shaped object must be rejected once records exist")
+    }
+
+    @Test func completedMigrationRejectsPlaintextArrayDowngrade() throws {
+        configureTestCipher()
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let archive = HistoryArchive(directory: directory)
+        try archive.write(HistoryArchive.Snapshot(items: [ClipboardItem(kind: .text, text: "x", contentHash: "x")], boards: []))
+        let encoder = JSONEncoder(); encoder.dateEncodingStrategy = .iso8601
+        try encoder.encode([ClipboardItem(kind: .text, text: "evil", contentHash: "e")])
+            .write(to: directory.appendingPathComponent("items.json"))
+        var rejected = false
+        do { _ = try archive.load() } catch { rejected = true }
+        #expect(rejected)
+    }
+
+    @Test func interruptedFirstMigrationSelfHeals() throws {
+        configureTestCipher()
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let archive = HistoryArchive(directory: directory)
+        try archive.write(HistoryArchive.Snapshot(items: [ClipboardItem(kind: .text, text: "x", contentHash: "x")], boards: []))
+        // Simulate a crash before the index commit: records exist, marker removed,
+        // and the old plaintext legacy array is still present.
+        try FileManager.default.removeItem(at: directory.appendingPathComponent(".encrypted-store"))
+        let encoder = JSONEncoder(); encoder.dateEncodingStrategy = .iso8601
+        let legacy = ClipboardItem(kind: .text, text: "legacy", contentHash: "l")
+        try encoder.encode([legacy]).write(to: directory.appendingPathComponent("items.json"))
+
+        let snapshot = try archive.load()
+        #expect(snapshot.items.map(\.text) == ["legacy"])
+        #expect(archive.needsMigration)
+    }
+
+    // MARK: - CIP-02/07 review fixes (per-item cap, timestamp clamp)
+
+    @Test func importSkipsOversizedItemPayloads() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let huge = ClipboardItem(kind: .image, imagePNGData: Data(count: 33 * 1024 * 1024), contentHash: "huge")
+        let normal = ClipboardItem(kind: .text, text: "ok", contentHash: "ok")
+        let report = store.mergeImportedItems([huge, normal], pinboards: [])
+        #expect(report.skippedOversized == 1)
+        #expect(report.addedItems == 1)
+        #expect(store.items.count == 1)
+    }
+
+    @Test func importClampsFarFutureTimestamps() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let future = ClipboardItem(kind: .text, text: "future", contentHash: "f", createdAt: Date().addingTimeInterval(86_400 * 365))
+        _ = store.mergeImportedItems([future], pinboards: [])
+        let added = try #require(store.items.first)
+        #expect(added.createdAt <= Date())
     }
 
     // MARK: - Import limits (CIP-02)

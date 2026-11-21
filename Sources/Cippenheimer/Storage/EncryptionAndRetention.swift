@@ -475,7 +475,9 @@ final class StoreCipher {
             throw StoreCipherError.writeFailed(url, error)
         }
 
-        let permissions = existingPermissions(at: url)
+        // Encrypted store files are always owner-only, even if a legacy file
+        // existed with broader permissions.
+        let permissions = NSNumber(value: 0o600)
         let tempURL = directory.appendingPathComponent(
             ".\(url.lastPathComponent).\(UUID().uuidString).tmp"
         )

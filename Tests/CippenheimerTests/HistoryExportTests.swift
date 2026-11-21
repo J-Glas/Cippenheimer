@@ -131,6 +131,11 @@ struct HistoryExportTests {
         #expect(csv.contains("\"'=HYPERLINK(\"\"http://evil\"\",\"\"x\"\")\""))
         #expect(csv.contains("\"'+1+1\""))
         #expect(!csv.contains("\"=HYPERLINK"))
+        let tab = ClipboardItem(kind: .text, text: "\t=cmd", contentHash: "h3")
+        let fullWidth = ClipboardItem(kind: .text, text: "＝SUM(A1)", contentHash: "h4")
+        let more = HistoryExporter.csv(items: [tab, fullWidth], boardNames: [:], tagNames: [:])
+        #expect(more.contains("\"'\t=cmd\""))
+        #expect(more.contains("\"'＝SUM(A1)\""))
     }
 
     @Test func emptyHistoryStillProducesAHeaderRow() {

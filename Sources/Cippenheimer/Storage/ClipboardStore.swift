@@ -426,6 +426,16 @@ final class ClipboardStore {
             // payloads so the stored hash matches the stored content.
             var item = importedItem
             item.filePaths = Self.sanitizedFilePaths(item.filePaths)
+            // Bound each imported payload so a within-size-limit backup cannot
+            // still carry a few hundred-MB items and exhaust memory.
+            if (item.imagePNGData?.count ?? 0) > Self.maximumImageBytes
+                || (item.rtfData?.count ?? 0) > Self.maximumRTFBytes
+                || (item.text?.utf8.count ?? 0) > Self.maximumTextBytes {
+                report.skippedOversized += 1
+                continue
+            }
+            // A far-future timestamp must not evict the user's local history.
+            if item.createdAt > Date() { item.createdAt = Date() }
             let contentHash = Self.recomputedContentHash(for: item)
 
             if let localID = hashToLocalID[contentHash] {
@@ -482,7 +492,6 @@ final class ClipboardStore {
         paths.filter { path in
             path.hasPrefix("/")
                 && !path.contains("\0")
-                && !path.contains(where: { $0.isNewline || $0.asciiValue.map { $0 < 0x20 } == true })
                 && path.utf8.count <= 4096
         }
     }
@@ -880,7 +889,8 @@ final class ClipboardStore {
         if types.contains(.png),
            let data = nonEmptyData(pasteboard.data(forType: .png)),
            data.count <= maximumImageBytes,
-           imagePixelCount(of: data).map({ $0 <= maximumImagePixels }) ?? true {
+           let pixels = imagePixelCount(of: data),
+           pixels <= maximumImagePixels {
             return data
         }
         if types.contains(.tiff),
@@ -906,7 +916,9 @@ final class ClipboardStore {
               width > 0, height > 0 else {
             return nil
         }
-        return width * height
+        let (product, overflow) = width.multipliedReportingOverflow(by: height)
+        guard !overflow, product > 0 else { return nil }
+        return product
     }
 
     /// Truncates a string to a UTF-8 byte budget (used for hostile pasteboard text).
@@ -1116,6 +1128,7 @@ struct ClipboardImportReport {
     var addedItems = 0
     var skippedDuplicates = 0
     var skippedSensitive = 0
+    var skippedOversized = 0
     var addedPinboards = 0
     /// Imported item identifier mapped to the local identifier after deduplication.
     var itemIDMap: [UUID: UUID] = [:]

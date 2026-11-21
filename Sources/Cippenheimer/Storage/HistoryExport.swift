@@ -256,7 +256,9 @@ enum HistoryExporter {
         // Neutralize spreadsheet formula injection (CWE-1236): a clipboard value
         // starting with one of these characters would otherwise be evaluated as a
         // formula when the CSV is opened in Excel/LibreOffice/Numbers.
-        let needsGuard = value.first.map { "=+-@\t\r".contains($0) } ?? false
+        let dangerous = "=+-@\t\r\n＝＋－＠"
+        let firstSignificant = value.first(where: { !$0.isWhitespace })
+        let needsGuard = firstSignificant.map { dangerous.contains($0) } ?? false
         let safe = needsGuard ? "'" + value : value
         return "\"" + safe.replacingOccurrences(of: "\"", with: "\"\"") + "\""
     }

@@ -148,7 +148,14 @@ extension StatusItemController {
         presentPanel(panel) { [weak self] response in
             guard let self, response == .OK, let url = panel.url else { return }
             // Bound the file before reading it into memory (CWE-400).
-            let fileSize = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+            guard let fileSize = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize else {
+                self.presentAlert(
+                    title: L10n.tr(L10nKey.settingsTitle),
+                    message: L10n.tr(L10nKey.backupTooLarge),
+                    style: .warning
+                )
+                return
+            }
             guard fileSize <= Self.maximumBackupBytes else {
                 self.presentAlert(
                     title: L10n.tr(L10nKey.settingsTitle),
@@ -159,7 +166,7 @@ extension StatusItemController {
             }
             let data: Data
             do {
-                data = try Data(contentsOf: url)
+                data = try Data(contentsOf: url, options: .mappedIfSafe)
             } catch {
                 self.presentAlert(
                     title: L10n.tr(L10nKey.settingsTitle),
