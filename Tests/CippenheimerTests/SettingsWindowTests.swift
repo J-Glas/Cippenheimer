@@ -14,6 +14,7 @@ struct SettingsWindowTests {
         var isResizable = false
         var minSize = NSSize.zero
         var defaultContentSize = NSSize.zero
+        var expectedContentHeight: CGFloat = 720
         var hidesOnDeactivate = true
         var isMovableByWindowBackground = false
         var movesToActiveSpace = false
@@ -53,6 +54,7 @@ struct SettingsWindowTests {
             snapshot.isResizable = window.styleMask.contains(.resizable)
             snapshot.minSize = window.minSize
             snapshot.defaultContentSize = window.contentLayoutRect.size
+            snapshot.expectedContentHeight = expectedSettingsContentHeight(for: window)
             snapshot.hidesOnDeactivate = window.hidesOnDeactivate
             snapshot.isMovableByWindowBackground = window.isMovableByWindowBackground
             snapshot.movesToActiveSpace = window.collectionBehavior.contains(.moveToActiveSpace)
@@ -80,7 +82,10 @@ struct SettingsWindowTests {
         #expect(snapshot.movesToActiveSpace)
         #expect(snapshot.isFullScreenAuxiliary)
         #expect(abs(snapshot.defaultContentSize.width - 580) <= 10)
-        #expect(abs(snapshot.defaultContentSize.height - 720) < 2)
+        #expect(
+            abs(snapshot.defaultContentSize.height - snapshot.expectedContentHeight) < 2,
+            "content height \(snapshot.defaultContentSize.height) does not match the screen-clamped default \(snapshot.expectedContentHeight)"
+        )
         #expect(snapshot.hasScrollView)
         #expect(snapshot.hasDocumentView)
     }

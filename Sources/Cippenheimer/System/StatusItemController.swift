@@ -159,9 +159,9 @@ final class StatusItemController: NSObject {
         // includes the title bar).
         window.contentMinSize = NSSize(width: 420, height: 360)
         window.contentView = makeSettingsView()
-        // Installing a scroll view lets AppKit adopt its fitting height. Restore the
-        // intended default size explicitly so added settings sections scroll instead
-        // of silently growing the window.
+        // Keep the designed default explicit. The extra settings sections scroll;
+        // they must not change the window's opening size. AppKit still clamps the
+        // window when the display is shorter than the default.
         window.setContentSize(NSSize(width: 580, height: 720))
         window.center()
         applyFloatingConfiguration(to: window)

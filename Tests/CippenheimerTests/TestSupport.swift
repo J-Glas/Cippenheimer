@@ -95,6 +95,22 @@ func descendants(of view: NSView) -> [NSView] {
 }
 
 
+/// Content height the settings window should end up with on this display.
+///
+/// The window asks for 720 points, but AppKit shrinks it when the screen is
+/// shorter than that (for example a 768-point CI runner with menu bar and dock).
+/// Tests therefore compare against the clamped value, not the raw constant.
+func expectedSettingsContentHeight(
+    for window: NSWindow,
+    designed: CGFloat = 720
+) -> CGFloat {
+    let chrome = window.frame.height - window.contentLayoutRect.height
+    guard let visibleHeight = (window.screen ?? NSScreen.main ?? NSScreen.screens.first)?.visibleFrame.height else {
+        return designed
+    }
+    return min(designed, visibleHeight - chrome)
+}
+
 /// Runs synchronous work on the process main thread.
 ///
 /// Swift Testing may execute `@MainActor` tests on a task executor that is not

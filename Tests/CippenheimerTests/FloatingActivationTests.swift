@@ -23,6 +23,7 @@ struct FloatingActivationTests {
         var hidesOnDeactivate = true
         var isMovableByWindowBackground = false
         var defaultContentSize = NSSize.zero
+        var expectedContentHeight: CGFloat = 720
         var appPolicy: NSApplication.ActivationPolicy = .prohibited
         var appIsActive = false
         var windowIsKey = false
@@ -75,6 +76,7 @@ struct FloatingActivationTests {
             snapshot.hidesOnDeactivate = window.hidesOnDeactivate
             snapshot.isMovableByWindowBackground = window.isMovableByWindowBackground
             snapshot.defaultContentSize = window.contentLayoutRect.size
+            snapshot.expectedContentHeight = expectedSettingsContentHeight(for: window)
             snapshot.appPolicy = NSApp.activationPolicy()
             snapshot.appIsActive = NSApp.isActive
             snapshot.windowIsKey = window.isKeyWindow
@@ -100,7 +102,10 @@ struct FloatingActivationTests {
         #expect(!snapshot.hidesOnDeactivate, "Settings must remain visible when focus moves")
         #expect(snapshot.isMovableByWindowBackground)
         #expect(abs(snapshot.defaultContentSize.width - 580) <= 10)
-        #expect(abs(snapshot.defaultContentSize.height - 720) < 2)
+        #expect(
+            abs(snapshot.defaultContentSize.height - snapshot.expectedContentHeight) < 2,
+            "content height \(snapshot.defaultContentSize.height) does not match the screen-clamped default \(snapshot.expectedContentHeight)"
+        )
         #expect(snapshot.appPolicy == .accessory)
         #expect(snapshot.reusedSameWindow, "A second showSettings() must reuse the window")
 

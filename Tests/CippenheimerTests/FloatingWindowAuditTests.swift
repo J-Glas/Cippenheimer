@@ -28,6 +28,7 @@ struct FloatingWindowAuditTests {
         var contentMinHeight: CGFloat = 0
         var defaultContentWidth: CGFloat = 0
         var defaultContentHeight: CGFloat = 0
+        var expectedContentHeight: CGFloat = 0
         var hidesOnDeactivate = true
         var movesToActiveSpace = false
         var isFullScreenAuxiliary = false
@@ -79,6 +80,7 @@ struct FloatingWindowAuditTests {
                     contentMinHeight: window.contentMinSize.height,
                     defaultContentWidth: window.contentLayoutRect.width,
                     defaultContentHeight: window.contentLayoutRect.height,
+                    expectedContentHeight: expectedSettingsContentHeight(for: window),
                     hidesOnDeactivate: window.hidesOnDeactivate,
                     movesToActiveSpace: window.collectionBehavior.contains(.moveToActiveSpace),
                     isFullScreenAuxiliary: window.collectionBehavior.contains(.fullScreenAuxiliary),
@@ -111,7 +113,10 @@ struct FloatingWindowAuditTests {
         #expect(traits.movesToActiveSpace)
         #expect(traits.isFullScreenAuxiliary)
         #expect(abs(traits.defaultContentWidth - 580) <= 10)
-        #expect(abs(traits.defaultContentHeight - 720) < 2)
+        #expect(
+            abs(traits.defaultContentHeight - traits.expectedContentHeight) < 2,
+            "content height \(traits.defaultContentHeight) does not match the screen-clamped default \(traits.expectedContentHeight)"
+        )
         #expect(traits.contentViewIsScrollView)
         #expect(traits.documentViewExists, "The scroll view must host a document view")
     }

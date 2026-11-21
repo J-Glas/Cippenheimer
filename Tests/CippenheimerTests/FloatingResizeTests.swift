@@ -17,6 +17,7 @@ struct FloatingResizeTests {
         var minSize = NSSize.zero
         var contentMinSize = NSSize.zero
         var defaultContentSize = NSSize.zero
+        var expectedContentHeight: CGFloat = 720
         var shrunkContentSize = NSSize.zero
         var hasScrollView = false
         var hasDocumentView = false
@@ -25,6 +26,7 @@ struct FloatingResizeTests {
         var documentHeight: CGFloat = 0
         var contentStackWidth: CGFloat = 0
         var originBeforeDrag = NSPoint.zero
+        var dragDelta = NSSize.zero
         var originAfterDrag = NSPoint.zero
         var levelAfterDrag: NSWindow.Level = .normal
     }
@@ -67,6 +69,7 @@ struct FloatingResizeTests {
             snapshot.minSize = window.minSize
             snapshot.contentMinSize = window.contentMinSize
             snapshot.defaultContentSize = window.contentLayoutRect.size
+            snapshot.expectedContentHeight = expectedSettingsContentHeight(for: window)
 
             // Shrink to a size well below the previous 524-point minimum.
             window.setContentSize(NSSize(width: 440, height: 400))
@@ -87,12 +90,20 @@ struct FloatingResizeTests {
             }
 
             // Programmatic drag sanity check: moving the window must change the
-            // frame origin and must not change its floating level.
+            // frame origin and must not change its floating level. Center first:
+            // after shrinking, the window can sit against a screen edge on small
+            // displays, and AppKit would correctly clamp the requested move.
+            window.center()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.1))
             let originBefore = window.frame.origin
-            window.setFrameOrigin(NSPoint(x: originBefore.x + 32, y: originBefore.y + 24))
+            let visible = (window.screen ?? NSScreen.main ?? NSScreen.screens.first)?.visibleFrame ?? .zero
+            let dx = min(32, max(0, visible.maxX - window.frame.maxX))
+            let dy = min(24, max(0, visible.maxY - window.frame.maxY))
+            window.setFrameOrigin(NSPoint(x: originBefore.x + dx, y: originBefore.y + dy))
             RunLoop.main.run(until: Date().addingTimeInterval(0.1))
             snapshot.originBeforeDrag = originBefore
             snapshot.originAfterDrag = window.frame.origin
+            snapshot.dragDelta = NSSize(width: dx, height: dy)
             snapshot.levelAfterDrag = window.level
 
             return snapshot
@@ -111,7 +122,10 @@ struct FloatingResizeTests {
 
         // The default 580x720 appearance must be preserved.
         #expect(abs(snapshot.defaultContentSize.width - 580) <= 10)
-        #expect(abs(snapshot.defaultContentSize.height - 720) < 2)
+        #expect(
+            abs(snapshot.defaultContentSize.height - snapshot.expectedContentHeight) < 2,
+            "content height \(snapshot.defaultContentSize.height) does not match the screen-clamped default \(snapshot.expectedContentHeight)"
+        )
 
         // The old layout forced 524 points; the window must now honour 440.
         #expect(snapshot.shrunkContentSize.width <= 460)
@@ -132,8 +146,8 @@ struct FloatingResizeTests {
         #expect(snapshot.contentStackWidth <= snapshot.documentWidth + 1)
 
         // Dragging moves the window without dropping it out of the floating level.
-        #expect(abs(snapshot.originAfterDrag.x - snapshot.originBeforeDrag.x - 32) <= 1)
-        #expect(abs(snapshot.originAfterDrag.y - snapshot.originBeforeDrag.y - 24) <= 1)
+        #expect(abs(snapshot.originAfterDrag.x - snapshot.originBeforeDrag.x - snapshot.dragDelta.width) <= 1)
+        #expect(abs(snapshot.originAfterDrag.y - snapshot.originBeforeDrag.y - snapshot.dragDelta.height) <= 1)
         #expect(snapshot.levelAfterDrag == .floating)
     }
 }
