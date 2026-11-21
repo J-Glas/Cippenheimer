@@ -39,6 +39,14 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 
 ## Requirement log (newest first)
 
+### 2026-11-21 — Background-first execution (standing rule)
+- **Requirement:** Never steal focus during automated work in the active session:
+  no app activation, no global `CGEvent` posts; prefer AX actions and window-specific
+  captures. Foreground-dependent tests (real clicks, hotkeys, paste) are gated
+  (`E2E_FOREGROUND=1`) and deferred to isolated/night sessions. Git/GitHub operations
+  are pre-approved. Retry without hanging (bounded commands, no lost background shells).
+- **Status:** adopted — `docs/DEBUGGING.md` procedure updated accordingly.
+
 ### 2026-11-21 — Optional polish backlog ("leg los")
 - **Requirement:** Work through the optional backlog: memory optimization, Settings tabs,
   tag rename/recolor/delete UI, and `Localizable.xcstrings` cleanup.

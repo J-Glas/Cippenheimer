@@ -58,20 +58,27 @@ looked random.
 
 ## Procedure for settings/drawer click bugs
 
-1. Reproduce with a real click: activate the app, open the window via the drawer
-   (`⌘⇧V` → "More" → "Settings…"), then post `CGEvent` mouse down/up at the button's
-   `AXPosition + AXSize/2` (Accessibility API; requires Accessibility trust for the
-   driving process). Check for the expected sheet/window afterwards.
+Respect the background-first policy: in the user's active session, never activate
+apps or post global `CGEvent`s. Use Accessibility reads/actions and window-specific
+captures; defer foreground click sequences to an isolated session or gate them
+behind `E2E_FOREGROUND=1`.
+
+1. Reproduce without stealing focus: read the UI via `AXUIElement` (window list,
+   element frames, `AXUIElementCopyElementAtPosition`) and drive actions with
+   `AXPress`. For a true mouse-path check, use a window-specific capture
+   (`CGWindowListCreateImage` / `screencapture -l<windowID>`) rather than a
+   foreground screenshot. Real `CGEvent` click sequences are foreground-only:
+   run them in a dedicated test session/CI, not while the user works.
 2. If the click is swallowed, instrument `SettingsWindow.sendEvent` /
    `startsBackgroundDrag` and the action entry with temporary file logging, rebuild,
-   click once, read the log.
-3. Fix, then verify again with the same real click **and** the deterministic tests:
+   trigger once, read the log.
+3. Fix, then verify with the deterministic tests (these run headless-safe):
    - `SettingsWindowClickTests` asserts `SettingsWindow.shouldStartBackgroundDrag`
      is false for every visible control (the exact coordinate rule).
    - E2E `extended.data.button-flow` clicks the buttons via `performClick` and
      asserts the sheets open (action + presentation layer).
-4. Remove instrumentation, run `swift test` and `./scripts/package-dmg.sh`, install,
-   commit, push, tag, refresh the release (`AGENTS.md` handoff protocol).
+4. Remove instrumentation, run `swift test` and `./scripts/package-dmg.sh`, install
+   with `open -g`, commit, push, tag, refresh the release (`AGENTS.md` handoff protocol).
 
 ## Notes
 
