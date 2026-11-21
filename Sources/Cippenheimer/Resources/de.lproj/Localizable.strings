@@ -352,3 +352,4 @@
 "No Clipboard History" = "Kein Verlauf vorhanden";
 "Copy something first, then export or back it up." = "Kopiere zuerst etwas, dann kannst du es exportieren oder sichern.";
 "OK" = "OK";
+"macOS has not registered Cippenheimer as a login item yet. Quit the app, open it again from the Applications folder, then try again." = "macOS hat Cippenheimer noch nicht als Anmeldeobjekt registriert. Beende die App, öffne sie erneut aus dem Programme-Ordner und versuche es noch einmal.";

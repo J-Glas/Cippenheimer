@@ -55,9 +55,11 @@ final class E2ETestRunner {
         runDrawerTests()
 
         registerExtendedProbes()
-        let extended = ExtendedE2EChecks.run(store: store) { [weak self] payload in
+        // The button-flow probe opens real sheets and pumps the run loop briefly,
+        // so the extended budget is larger than the pure-logic default.
+        let extended = ExtendedE2EChecks.run(store: store, emit: { [weak self] payload in
             self?.emit(payload)
-        }
+        }, budget: 10.0)
         passed += extended.passed
         failures += extended.failed
 
@@ -616,6 +618,48 @@ final class E2ETestRunner {
     // MARK: - Extended checks
 
     private func registerExtendedProbes() {
+        // GUI flow probe: clicks the real export/backup/restore buttons in the
+        // real settings window and verifies that each opens a sheet. The sheets
+        // are dismissed programmatically, so the suite stays non-interactive.
+        ExtendedE2EChecks.register(ExtendedE2EChecks.ProbeName.dataButtonFlow) { context in
+            let controller = StatusItemController(
+                store: context.store,
+                drawer: DrawerController(store: context.store),
+                hotkeyManager: HotkeyManager()
+            )
+            controller.showSettings()
+            defer { controller.remove() }
+
+            guard let settingsWindow = controller.settingsWindowForTesting,
+                  let content = settingsWindow.contentView else {
+                return .fail("settings window did not open")
+            }
+            func allViews(_ view: NSView) -> [NSView] {
+                [view] + view.subviews.flatMap(allViews)
+            }
+            let buttons = allViews(content).compactMap { $0 as? NSButton }
+            let wanted = [
+                L10n.tr(L10nKey.exportHistory),
+                L10n.tr(L10nKey.backupHistory),
+                L10n.tr(L10nKey.restoreBackup)
+            ]
+            var report: [String] = []
+            for title in wanted {
+                guard let button = buttons.first(where: { $0.title == title }) else {
+                    return .fail("button missing: \(title) (buttons: \(buttons.map(\.title)))")
+                }
+                button.performClick(nil)
+                RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+                guard let sheet = settingsWindow.attachedSheet else {
+                    return .fail("\(title) opened no sheet on the settings window")
+                }
+                report.append("\(title.prefix(8))=sheet")
+                settingsWindow.endSheet(sheet, returnCode: .cancel)
+                RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+            }
+            return .pass(report.joined(separator: " "))
+        }
+
         ExtendedE2EChecks.register(ExtendedE2EChecks.ProbeName.tags) { context in
             let tagStore = TagStore(storageDirectory: context.store.storageDirectory)
             let name = "E2E Tag \(UUID().uuidString.prefix(8))"

@@ -74,6 +74,20 @@ struct HistoryBackupTests {
         #expect(restored.smartFilters == payload.smartFilters)
     }
 
+    @Test func backupFileRoundTripsThroughDisk() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let payload = makePayload()
+        let url = directory.appendingPathComponent("Cippenheimer-Test.cipbackup")
+
+        try HistoryBackupCodec.encode(payload, password: password).write(to: url, options: .atomic)
+        let data = try Data(contentsOf: url)
+        #expect(HistoryBackupCodec.isEncrypted(data))
+        let restored = try HistoryBackupCodec.decode(data, password: password)
+        #expect(restored.items == payload.items)
+        #expect(restored.pinboards == payload.pinboards)
+    }
+
     @Test func emptyPasswordProducesAPlainBackup() throws {
         let data = try HistoryBackupCodec.encode(makePayload(), password: "")
         #expect(!HistoryBackupCodec.isEncrypted(data))

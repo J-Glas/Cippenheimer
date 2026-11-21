@@ -11,12 +11,20 @@ import UniformTypeIdentifiers
 ///
 /// Restoring merges into the live history: nothing is overwritten or deleted
 /// and duplicates are skipped (the CopyQ import model).
+///
+/// Panels and alerts are presented as sheets on the settings window whenever it
+/// is visible. Free-floating modal panels of an accessory app can end up behind
+/// other windows or on another Space when the app is not frontmost, which looked
+/// like "the button does nothing".
 extension StatusItemController {
     // MARK: - Export
 
     @objc func exportHistory() {
         guard !store.items.isEmpty else {
-            showInfo(title: L10n.tr(L10nKey.nothingToExportTitle), message: L10n.tr(L10nKey.nothingToExportMessage))
+            presentAlert(
+                title: L10n.tr(L10nKey.nothingToExportTitle),
+                message: L10n.tr(L10nKey.nothingToExportMessage)
+            )
             return
         }
 
@@ -33,24 +41,28 @@ extension StatusItemController {
         options.onFormatChange = applyFormat
         applyFormat(options.format)
 
-        NSApp.activate()
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-
-        let items = store.items(in: options.selectedPinboardID)
-        let data = HistoryExporter.data(
-            items: items,
-            pinboards: store.pinboards,
-            tagNames: tagNamesByItem(),
-            format: options.format
-        )
-        do {
-            try data.write(to: url, options: .atomic)
-            showInfo(
-                title: L10n.tr(L10nKey.exportDoneTitle),
-                message: L10n.format(L10nKey.exportDoneMessage, items.count, options.format.displayName)
+        presentPanel(panel) { [weak self] response in
+            guard let self, response == .OK, let url = panel.url else { return }
+            let items = self.store.items(in: options.selectedPinboardID)
+            let data = HistoryExporter.data(
+                items: items,
+                pinboards: self.store.pinboards,
+                tagNames: self.tagNamesByItem(),
+                format: options.format
             )
-        } catch {
-            showError(error)
+            do {
+                try data.write(to: url, options: .atomic)
+                self.presentAlert(
+                    title: L10n.tr(L10nKey.exportDoneTitle),
+                    message: L10n.format(L10nKey.exportDoneMessage, items.count, options.format.displayName)
+                )
+            } catch {
+                self.presentAlert(
+                    title: L10n.tr(L10nKey.settingsTitle),
+                    message: error.localizedDescription,
+                    style: .warning
+                )
+            }
         }
     }
 
@@ -58,7 +70,10 @@ extension StatusItemController {
 
     @objc func backupHistory() {
         guard !store.items.isEmpty else {
-            showInfo(title: L10n.tr(L10nKey.nothingToExportTitle), message: L10n.tr(L10nKey.nothingToExportMessage))
+            presentAlert(
+                title: L10n.tr(L10nKey.nothingToExportTitle),
+                message: L10n.tr(L10nKey.nothingToExportMessage)
+            )
             return
         }
 
@@ -70,40 +85,50 @@ extension StatusItemController {
         let options = BackupOptionsView()
         panel.accessoryView = options
 
-        var password: String?
-        var destination: URL?
-        NSApp.activate()
-        while true {
-            guard panel.runModal() == .OK, let selected = panel.url else { return }
-            if options.encrypt {
-                guard options.password.count >= 8 else {
-                    showError(message: L10n.tr(L10nKey.backupPasswordTooShort))
-                    continue
+        // Re-presenting the same panel keeps the typed password after a
+        // validation alert instead of discarding the whole input.
+        func attempt() {
+            presentPanel(panel) { [weak self] response in
+                guard let self, response == .OK, let url = panel.url else { return }
+                if options.encrypt {
+                    guard options.password.count >= 8 else {
+                        self.presentAlert(
+                            title: L10n.tr(L10nKey.backupPasswordTooShort),
+                            message: L10n.tr(L10nKey.backupPasswordHint),
+                            style: .warning
+                        ) { attempt() }
+                        return
+                    }
+                    guard options.password == options.confirmation else {
+                        self.presentAlert(
+                            title: L10n.tr(L10nKey.backupPasswordMismatch),
+                            message: L10n.tr(L10nKey.backupPasswordHint),
+                            style: .warning
+                        ) { attempt() }
+                        return
+                    }
                 }
-                guard options.password == options.confirmation else {
-                    showError(message: L10n.tr(L10nKey.backupPasswordMismatch))
-                    continue
+                let payload = self.makeBackupPayload()
+                do {
+                    let data = try HistoryBackupCodec.encode(
+                        payload,
+                        password: options.encrypt ? options.password : nil
+                    )
+                    try data.write(to: url, options: .atomic)
+                    self.presentAlert(
+                        title: L10n.tr(L10nKey.backupSuccessTitle),
+                        message: L10n.format(L10nKey.backupSuccessMessage, payload.items.count)
+                    )
+                } catch {
+                    self.presentAlert(
+                        title: L10n.tr(L10nKey.settingsTitle),
+                        message: error.localizedDescription,
+                        style: .warning
+                    )
                 }
-                password = options.password
-            } else {
-                password = nil
             }
-            destination = selected
-            break
         }
-        guard let destination else { return }
-
-        let payload = makeBackupPayload()
-        do {
-            let data = try HistoryBackupCodec.encode(payload, password: password)
-            try data.write(to: destination, options: .atomic)
-            showInfo(
-                title: L10n.tr(L10nKey.backupSuccessTitle),
-                message: L10n.format(L10nKey.backupSuccessMessage, payload.items.count)
-            )
-        } catch {
-            showError(error)
-        }
+        attempt()
     }
 
     // MARK: - Restore
@@ -114,72 +139,95 @@ extension StatusItemController {
         panel.allowedContentTypes = [Self.backupContentType]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
-        NSApp.activate()
-        guard panel.runModal() == .OK, let url = panel.url else { return }
 
-        let data: Data
-        do {
-            data = try Data(contentsOf: url)
-        } catch {
-            showError(error)
-            return
-        }
-
-        var payload: HistoryBackupPayload?
-        var password: String?
-        while payload == nil {
+        presentPanel(panel) { [weak self] response in
+            guard let self, response == .OK, let url = panel.url else { return }
+            let data: Data
             do {
-                payload = try HistoryBackupCodec.decode(data, password: password)
-            } catch let backupError as HistoryBackupError {
-                switch backupError {
-                case .passwordRequired:
-                    guard let entered = promptForPassword() else { return }
-                    password = entered
-                case .wrongPassword:
-                    showError(message: L10n.tr(L10nKey.backupWrongPassword))
-                    guard let entered = promptForPassword() else { return }
-                    password = entered
-                default:
-                    showError(message: backupErrorMessage(backupError))
-                    return
-                }
+                data = try Data(contentsOf: url)
             } catch {
-                showError(error)
+                self.presentAlert(
+                    title: L10n.tr(L10nKey.settingsTitle),
+                    message: error.localizedDescription,
+                    style: .warning
+                )
                 return
             }
+            self.decodeRestore(data: data, password: nil)
         }
-        guard let payload else { return }
+    }
 
-        let confirm = NSAlert()
-        confirm.alertStyle = .informational
-        confirm.messageText = L10n.tr(L10nKey.restoreBackupTitle)
-        confirm.informativeText = L10n.format(
-            L10nKey.restoreBackupMessage,
-            payload.items.count,
-            payload.pinboards.count,
-            payload.tags.count,
-            payload.smartFilters.count
-        )
-        confirm.addButton(withTitle: L10n.tr(L10nKey.restoreAction))
-        confirm.addButton(withTitle: L10n.tr(L10nKey.cancel))
-        NSApp.activate()
-        guard confirm.runModal() == .alertFirstButtonReturn else { return }
-
-        let report = store.mergeImportedItems(payload.items, pinboards: payload.pinboards)
-        let addedTags = restoreTags(payload: payload, report: report)
-        let addedFilters = restoreSmartFilters(payload.smartFilters)
-        refreshStorageSummary()
-        showInfo(
-            title: L10n.tr(L10nKey.restoreDoneTitle),
-            message: L10n.format(
-                L10nKey.restoreDoneMessage,
-                report.addedItems,
-                report.skippedDuplicates,
-                report.addedPinboards,
-                addedTags,
-                addedFilters
+    /// Decodes the backup, asking for the password when needed.
+    ///
+    /// Recursion is bounded by the user: cancelling the prompt or a non-password
+    /// error stops the flow.
+    private func decodeRestore(data: Data, password: String?) {
+        do {
+            let payload = try HistoryBackupCodec.decode(data, password: password)
+            confirmRestore(payload)
+        } catch let backupError as HistoryBackupError {
+            switch backupError {
+            case .passwordRequired:
+                presentPasswordPrompt { [weak self] entered in
+                    guard let entered else { return }
+                    self?.decodeRestore(data: data, password: entered)
+                }
+            case .wrongPassword:
+                presentAlert(
+                    title: L10n.tr(L10nKey.settingsTitle),
+                    message: L10n.tr(L10nKey.backupWrongPassword),
+                    style: .warning
+                ) { [weak self] in
+                    self?.presentPasswordPrompt { entered in
+                        guard let entered else { return }
+                        self?.decodeRestore(data: data, password: entered)
+                    }
+                }
+            default:
+                presentAlert(
+                    title: L10n.tr(L10nKey.settingsTitle),
+                    message: backupErrorMessage(backupError),
+                    style: .warning
+                )
+            }
+        } catch {
+            presentAlert(
+                title: L10n.tr(L10nKey.settingsTitle),
+                message: error.localizedDescription,
+                style: .warning
             )
-        )
+        }
+    }
+
+    private func confirmRestore(_ payload: HistoryBackupPayload) {
+        presentConfirmation(
+            title: L10n.tr(L10nKey.restoreBackupTitle),
+            message: L10n.format(
+                L10nKey.restoreBackupMessage,
+                payload.items.count,
+                payload.pinboards.count,
+                payload.tags.count,
+                payload.smartFilters.count
+            ),
+            confirmTitle: L10n.tr(L10nKey.restoreAction)
+        ) { [weak self] in
+            guard let self else { return }
+            let report = self.store.mergeImportedItems(payload.items, pinboards: payload.pinboards)
+            let addedTags = self.restoreTags(payload: payload, report: report)
+            let addedFilters = self.restoreSmartFilters(payload.smartFilters)
+            self.refreshStorageSummary()
+            self.presentAlert(
+                title: L10n.tr(L10nKey.restoreDoneTitle),
+                message: L10n.format(
+                    L10nKey.restoreDoneMessage,
+                    report.addedItems,
+                    report.skippedDuplicates,
+                    report.addedPinboards,
+                    addedTags,
+                    addedFilters
+                )
+            )
+        }
     }
 
     // MARK: - Payload helpers
@@ -253,9 +301,60 @@ extension StatusItemController {
         return result
     }
 
-    // MARK: - Prompts and alerts
+    // MARK: - Presentation
 
-    private func promptForPassword() -> String? {
+    /// Presents a save/open panel as a sheet on the settings window.
+    ///
+    /// Sheets are attached to a visible window the user is looking at, so they
+    /// cannot open behind another app or on a different Space. Without a
+    /// settings window (menu bar action) the panel falls back to app-modal
+    /// presentation with an explicit activation request.
+    private func presentPanel(
+        _ panel: NSSavePanel,
+        completion: @escaping (NSApplication.ModalResponse) -> Void
+    ) {
+        if let window = settingsWindowInternal, window.isVisible, window.attachedSheet == nil {
+            panel.beginSheetModal(for: window, completionHandler: completion)
+            return
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        completion(panel.runModal())
+    }
+
+    private func presentAlert(
+        title: String,
+        message: String,
+        style: NSAlert.Style = .informational,
+        onDismiss: (() -> Void)? = nil
+    ) {
+        let alert = NSAlert()
+        alert.alertStyle = style
+        alert.messageText = title
+        alert.informativeText = message
+        alert.addButton(withTitle: L10n.tr(L10nKey.okButton))
+        present(alert, onFirstButton: onDismiss)
+    }
+
+    private func presentConfirmation(
+        title: String,
+        message: String,
+        confirmTitle: String,
+        onConfirm: @escaping () -> Void
+    ) {
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+        alert.messageText = title
+        alert.informativeText = message
+        alert.addButton(withTitle: confirmTitle)
+        alert.addButton(withTitle: L10n.tr(L10nKey.cancel))
+        presentSheetOrModal(alert) { response in
+            if response == .alertFirstButtonReturn {
+                onConfirm()
+            }
+        }
+    }
+
+    private func presentPasswordPrompt(completion: @escaping (String?) -> Void) {
         let alert = NSAlert()
         alert.messageText = L10n.tr(L10nKey.enterBackupPasswordTitle)
         alert.informativeText = L10n.tr(L10nKey.enterBackupPasswordMessage)
@@ -265,38 +364,33 @@ extension StatusItemController {
         field.placeholderString = L10n.tr(L10nKey.backupPasswordHint)
         alert.accessoryView = field
         alert.window.initialFirstResponder = field
-        NSApp.activate()
-        guard alert.runModal() == .alertFirstButtonReturn else { return nil }
-        let value = field.stringValue
-        return value.isEmpty ? nil : value
-    }
-
-    private func showInfo(title: String, message: String) {
-        let alert = NSAlert()
-        alert.alertStyle = .informational
-        alert.messageText = title
-        alert.informativeText = message
-        alert.addButton(withTitle: L10n.tr(L10nKey.okButton))
-        NSApp.activate()
-        alert.runModal()
-    }
-
-    private func showError(_ error: Error) {
-        if let backupError = error as? HistoryBackupError {
-            showError(message: backupErrorMessage(backupError))
-        } else {
-            showError(message: error.localizedDescription)
+        presentSheetOrModal(alert) { response in
+            guard response == .alertFirstButtonReturn, !field.stringValue.isEmpty else {
+                completion(nil)
+                return
+            }
+            completion(field.stringValue)
         }
     }
 
-    private func showError(message: String) {
-        let alert = NSAlert()
-        alert.alertStyle = .warning
-        alert.messageText = L10n.tr(L10nKey.settingsTitle)
-        alert.informativeText = message
-        alert.addButton(withTitle: L10n.tr(L10nKey.okButton))
-        NSApp.activate()
-        alert.runModal()
+    private func present(_ alert: NSAlert, onFirstButton action: (() -> Void)?) {
+        presentSheetOrModal(alert) { response in
+            if response == .alertFirstButtonReturn {
+                action?()
+            }
+        }
+    }
+
+    private func presentSheetOrModal(
+        _ alert: NSAlert,
+        completion: @escaping (NSApplication.ModalResponse) -> Void
+    ) {
+        if let window = settingsWindowInternal, window.isVisible, window.attachedSheet == nil {
+            alert.beginSheetModal(for: window, completionHandler: completion)
+            return
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        completion(alert.runModal())
     }
 
     private func backupErrorMessage(_ error: HistoryBackupError) -> String {

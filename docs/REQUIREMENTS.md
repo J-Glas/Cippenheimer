@@ -39,6 +39,18 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 
 ## Requirement log (newest first)
 
+### 2026-11-21 — Backup/restore buttons appeared dead (bug report)
+- **Requirement:** "backup und restore knopf funktioniert noch gar nicht" (settings window).
+- **Diagnosis:** Buttons were correctly wired and the panels did present in an activated
+  app context (verified via a GUI-flow E2E probe). The failure mode was free-floating
+  modal panels of the accessory app opening behind other windows/Spaces when the app
+  was not frontmost.
+- **Fix (1.3.1):** All three panels and their alerts are now **sheets on the settings
+  window** (cannot be lost behind other windows); menu bar actions fall back to
+  app-modal presentation with explicit activation. Also fixed the misleading
+  launch-at-login message for `SMAppService.notFound` while the app IS in /Applications.
+- **Status:** fixed — GUI-flow E2E check clicks all three buttons and asserts sheets.
+
 ### 2026-11-21 — Data export (plain text, Markdown) + backup/restore
 - **Requirement:** Export clipboard data as plain text and Markdown so it can be imported
   into other programs later; add a backup function. Decide whether export and backup

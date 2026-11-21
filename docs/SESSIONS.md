@@ -3,6 +3,19 @@
 Portable, curated summary of what was discussed and done. Newest first.
 This is **not** a raw transcript: keep it short, factual and free of secrets or user data.
 
+## 2026-11-21 — Data action buttons fixed (1.3.1)
+
+- **Asked:** Backup/restore buttons did nothing in the settings window.
+- **Done:** Proved wiring and panel presentation with a GUI-flow E2E probe; root cause
+  was free-floating modal panels of the accessory app opening behind other windows or
+  Spaces when inactive. Rewrote all three flows as **sheets on the settings window**
+  (async completion handlers, password retry keeps the panel). Fixed the launch-at-login
+  message for `SMAppService.notFound`. Added a permanent GUI-flow probe and a backup
+  file round-trip test.
+- **Verified:** `swift test` → 101/101; E2E 52/52 + extended 11/11 (button-flow probe
+  opens and dismisses all three sheets); DMG 1.3.1 via package-dmg.sh.
+- **Next:** Notarization still needs Apple credentials.
+
 ## 2026-11-21 — Export, backup and restore (1.3.0)
 
 - **Asked:** Plain-text/Markdown export for other programs plus a backup function;

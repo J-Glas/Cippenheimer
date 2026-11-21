@@ -278,6 +278,7 @@ enum L10nKey {
     static let launchAtLoginRequiresApproval = "Allow Cippenheimer in System Settings > General > Login Items to finish enabling this."
     static let launchAtLoginUnavailable = "Launch at login is unavailable because Cippenheimer is not in the Applications folder."
     static let launchAtLoginMoveToApplications = "Move Cippenheimer to the Applications folder to enable launch at login."
+    static let launchAtLoginNotRegistered = "macOS has not registered Cippenheimer as a login item yet. Quit the app, open it again from the Applications folder, then try again."
     static let launchAtLoginUpdateFailed = "The login item could not be updated: %@"
     static let launchAtLoginRemoveFailed = "The login item could not be removed: %@"
 
@@ -1022,10 +1023,21 @@ final class LaunchAtLoginManager {
             }
             return .disabled
         case .notFound:
-            return .unavailable
+            // The app is in Applications but LaunchServices has not registered
+            // it yet (typical after replacing the bundle while running). The
+            // "move to Applications" hint would be wrong here.
+            guard Self.isInApplicationsFolder else {
+                return .unavailable
+            }
+            return .failed(L10n.tr(L10nKey.launchAtLoginNotRegistered))
         @unknown default:
             return .unavailable
         }
+    }
+
+    /// Whether the running bundle lives in a standard Applications folder.
+    var isInApplications: Bool {
+        Self.isInApplicationsFolder
     }
 
     /// Enables or disables the login item.
@@ -1188,7 +1200,7 @@ final class LaunchAtLoginSettingsView: NSView {
             checkbox.isEnabled = true
             statusLabel.stringValue = message
             statusLabel.textColor = .systemRed
-            hintLabel.isHidden = manager.systemStatus != .notFound
+            hintLabel.isHidden = manager.isInApplications
         }
 
         statusLabel.setAccessibilityLabel(statusLabel.stringValue)

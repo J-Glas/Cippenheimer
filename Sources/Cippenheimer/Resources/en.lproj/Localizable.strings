@@ -352,3 +352,4 @@
 "No Clipboard History" = "No Clipboard History";
 "Copy something first, then export or back it up." = "Copy something first, then export or back it up.";
 "OK" = "OK";
+"macOS has not registered Cippenheimer as a login item yet. Quit the app, open it again from the Applications folder, then try again." = "macOS has not registered Cippenheimer as a login item yet. Quit the app, open it again from the Applications folder, then try again.";

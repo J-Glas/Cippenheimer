@@ -3,6 +3,20 @@
 All notable changes to Cippenheimer. Versions follow semantic versioning and
 `CFBundleShortVersionString` must match the `vX.Y.Z` git tag.
 
+## 1.3.1 — 2026-11-21
+
+### Fixes
+
+- Export, backup and restore now open their panels **as sheets attached to the
+  settings window**. Free-floating modal panels of the accessory app could end up
+  behind other windows or on another Space when the app was not frontmost, which
+  looked like the buttons did nothing. Menu bar actions still fall back to
+  app-modal presentation with an explicit activation request.
+- Launch at login no longer claims the app is missing from the Applications
+  folder when macOS simply has not registered it yet (`SMAppService.notFound`).
+- Added a GUI-flow E2E check that clicks all three buttons and verifies the
+  sheets open, plus a backup file round-trip test on disk (100 unit tests).
+
 ## 1.3.0 — 2026-11-21
 
 ### Export and backup

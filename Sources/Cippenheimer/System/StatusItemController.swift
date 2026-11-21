@@ -141,7 +141,12 @@ final class StatusItemController: NSObject {
         settingsWindow
     }
 
-    @objc private func openSettings() {
+    /// Live settings window, shared with the export/backup sheet presentation.
+    var settingsWindowInternal: NSWindow? {
+        settingsWindow
+    }
+
+    @objc func openSettings() {
         if let settingsWindow {
             presentSettingsWindow(settingsWindow)
             refreshStorageSummary()
