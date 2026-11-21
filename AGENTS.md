@@ -257,5 +257,8 @@ This repository is set up so another AI assistant can continue without the old c
   - `docs/DECISIONS.md`: only durable architecture decisions.
 - Run `node scripts/handoff.mjs update` after code or git-state changes.
 - Run `node scripts/handoff.mjs pack` to create `docs/CONTEXT.md` for another AI.
+- After every version bump: build + test green, commit, push (repo must stay PRIVATE),
+  tag `vX.Y.Z` matching `CFBundleShortVersionString`, then refresh the private release
+  with `./scripts/publish-release.sh` so tag, app, changelog and release always agree.
 - Never put secrets, tokens, `.env` values, `data/` contents, or real user data in these files.
 - Prefer verified facts over claims: record the exact command and result.

@@ -111,6 +111,13 @@ universal image validation. To prepare a GitHub release, configure the
 notarization, it writes a draft with the DMG, SHA-256 checksum, and generated
 release notes to the private repository.
 
+Until Apple credentials exist, releases are published from the locally verified
+artifacts instead: after `./scripts/package-dmg.sh` and pushing the matching
+tag, run `./scripts/publish-release.sh`. It refuses public repositories, checks
+the tag and the SHA-256 checksum, builds the notes from `CHANGELOG.md`, states
+the actual signing status, and marks the current bundle version as **Latest**.
+Every version bump must refresh the release this way.
+
 ## License
 
 [MIT](LICENSE).

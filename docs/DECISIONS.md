@@ -2,6 +2,19 @@
 
 Short architecture decision records (ADRs). Newest first.
 
+## 2026-11-21 — Releases are refreshed with every version bump
+
+- **Context:** The `v1.1.0` tag predated the resizable drawer and the Releases page still
+  showed 1.0.6 as latest, so GitHub did not reflect the shipped state.
+- **Decision:** Every version bump ends with `scripts/publish-release.sh`: it verifies the
+  repo is PRIVATE, the tag exists on origin and the DMG checksum, extracts the changelog
+  section as notes, states the real signing status (stapler probe) and marks the current
+  bundle version as Latest. The notarized `private-release` workflow remains the target
+  path once Apple credentials exist; until then releases carry the locally verified ad-hoc
+  universal DMG and say so explicitly.
+- **Consequences:** Tag, bundle version, changelog, installed app and release always agree.
+  Legacy ad-hoc releases (v1.0.0–v1.0.6) stay untouched until a deliberate cleanup.
+
 ## 2026-11-21 — Resizable overlay drawer with a remembered size
 
 - **Context:** The borderless panel filled almost the whole screen width and could only

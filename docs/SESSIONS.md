@@ -3,6 +3,18 @@
 Portable, curated summary of what was discussed and done. Newest first.
 This is **not** a raw transcript: keep it short, factual and free of secrets or user data.
 
+## 2026-11-21 — Releases brought in sync (1.1.0 + 1.2.0 published)
+
+- **Asked:** The GitHub release was still old; releases must always be updated with changes.
+- **Done:** Added `scripts/publish-release.sh` (PRIVATE check, tag + checksum verification,
+  changelog notes, signing-status probe, Latest marking). Published releases for `v1.1.0`
+  and `v1.2.0` with the verified universal DMGs + SHA-256; 1.2.0 is now **Latest**.
+  Documented the rule in README, DECISIONS and the AGENTS handoff protocol.
+- **Verified:** `gh release list` → 1.2.0 Latest, assets present, not draft; CI run
+  44916505913 on `b3dee0c` → success.
+- **Next:** Notarized releases via the `private-release` workflow once Apple credentials
+  exist; optional cleanup of legacy v1.0.x releases.
+
 ## 2026-11-21 — Version alignment: 1.2.0 tagged with the resizable drawer
 
 - **Asked:** Changes seemed missing on GitHub; always commit and push after changes.
