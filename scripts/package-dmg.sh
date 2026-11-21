@@ -83,8 +83,14 @@ installed="$work/installed/Cippenheimer.app"
 mkdir "$work/installed"
 ditto "$mount/Cippenheimer.app" "$installed"
 codesign --verify --deep --strict "$installed"
-lipo -verify_arch arm64 "$installed/Contents/MacOS/Cippenheimer"
-lipo -verify_arch x86_64 "$installed/Contents/MacOS/Cippenheimer"
+# See build.sh: `-verify_arch` argument order differs between lipo builds.
+installed_archs="$(lipo -archs "$installed/Contents/MacOS/Cippenheimer")"
+for arch in arm64 x86_64; do
+    if [[ " $installed_archs " != *" $arch "* ]]; then
+        echo "error: installed binary is missing $arch (found: $installed_archs)" >&2
+        exit 1
+    fi
+done
 for language in de en; do
     plutil -lint "$installed/Contents/Resources/$language.lproj/Localizable.strings"
 done

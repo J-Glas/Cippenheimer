@@ -35,10 +35,16 @@ rm -rf "$BUNDLE_DIR"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 if [[ "${#binaries[@]}" == "2" ]]; then
     lipo -create "${binaries[@]}" -output "$MACOS_DIR/$APP_NAME"
-    # The Command Line Tools lipo rejects a shared arch list ("requires exactly
-    # one input file"), so verify one architecture at a time.
-    lipo -verify_arch arm64 "$MACOS_DIR/$APP_NAME"
-    lipo -verify_arch x86_64 "$MACOS_DIR/$APP_NAME"
+    # `-verify_arch` syntax differs between the Command Line Tools lipo (one arch
+    # per call) and the Xcode lipo (all arches, then the file), so inspect the
+    # architecture list instead; `-archs` behaves the same everywhere.
+    built_archs="$(lipo -archs "$MACOS_DIR/$APP_NAME")"
+    for arch in arm64 x86_64; do
+        if [[ " $built_archs " != *" $arch "* ]]; then
+            echo "error: $MACOS_DIR/$APP_NAME is missing $arch (found: $built_archs)" >&2
+            exit 1
+        fi
+    done
 else
     cp "${binaries[0]}" "$MACOS_DIR/$APP_NAME"
 fi
