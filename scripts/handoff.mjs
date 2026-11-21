@@ -334,7 +334,7 @@ function check() {
     process.exitCode = 1;
     return;
   }
-  console.log(`OK ${path.basename(ROOT)} — handoff files present${warnings.length ? ` (${warnings.length} warning(s))` : ""}`);
+  console.log(`OK ${projectName()} — handoff files present${warnings.length ? ` (${warnings.length} warning(s))` : ""}`);
 }
 
 function session(title = "") {
