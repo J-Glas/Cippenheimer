@@ -1,6 +1,6 @@
 # NEXT — Cippenheimer
 
-Current version: **1.4.3** (security remediation + review fixes + final hardening). The pre-publication
+Current version: **1.4.4** (security remediation + review fixes + hardening + CI build fix). The pre-publication
 security audit is complete; all implementable findings are fixed and shipped.
 The repository is **PRIVATE** and must stay private until the owner explicitly
 authorizes publication (exact repo + the word "public").

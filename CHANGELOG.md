@@ -3,6 +3,15 @@
 All notable changes to Cippenheimer. Versions follow semantic versioning and
 `CFBundleShortVersionString` must match the `vX.Y.Z` git tag.
 
+## 1.4.4 — 2026-11-21
+
+### Build
+
+- Split the import `byteSize` sum and the per-item payload-cap condition into
+  distinct sub-expressions so the source compiles within the Swift 6.1
+  type-checker budget used by CI (the chained optional/`??` expression timed out).
+  No behavioural change; the 1.4.3 binary was already correct.
+
 ## 1.4.3 — 2026-11-21
 
 ### Security (final hardening round)

@@ -428,19 +428,27 @@ final class ClipboardStore {
             item.filePaths = Self.sanitizedFilePaths(item.filePaths)
             // Bound each imported payload so a within-size-limit backup cannot
             // still carry a few hundred-MB items and exhaust memory.
-            if (item.imagePNGData?.count ?? 0) > Self.maximumImageBytes
-                || (item.rtfData?.count ?? 0) > Self.maximumRTFBytes
-                || (item.text?.utf8.count ?? 0) > Self.maximumTextBytes {
+            // Distinct sub-expressions keep the Swift 6.1 type-checker happy.
+            let importImageBytes = item.imagePNGData?.count ?? 0
+            let importRTFBytes = item.rtfData?.count ?? 0
+            let importTextBytes = item.text?.utf8.count ?? 0
+            let oversized = importImageBytes > Self.maximumImageBytes
+                || importRTFBytes > Self.maximumRTFBytes
+                || importTextBytes > Self.maximumTextBytes
+            if oversized {
                 report.skippedOversized += 1
                 continue
             }
             // A far-future timestamp must not evict the user's local history.
             if item.createdAt > Date() { item.createdAt = Date() }
-            item.byteSize = (item.text?.utf8.count ?? 0)
-                + (item.rtfData?.count ?? 0)
-                + (item.html?.utf8.count ?? 0)
-                + (item.imagePNGData?.count ?? 0)
-                + (item.faviconData?.count ?? 0)
+            // Distinct sub-expressions: a chained optional/?? sum exceeds the
+            // Swift 6.1 type-checker budget on CI.
+            let textBytes = item.text?.utf8.count ?? 0
+            let rtfBytes = item.rtfData?.count ?? 0
+            let htmlBytes = item.html?.utf8.count ?? 0
+            let imageBytes = item.imagePNGData?.count ?? 0
+            let faviconBytes = item.faviconData?.count ?? 0
+            item.byteSize = textBytes + rtfBytes + htmlBytes + imageBytes + faviconBytes
             let contentHash = Self.recomputedContentHash(for: item)
 
             if let localID = hashToLocalID[contentHash] {
