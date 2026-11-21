@@ -29,7 +29,27 @@ final class ClipboardStore {
     private(set) var items: [ClipboardItem] = []
     private(set) var pinboards: [Pinboard] = []
     private(set) var historyLimit: Int
-    var isPaused = false
+    var isPaused = false {
+        didSet {
+            if oldValue != isPaused { lastChangeCount = pasteboard.changeCount }
+        }
+    }
+
+    private let pasteboard: NSPasteboard
+    private let writer: HistoryWriter
+    private var loadFailed = false
+    var persistenceIssue: String? {
+        loadFailed ? "History could not be opened. Check storage access and reload." : writer.persistenceIssue
+    }
+
+    private static let exclusionsKey = "Cippenheimer.excludedBundleIDs"
+    var excludedBundleIDs: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: Self.exclusionsKey) ?? []) }
+        set {
+            let ids = newValue.map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+            UserDefaults.standard.set(Array(Set(ids.filter { !$0.isEmpty })).sorted(), forKey: Self.exclusionsKey)
+        }
+    }
 
     private static let ignoreSensitiveContentKey = "Cippenheimer.ignoreSensitiveContent"
 
@@ -51,21 +71,17 @@ final class ClipboardStore {
         }
     }
 
-    private let metadataResolver = URLMetadataResolver()
-
     private var timer: Timer?
     private var lastChangeCount: Int
     private var ownChangeCounts: Set<Int> = []
     private let maxOwnChangeCounts = 32
 
-    private let itemsFileName = "items.json"
-    private let pinboardsFileName = "pinboards.json"
-
-    init(storageDirectory: URL = ClipboardStore.defaultDirectory) {
+    init(storageDirectory: URL = ClipboardStore.defaultDirectory, pasteboard: NSPasteboard = .general) {
         self.storageDirectory = storageDirectory
+        self.pasteboard = pasteboard
+        self.writer = HistoryWriter(directory: storageDirectory)
         self.historyLimit = Self.loadHistoryLimit()
-        self.lastChangeCount = NSPasteboard.general.changeCount
-        try? AppPaths.ensureDirectory(storageDirectory)
+        self.lastChangeCount = pasteboard.changeCount
         reload()
     }
 
@@ -79,13 +95,14 @@ final class ClipboardStore {
     ///
     /// Pinned items are always kept because they are an explicit user choice.
     func setHistoryLimit(_ limit: Int, persist: Bool = true) {
+        guard !loadFailed else { return }
         let normalized = max(0, limit)
         historyLimit = normalized
         if persist {
             UserDefaults.standard.set(normalized, forKey: Self.historyLimitDefaultsKey)
         }
         trimHistory()
-        save()
+        persistMutation()
         notify()
     }
 
@@ -101,7 +118,7 @@ final class ClipboardStore {
 
     func start() {
         guard timer == nil else { return }
-        lastChangeCount = NSPasteboard.general.changeCount
+        lastChangeCount = pasteboard.changeCount
         let timer = Timer(timeInterval: Self.pollInterval, repeats: true) { [weak self] _ in
             _ = self?.pollNow()
         }
@@ -113,13 +130,13 @@ final class ClipboardStore {
     func stop() {
         timer?.invalidate()
         timer = nil
+        writer.flush()
     }
 
     @discardableResult
     func pollNow() -> ClipboardItem? {
         guard !isPaused else { return nil }
 
-        let pasteboard = NSPasteboard.general
         let changeCount = pasteboard.changeCount
         guard changeCount != lastChangeCount else { return nil }
         lastChangeCount = changeCount
@@ -133,19 +150,32 @@ final class ClipboardStore {
 
     @discardableResult
     func capturePasteboard() -> ClipboardItem? {
-        let pasteboard = NSPasteboard.general
         lastChangeCount = pasteboard.changeCount
 
         // Never capture content explicitly marked as concealed, transient or sensitive.
-        guard !Self.isConcealed(pasteboard) else { return nil }
+        guard !isPaused, !loadFailed, !Self.isConcealed(pasteboard) else { return nil }
 
-        let source = SourceApplication.current()
-        if ignoreSensitiveContent,
-           Self.isPasswordManagerSource(bundleID: source.bundleID, appName: source.name) {
+        let frontmost = SourceApplication.current()
+        let sourceType = NSPasteboard.PasteboardType("org.nspasteboard.source")
+        let declaredID = pasteboard.string(forType: sourceType)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let exclusions = excludedBundleIDs
+        let protectPasswordManagers = ignoreSensitiveContent
+        let candidateIDs = [frontmost.bundleID, declaredID].compactMap { $0?.lowercased() }
+        guard candidateIDs.allSatisfy({ !exclusions.contains($0) }) else { return nil }
+        if protectPasswordManagers,
+           Self.isPasswordManagerSource(bundleID: frontmost.bundleID, appName: frontmost.name)
+            || Self.isPasswordManagerSource(bundleID: declaredID, appName: nil) {
             return nil
         }
-
-        guard let captured = Self.readContents(from: pasteboard, source: source) else {
+        let source: SourceApplication
+        if let declaredID, !declaredID.isEmpty, declaredID != frontmost.bundleID {
+            let name = NSRunningApplication.runningApplications(withBundleIdentifier: declaredID).first?.localizedName
+            source = SourceApplication.make(bundleID: declaredID, name: name ?? declaredID)
+        } else {
+            source = frontmost
+        }
+        guard let captured = Self.readContents(from: pasteboard, source: source),
+              pasteboard.changeCount == lastChangeCount else {
             return nil
         }
 
@@ -163,17 +193,15 @@ final class ClipboardStore {
                 existing.urlTitle = incomingTitle
             }
             items.insert(existing, at: 0)
-            save()
+            persistMutation()
             notify()
-            resolveMetadata(forItemID: existing.id)
             return existing
         }
 
         items.insert(captured, at: 0)
         trimHistory()
-        save()
+        persistMutation()
         notify()
-        resolveMetadata(forItemID: captured.id)
         return captured
     }
 
@@ -194,48 +222,55 @@ final class ClipboardStore {
     @discardableResult
     func addPinboard(name: String, colorHex: String = "#6C7BFF") -> Pinboard {
         let pinboard = Pinboard(name: name, colorHex: HexColor.normalized(colorHex) ?? "#6C7BFF")
+        guard !loadFailed else { return pinboard }
         pinboards.append(pinboard)
-        save()
+        persistMutation()
         notify()
         return pinboard
     }
 
     func renamePinboard(id: UUID, to name: String) {
-        guard let index = pinboards.firstIndex(where: { $0.id == id }) else { return }
+        guard !loadFailed, let index = pinboards.firstIndex(where: { $0.id == id }) else { return }
         pinboards[index].name = name
-        save()
+        persistMutation()
         notify()
     }
 
     func setPinboardColor(id: UUID, colorHex: String) {
-        guard let index = pinboards.firstIndex(where: { $0.id == id }) else { return }
+        guard !loadFailed, let index = pinboards.firstIndex(where: { $0.id == id }) else { return }
         pinboards[index].colorHex = HexColor.normalized(colorHex) ?? pinboards[index].colorHex
-        save()
+        persistMutation()
         notify()
     }
 
     func deletePinboard(id: UUID) {
-        guard pinboards.contains(where: { $0.id == id }) else { return }
+        guard !loadFailed, pinboards.contains(where: { $0.id == id }) else { return }
         pinboards.removeAll { $0.id == id }
         for index in items.indices {
             items[index].pinboardIDs.remove(id)
             items[index].isPinned = !items[index].pinboardIDs.isEmpty
         }
         trimHistory()
-        save()
+        persistMutation()
         notify()
     }
 
     func setPinned(_ pinned: Bool, itemID: UUID, pinboardID: UUID) {
-        guard let index = items.firstIndex(where: { $0.id == itemID }) else { return }
-        if pinned {
-            items[index].pinboardIDs.insert(pinboardID)
-        } else {
-            items[index].pinboardIDs.remove(pinboardID)
+        setPinned(pinned, itemIDs: [itemID], pinboardID: pinboardID)
+    }
+
+    func setPinned(_ pinned: Bool, itemIDs: Set<UUID>, pinboardID: UUID) {
+        guard !loadFailed, !itemIDs.isEmpty, pinboards.contains(where: { $0.id == pinboardID }) else { return }
+        for index in items.indices where itemIDs.contains(items[index].id) {
+            if pinned {
+                items[index].pinboardIDs.insert(pinboardID)
+            } else {
+                items[index].pinboardIDs.remove(pinboardID)
+            }
+            items[index].isPinned = !items[index].pinboardIDs.isEmpty
         }
-        items[index].isPinned = !items[index].pinboardIDs.isEmpty
         trimHistory()
-        save()
+        persistMutation()
         notify()
     }
 
@@ -278,7 +313,7 @@ final class ClipboardStore {
     /// persisted. Duplicate content is merged so the history stays deduplicated.
     @discardableResult
     func updateItemText(id: UUID, text: String) -> ClipboardItem? {
-        guard let index = items.firstIndex(where: { $0.id == id }) else { return nil }
+        guard !loadFailed, let index = items.firstIndex(where: { $0.id == id }) else { return nil }
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
 
         var updated = items[index]
@@ -320,95 +355,61 @@ final class ClipboardStore {
         }
         items.insert(updated, at: 0)
         trimHistory()
-        save()
+        persistMutation()
         notify()
         return updated
     }
 
     func deleteItem(id: UUID) {
-        guard items.contains(where: { $0.id == id }) else { return }
-        items.removeAll { $0.id == id }
-        save()
+        deleteItems(ids: [id])
+    }
+
+    func deleteItems(ids: Set<UUID>) {
+        guard !loadFailed, !ids.isEmpty else { return }
+        let count = items.count
+        items.removeAll { ids.contains($0.id) }
+        guard items.count != count else { return }
+        persistMutation()
         notify()
     }
 
     func clearHistory(keepPinned: Bool) {
+        guard !loadFailed else { return }
         if keepPinned {
             items.removeAll { !$0.isPinned }
         } else {
             items.removeAll()
         }
-        save()
+        persistMutation()
         notify()
-    }
-
-    // MARK: - Metadata
-
-    private func resolveMetadata(forItemID id: UUID) {
-        guard let item = item(withID: id),
-              item.kind == .url,
-              let rawURL = item.urlString,
-              let url = URL(string: rawURL) else {
-            return
-        }
-
-        metadataResolver.loadMetadata(for: url) { [weak self] metadata in
-            guard let self, let index = self.items.firstIndex(where: { $0.id == id }) else {
-                return
-            }
-
-            var changed = false
-            if let title = metadata.title,
-               !title.isEmpty,
-               self.items[index].urlTitle != title {
-                self.items[index].urlTitle = title
-                changed = true
-            }
-            if let favicon = metadata.favicon,
-               !favicon.isEmpty,
-               self.items[index].faviconData != favicon {
-                self.items[index].faviconData = favicon
-                changed = true
-            }
-
-            guard changed else { return }
-            self.save()
-            self.notify()
-        }
     }
 
     // MARK: - Persistence
 
     func save() {
-        do {
-            try AppPaths.ensureDirectory(storageDirectory)
-            let encoder = JSONEncoder()
-            encoder.dateEncodingStrategy = .iso8601
-            encoder.outputFormatting = [.sortedKeys]
-            let itemsData = try encoder.encode(items)
-            let boardsData = try encoder.encode(pinboards)
-            try StoreCipher.shared.writeEncryptedFile(
-                data: itemsData,
-                to: storageDirectory.appendingPathComponent(itemsFileName)
-            )
-            try StoreCipher.shared.writeEncryptedFile(
-                data: boardsData,
-                to: storageDirectory.appendingPathComponent(pinboardsFileName)
-            )
-        } catch {
-            NSLog("Cippenheimer: failed to persist clipboard store: \(error)")
-        }
+        guard !loadFailed else { return }
+        writer.submit(.init(items: items, boards: pinboards), wait: true)
+    }
+
+    private func persistMutation() {
+        guard !loadFailed else { return }
+        writer.submit(.init(items: items, boards: pinboards), wait: timer == nil)
     }
 
     func reload() {
-        try? AppPaths.ensureDirectory(storageDirectory)
-
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-
-        items = decode([ClipboardItem].self, from: itemsFileName, decoder: decoder) ?? []
-        pinboards = decode([Pinboard].self, from: pinboardsFileName, decoder: decoder) ?? []
-
+        let needsMigration: Bool
+        do {
+            let (snapshot, migrate) = try writer.load()
+            items = snapshot.items
+            pinboards = snapshot.boards
+            needsMigration = migrate
+            loadFailed = false
+        } catch {
+            loadFailed = true
+            NSLog("Cippenheimer: history is unavailable. Existing files are protected.")
+            notify()
+            return
+        }
         normalizePinboardState()
         // Preserve the persisted order for items with identical timestamps.
         items = items.enumerated()
@@ -424,18 +425,13 @@ final class ClipboardStore {
         // Scrub legacy entries that were captured from password managers before
         // the privacy filter was enabled. The cleaned history is written back
         // immediately so the secret does not linger on disk.
+        let countBeforePurge = items.count
         if ignoreSensitiveContent {
-            let countBeforePurge = items.count
             items.removeAll {
-                Self.isPasswordManagerSource(
-                    bundleID: $0.sourceBundleID,
-                    appName: $0.sourceAppName
-                )
-            }
-            if items.count != countBeforePurge {
-                save()
+                Self.isPasswordManagerSource(bundleID: $0.sourceBundleID, appName: $0.sourceAppName)
             }
         }
+        if needsMigration || countBeforePurge != items.count { save() }
 
         notify()
     }
@@ -444,6 +440,7 @@ final class ClipboardStore {
     /// Returns the number of removed entries.
     @discardableResult
     func purgeSensitiveHistory() -> Int {
+        guard !loadFailed else { return 0 }
         let countBeforePurge = items.count
         items.removeAll {
             Self.isPasswordManagerSource(
@@ -453,27 +450,10 @@ final class ClipboardStore {
         }
         let removed = countBeforePurge - items.count
         if removed > 0 {
-            save()
+            persistMutation()
             notify()
         }
         return removed
-    }
-
-    private func decode<T: Decodable>(
-        _ type: T.Type,
-        from fileName: String,
-        decoder: JSONDecoder
-    ) -> T? {
-        let url = storageDirectory.appendingPathComponent(fileName)
-        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-        do {
-            // Transparently accepts both encrypted envelopes and legacy plaintext.
-            let data = try StoreCipher.shared.readFile(at: url)
-            return try decoder.decode(T.self, from: data)
-        } catch {
-            NSLog("Cippenheimer: failed to load \(fileName): \(error)")
-            return nil
-        }
     }
 
     // MARK: - Helpers
@@ -536,7 +516,7 @@ final class ClipboardStore {
     ]
 
     private static func isConcealed(_ pasteboard: NSPasteboard) -> Bool {
-        let types = pasteboard.types ?? []
+        let types = (pasteboard.types ?? []) + (pasteboard.pasteboardItems ?? []).flatMap { $0.types }
         return types.contains { type in
             let name = type.rawValue.lowercased()
             return sensitiveTypeFragments.contains { name.contains($0) }
@@ -910,15 +890,16 @@ final class ClipboardStore {
             "color=\(color ?? "")",
             "files=\(files.joined(separator: "\u{1F}"))"
         ]
-        var data = Data(components.joined(separator: "\u{1E}").utf8)
+        var hasher = SHA256()
+        hasher.update(data: Data(components.joined(separator: "\u{1E}").utf8))
         // Length-prefix binary payloads so different payload combinations cannot alias.
         for payload in [rtf, image] {
             guard let payload else { continue }
             var length = UInt64(payload.count).bigEndian
-            withUnsafeBytes(of: &length) { data.append(contentsOf: $0) }
-            data.append(payload)
+            withUnsafeBytes(of: &length) { hasher.update(bufferPointer: $0) }
+            hasher.update(data: payload)
         }
-        let digest = SHA256.hash(data: data)
+        let digest = hasher.finalize()
         return digest.map { String(format: "%02x", $0) }.joined()
     }
 }

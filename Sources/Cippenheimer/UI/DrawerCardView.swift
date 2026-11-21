@@ -63,6 +63,8 @@ private final class CardPreviewView: FlippedView {
     }
 
     func configure(with item: ClipboardItem) {
+        titleLabel.alignment = .left
+        detailLabel.alignment = .left
         textLabel.isHidden = true
         titleLabel.isHidden = true
         detailLabel.isHidden = true
@@ -95,7 +97,7 @@ private final class CardPreviewView: FlippedView {
             mode = .color
             swatch.isHidden = false
             swatch.color = HexColor.nsColor(item.colorHex ?? "#6C7BFF")
-            detailLabel.stringValue = item.colorHex ?? "Color"
+            detailLabel.stringValue = item.colorHex ?? L10n.tr(L10nKey.colorType)
             detailLabel.alignment = .center
             detailLabel.isHidden = false
         case .url:
@@ -108,7 +110,7 @@ private final class CardPreviewView: FlippedView {
                 iconView.image = DrawerTheme.symbol("link", size: 20, weight: .semibold)
                 iconView.contentTintColor = .secondaryLabelColor
             }
-            titleLabel.stringValue = item.urlTitle?.isEmpty == false ? item.urlTitle! : (item.urlString ?? "Link")
+            titleLabel.stringValue = item.urlTitle?.isEmpty == false ? item.urlTitle! : (item.urlString ?? L10n.tr(L10nKey.linkType))
             titleLabel.isHidden = false
             detailLabel.stringValue = item.urlString ?? ""
             detailLabel.alignment = .left
@@ -123,8 +125,8 @@ private final class CardPreviewView: FlippedView {
             }
             iconView.contentTintColor = nil
             let name = item.filePaths.count == 1
-                ? ((item.filePaths.first as NSString?)?.lastPathComponent ?? "File")
-                : "\(item.filePaths.count) files"
+                ? ((item.filePaths.first as NSString?)?.lastPathComponent ?? L10n.tr(L10nKey.fileType))
+                : L10n.format("%d files", item.filePaths.count)
             titleLabel.stringValue = name
             titleLabel.alignment = .center
             titleLabel.isHidden = false
@@ -134,7 +136,7 @@ private final class CardPreviewView: FlippedView {
         case .text, .richText, .html:
             mode = .text
             let value = item.text ?? item.previewText
-            textLabel.stringValue = value
+            textLabel.stringValue = String(value.prefix(1200))
             textLabel.isHidden = false
         }
         needsLayout = true
@@ -194,14 +196,23 @@ private final class CardHeaderView: FlippedView {
 
     func configure(with item: ClipboardItem) {
         appLabel.stringValue = item.sourceAppName
-        let background = NSColor.white.withAlphaComponent(0.22)
+        let sourceColor = HexColor.nsColor(item.sourceColorHex).usingColorSpace(.sRGB) ?? .systemIndigo
+        func linear(_ component: CGFloat) -> CGFloat {
+            component <= 0.04045 ? component / 12.92 : pow((component + 0.055) / 1.055, 2.4)
+        }
+        let luminance = linear(sourceColor.redComponent) * 0.2126
+            + linear(sourceColor.greenComponent) * 0.7152
+            + linear(sourceColor.blueComponent) * 0.0722
+        let foreground: NSColor = luminance > 0.179 ? .black : .white
+        appLabel.textColor = foreground
+        let background = foreground.withAlphaComponent(0.08)
         badge.configure(
             symbolName: item.kind.symbolName,
             text: item.kind.displayName,
-            tint: .white,
+            tint: foreground,
             background: background
         )
-        layer?.backgroundColor = HexColor.nsColor(item.sourceColorHex).cgColor
+        layer?.backgroundColor = sourceColor.cgColor
         needsLayout = true
     }
 
@@ -352,6 +363,12 @@ final class DrawerCardView: NSView {
 
     override func mouseUp(with event: NSEvent) {
         mouseDownPoint = nil
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        guard let onActivate else { return false }
+        onActivate(index)
+        return true
     }
 
     override func rightMouseDown(with event: NSEvent) {

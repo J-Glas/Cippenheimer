@@ -5,6 +5,30 @@ import Testing
 
 @Suite("Drawer overflow menu")
 struct OverflowMenuTests {
+    @Test func pinboardMenuUpdatesMultipleItemsAndPersists() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let items = ["One", "Two"].map { ClipboardItem(kind: .text, text: $0, contentHash: $0) }
+        let store = try makeStore(directory: directory, items: items)
+        let board = store.addPinboard(name: "Project")
+        let ids = Set(items.map(\.id))
+        try onMain {
+            let drawer = DrawerController(store: store)
+            drawer.show()
+            defer { drawer.hide() }
+            for expectedState: NSControl.StateValue in [.off, .on] {
+                let menu = drawer.makeAssignmentMenu(for: ids)
+                let entry = try #require(menu.item(withTitle: board.name))
+                #expect(entry.state == expectedState)
+                let action = try #require(entry.action)
+                #expect(NSApplication.shared.sendAction(action, to: entry.target, from: entry))
+                let reopened = ClipboardStore(storageDirectory: directory)
+                let expected = expectedState == .off ? ids : Set<UUID>()
+                #expect(Set(reopened.items(in: board.id).map(\.id)) == expected)
+            }
+        }
+    }
+
     @Test func overflowMenuOffersSettings() throws {
         let directory = try makeTemporaryDirectory()
         defer { removeTemporaryDirectory(directory) }

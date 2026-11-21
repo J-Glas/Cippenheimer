@@ -1,0 +1,90 @@
+name: Prepare private draft release
+
+# Select a vX.Y.Z tag when starting this workflow from Actions.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Require a private repository and a version tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" == private ]]
+          [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+      - uses: actions/checkout@v4
+      - name: Verify tag and release version
+        run: |
+          version="$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)"
+          [[ "$GITHUB_REF_NAME" == "v$version" ]]
+      - name: Verify tests, E2E and drawer benchmark
+        run: |
+          swift test
+          ./build.sh
+          dist/Cippenheimer.app/Contents/MacOS/Cippenheimer --benchmark-drawer
+
+  private-draft:
+    needs: qualify
+    environment: private-release
+    runs-on: macos-15
+    permissions:
+      contents: write
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify private repository before signing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: '[[ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" == private ]]'
+      - name: Configure temporary signing keychain
+        env:
+          CERTIFICATE_P12_BASE64: ${{ secrets.CERTIFICATE_P12_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.CERTIFICATE_PASSWORD }}
+          NOTARY_KEY_BASE64: ${{ secrets.NOTARY_KEY_BASE64 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+        run: |
+          set -euo pipefail
+          umask 077
+          temp="$RUNNER_TEMP/cippenheimer-signing"
+          mkdir "$temp"
+          keychain="$temp/release.keychain-db"
+          keychain_password="$(openssl rand -hex 32)"
+          echo "::add-mask::$keychain_password"
+          printf '%s' "$CERTIFICATE_P12_BASE64" | base64 -D > "$temp/signing.p12"
+          printf '%s' "$NOTARY_KEY_BASE64" | base64 -D > "$temp/AuthKey.p8"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security list-keychains -d user -s "$keychain"
+          security default-keychain -d user -s "$keychain"
+          security import "$temp/signing.p12" -k "$keychain" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain"
+          xcrun notarytool store-credentials CippenheimerRelease --key "$temp/AuthKey.p8" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER" --keychain "$keychain"
+      - name: Sign, notarize and verify universal distribution
+        env:
+          SIGN_IDENTITY: ${{ secrets.SIGN_IDENTITY }}
+          NOTARY_PROFILE: CippenheimerRelease
+          NOTARY_KEYCHAIN: ${{ runner.temp }}/cippenheimer-signing/release.keychain-db
+        run: |
+          [[ "$SIGN_IDENTITY" == "Developer ID Application: "* ]]
+          ./scripts/package-dmg.sh
+      - name: Create private draft with verified artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" == private ]]
+          (cd dist && shasum -a 256 -c *.dmg.sha256)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes dist/*.dmg dist/*.dmg.sha256
+      - name: Remove temporary signing material
+        if: always()
+        run: |
+          temp="$RUNNER_TEMP/cippenheimer-signing"
+          security delete-keychain "$temp/release.keychain-db" || true
+          rm -rf "$temp"

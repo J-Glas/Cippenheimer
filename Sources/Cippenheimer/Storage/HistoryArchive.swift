@@ -1,0 +1,234 @@
+import Foundation
+import Darwin
+
+/// The encrypted index is the commit point. Records are immutable and written first,
+/// so interruption leaves either the previous generation or the new one readable.
+final class HistoryArchive {
+    struct Snapshot {
+        var items: [ClipboardItem]
+        var boards: [Pinboard]
+    }
+
+    private struct Index: Codable {
+        var version = 1
+        var generation = UUID()
+        var records: [UUID]
+        var boards: [Pinboard]
+    }
+
+    enum ArchiveError: Error {
+        case unsupportedVersion, duplicateIdentifier, changedOnDisk, lockUnavailable, missingIndex
+    }
+
+    private let directory: URL
+    private let cipher = StoreCipher.shared
+    private let encoder = JSONEncoder()
+    private let decoder = JSONDecoder()
+    private var previous: [UUID: ClipboardItem] = [:]
+    private var references: [UUID: UUID] = [:]
+    private var generation: UUID?
+    private var lastBoards: [Pinboard]?
+    private(set) var needsMigration = false
+    private var indexURL: URL { directory.appendingPathComponent("items.json") }
+    private var boardsURL: URL { directory.appendingPathComponent("pinboards.json") }
+    private var recordsURL: URL { directory.appendingPathComponent("records", isDirectory: true) }
+
+    init(directory: URL) {
+        self.directory = directory
+        decoder.dateDecodingStrategy = .iso8601
+        encoder.dateEncodingStrategy = .iso8601
+    }
+
+    func load() throws -> Snapshot {
+        try withStoreLock {
+            let data = try readIfPresent(indexURL)
+            if let data, isIndex(data) {
+                let index = try decodeIndex(data)
+                var items: [ClipboardItem] = []
+                var mapped: [UUID: UUID] = [:]
+                for reference in index.records {
+                    let record = try cipher.readEncryptedFile(at: recordURL(reference))
+                    let item = try decoder.decode(ClipboardItem.self, from: record)
+                    guard mapped.updateValue(reference, forKey: item.id) == nil else {
+                        throw ArchiveError.duplicateIdentifier
+                    }
+                    items.append(item)
+                }
+                generation = index.generation
+                references = mapped
+                previous = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) })
+                lastBoards = index.boards
+                needsMigration = false
+                // Repair the compatibility copy after an interrupted commit.
+                let boardsData = try? cipher.readEncryptedFile(at: boardsURL)
+                if boardsData.flatMap({ try? decoder.decode([Pinboard].self, from: $0) }) != index.boards {
+                    try cipher.writeEncryptedFile(data: encoder.encode(index.boards), to: boardsURL)
+                }
+                try removeOrphans(keeping: Set(index.records))
+                return Snapshot(items: items, boards: index.boards)
+            }
+
+            if data == nil, FileManager.default.fileExists(atPath: recordsURL.path),
+               try FileManager.default.contentsOfDirectory(atPath: recordsURL.path).contains(where: { $0.hasSuffix(".enc") }) {
+                throw ArchiveError.missingIndex
+            }
+            let items = try data.map { try decoder.decode([ClipboardItem].self, from: $0) } ?? []
+            let boardsData = try readIfPresent(boardsURL)
+            let boards = try boardsData.map { try decoder.decode([Pinboard].self, from: $0) } ?? []
+            guard Set(items.map(\.id)).count == items.count else { throw ArchiveError.duplicateIdentifier }
+            generation = nil
+            references = [:]
+            previous = [:]
+            lastBoards = nil
+            needsMigration = data != nil || boardsData != nil
+            return Snapshot(items: items, boards: boards)
+        }
+    }
+
+    func write(_ snapshot: Snapshot) throws {
+        try withStoreLock {
+            let existing = try readIfPresent(indexURL)
+            let current = try existing.flatMap { isIndex($0) ? try decodeIndex($0).generation : nil }
+            guard generation == current else { throw ArchiveError.changedOnDisk }
+
+            var mapped: [UUID: UUID] = [:]
+            var ordered: [UUID] = []
+            for item in snapshot.items {
+                let reference: UUID
+                if let old = references[item.id], previous[item.id] == item {
+                    reference = old
+                } else {
+                    reference = UUID()
+                    let data = try encoder.encode(item)
+                    try cipher.writeEncryptedFile(data: data, to: recordURL(reference))
+                    if needsMigration {
+                        guard try cipher.readEncryptedFile(at: recordURL(reference)) == data else {
+                            throw StoreCipherError.verificationFailed(recordURL(reference))
+                        }
+                    }
+                }
+                guard mapped.updateValue(reference, forKey: item.id) == nil else {
+                    throw ArchiveError.duplicateIdentifier
+                }
+                ordered.append(reference)
+            }
+
+            // The index includes board memberships and definitions in one atomic commit.
+            let index = Index(records: ordered, boards: snapshot.boards)
+            try cipher.writeEncryptedFile(data: encoder.encode(index), to: indexURL)
+            let obsolete = Set(references.values).subtracting(ordered)
+            generation = index.generation
+            references = mapped
+            previous = Dictionary(uniqueKeysWithValues: snapshot.items.map { ($0.id, $0) })
+            needsMigration = false
+            if lastBoards != snapshot.boards {
+                try cipher.writeEncryptedFile(data: encoder.encode(snapshot.boards), to: boardsURL)
+                lastBoards = snapshot.boards
+            }
+            for reference in obsolete {
+                try FileManager.default.removeItem(at: recordURL(reference))
+            }
+        }
+    }
+
+    private func readIfPresent(_ url: URL) throws -> Data? {
+        do {
+            let data = try Data(contentsOf: url)
+            return cipher.isEncrypted(data) ? try cipher.decrypt(data) : data
+        } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
+            return nil
+        }
+    }
+
+    private func isIndex(_ data: Data) -> Bool {
+        data.first(where: { ![9, 10, 13, 32].contains($0) }) == 123
+    }
+
+    private func decodeIndex(_ data: Data) throws -> Index {
+        let index = try decoder.decode(Index.self, from: data)
+        guard index.version == 1 else { throw ArchiveError.unsupportedVersion }
+        return index
+    }
+
+    private func recordURL(_ reference: UUID) -> URL {
+        recordsURL.appendingPathComponent(reference.uuidString).appendingPathExtension("enc")
+    }
+
+    private func removeOrphans(keeping references: Set<UUID>) throws {
+        guard FileManager.default.fileExists(atPath: recordsURL.path) else { return }
+        for url in try FileManager.default.contentsOfDirectory(at: recordsURL, includingPropertiesForKeys: nil) {
+            guard url.pathExtension == "enc",
+                  let id = UUID(uuidString: url.deletingPathExtension().lastPathComponent),
+                  !references.contains(id) else { continue }
+            try FileManager.default.removeItem(at: url)
+        }
+    }
+
+    private func withStoreLock<T>(_ body: () throws -> T) throws -> T {
+        try AppPaths.ensureDirectory(directory)
+        let descriptor = open(directory.appendingPathComponent(".history.lock").path, O_CREAT | O_RDWR, 0o600)
+        guard descriptor >= 0 else { throw ArchiveError.lockUnavailable }
+        defer { close(descriptor) }
+        guard flock(descriptor, LOCK_EX) == 0 else { throw ArchiveError.lockUnavailable }
+        defer { flock(descriptor, LOCK_UN) }
+        return try body()
+    }
+}
+
+/// Coalesces live mutations and gives explicit saves, reloads and shutdown a flush barrier.
+final class HistoryWriter: @unchecked Sendable {
+    private let archive: HistoryArchive
+    private let queue = DispatchQueue(label: "io.github.cippenheimer.history", qos: .utility)
+    private let lock = NSLock()
+    private var pending: HistoryArchive.Snapshot?
+    private var scheduled = false
+    private var issue: String?
+
+    init(directory: URL) {
+        archive = HistoryArchive(directory: directory)
+    }
+
+    var persistenceIssue: String? { lock.withLock { issue } }
+
+    func load() throws -> (HistoryArchive.Snapshot, Bool) {
+        try queue.sync {
+            let snapshot = try archive.load()
+            lock.withLock { issue = nil }
+            return (snapshot, archive.needsMigration)
+        }
+    }
+
+    func submit(_ snapshot: HistoryArchive.Snapshot, wait: Bool) {
+        lock.lock()
+        pending = snapshot
+        if !scheduled {
+            scheduled = true
+            queue.async { self.drain() }
+        }
+        lock.unlock()
+        if wait { flush() }
+    }
+
+    func flush() { queue.sync {} }
+
+    private func drain() {
+        while true {
+            let snapshot: HistoryArchive.Snapshot? = lock.withLock {
+                guard let snapshot = pending else {
+                    scheduled = false
+                    return nil
+                }
+                pending = nil
+                return snapshot
+            }
+            guard let snapshot else { return }
+            do {
+                try archive.write(snapshot)
+                lock.withLock { issue = nil }
+            } catch {
+                lock.withLock { issue = "History could not be saved. Check storage access and reload." }
+                NSLog("Cippenheimer: encrypted history commit failed.")
+            }
+        }
+    }
+}

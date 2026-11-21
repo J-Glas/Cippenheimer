@@ -264,3 +264,6 @@
 /* Drawer drag handle */
 "Move drawer" = "Drawer verschieben";
 "Drag the top edge to move the clipboard drawer." = "Ziehen Sie die Oberkante, um den Zwischenablage-Drawer zu verschieben.";
+
+"Excluded application bundle IDs" = "Ausgeschlossene Apps (Bundle-IDs)";
+"History storage is unavailable. Check disk and keychain access, then reopen the app." = "Verlaufsspeicher nicht verfügbar. Bitte Laufwerk und Schlüsselbund prüfen und die App erneut öffnen.";

@@ -19,15 +19,18 @@ func removeTemporaryDirectory(_ url: URL) {
     try? FileManager.default.removeItem(at: url)
 }
 
-/// A best-effort snapshot of the general pasteboard.
+/// An isolated pasteboard for capture fixtures in this test process.
+let captureTestPasteboard = NSPasteboard.withUniqueName()
+
+/// A snapshot of the capture fixture.
 struct PasteboardSnapshot {
     private let items: [NSPasteboardItem]
 
-    init(_ pasteboard: NSPasteboard = .general) {
+    init(_ pasteboard: NSPasteboard = captureTestPasteboard) {
         items = (pasteboard.pasteboardItems ?? []).compactMap(Self.copy)
     }
 
-    func restore(to pasteboard: NSPasteboard = .general) {
+    func restore(to pasteboard: NSPasteboard = captureTestPasteboard) {
         _ = pasteboard.clearContents()
         guard !items.isEmpty else { return }
         _ = pasteboard.writeObjects(items)
@@ -69,12 +72,12 @@ func makeStore(
         let data = try encoder.encode(pinboards)
         try data.write(to: directory.appendingPathComponent("pinboards.json"), options: .atomic)
     }
-    return ClipboardStore(storageDirectory: directory)
+    return ClipboardStore(storageDirectory: directory, pasteboard: captureTestPasteboard)
 }
 
 @discardableResult
 func writePasteboardString(_ string: String) -> Bool {
-    let pasteboard = NSPasteboard.general
+    let pasteboard = captureTestPasteboard
     _ = pasteboard.clearContents()
     return pasteboard.setString(string, forType: .string)
 }

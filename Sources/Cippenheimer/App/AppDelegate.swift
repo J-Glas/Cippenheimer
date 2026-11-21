@@ -17,6 +17,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
 
+        if CommandLine.arguments.contains("--benchmark-drawer") {
+            exit(DrawerBenchmark.run())
+        }
+
         let storageDirectory = isE2EMode ? AppPaths.e2eDirectory : ClipboardStore.defaultDirectory
         if isE2EMode {
             // E2E runs from a temporary app path after folder renames; use an
@@ -63,6 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
+        ThumbnailCache.removeLegacyPreviews()
         store.start()
         retentionManager.start()
 
@@ -118,9 +123,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             drawer.hide()
             return
         }
+        Self.openDrawer(drawer, pasteService: pasteService)
+    }
+
+    /// Shared by the Carbon hotkey handler and the packaged performance probe.
+    static func openDrawer(_ drawer: DrawerController, pasteService: PasteService) {
         pasteService.rememberFrontmostApplication()
-        store.reload()
-        drawer.refresh()
         drawer.show()
     }
 
@@ -129,12 +137,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Copies the item, restores the previous application and schedules
         // Cmd+V only when Accessibility access is already granted.
-        let willAutoPaste = pasteService.paste(item: item)
+        _ = pasteService.paste(item: item)
         store.noteOwnWrite(changeCount: NSPasteboard.general.changeCount)
-
-        if !willAutoPaste {
-            NSLog("Cippenheimer: item copied without auto-paste")
-        }
     }
 }
 

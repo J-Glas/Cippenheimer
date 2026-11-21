@@ -109,7 +109,7 @@ struct ClipboardStoreCaptureTests {
         try withSensitiveFilterDisabled {
             let store = try makeStore(directory: directory)
             #expect(writePasteboardString(uniqueTextMarker()))
-            store.noteOwnWrite(changeCount: NSPasteboard.general.changeCount)
+            store.noteOwnWrite(changeCount: captureTestPasteboard.changeCount)
             #expect(store.pollNow() == nil)
 
             store.isPaused = true
@@ -209,7 +209,7 @@ struct ClipboardStorePrivacyTests {
         defer { snapshot.restore() }
 
         let store = try makeStore(directory: directory)
-        let pasteboard = NSPasteboard.general
+        let pasteboard = captureTestPasteboard
         let item = NSPasteboardItem()
         let concealed = NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType")
         guard item.setString("super-secret", forType: .string),

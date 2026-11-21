@@ -21,6 +21,11 @@ final class DrawerController: NSObject {
     private let smartFilterStore: SmartFilterStore
     private let selection = MultiSelectionCoordinator()
     private let contentView = DrawerContentView()
+    private let searchQueue = DispatchQueue(label: "io.github.cippenheimer.app.search", qos: .userInitiated)
+    private var pendingSearch: DispatchWorkItem?
+    private var searchGeneration = 0
+    private var isFiltering = false
+    private var facetsNeedRefresh = true
     private var panel: DrawerPanel?
     private var localKeyMonitor: Any?
     private var selectedPinboardID: UUID?
@@ -69,7 +74,6 @@ final class DrawerController: NSObject {
         tagStore.onChange = { [weak self] in
             self?.refresh()
         }
-        refresh()
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(screenParametersDidChange),
@@ -95,8 +99,8 @@ final class DrawerController: NSObject {
             clampPanelToVisibleScreen(panel)
         }
 
-        // Rebuild the card list from the current store state before presenting.
-        refresh()
+        isVisible = true
+        updateResults()
 
         guard let effect = panel.contentView else { return }
 
@@ -105,17 +109,18 @@ final class DrawerController: NSObject {
         contentView.needsLayout = true
         contentView.layoutSubtreeIfNeeded()
 
-        panel.alphaValue = 0
-        contentView.frame = effect.bounds.offsetBy(dx: 0, dy: -DrawerTheme.panelSlideDistance)
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        panel.alphaValue = reduceMotion ? 1 : 0
+        contentView.frame = effect.bounds.offsetBy(dx: 0, dy: reduceMotion ? 0 : -DrawerTheme.panelSlideDistance)
 
         panel.orderFrontRegardless()
         panel.makeKey()
-        isVisible = true
         installLocalKeyMonitor()
 
         contentView.focusSearch()
         AccessibilityConfigurator.configureDrawer(root: contentView)
 
+        guard !reduceMotion else { return }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = DrawerTheme.animationDuration
             context.timingFunction = CAMediaTimingFunction(name: .easeOut)
@@ -139,6 +144,9 @@ final class DrawerController: NSObject {
         }
 
         isVisible = false
+        pendingSearch?.cancel()
+        searchGeneration += 1
+        isFiltering = false
         animationToken += 1
         let token = animationToken
 
@@ -147,7 +155,7 @@ final class DrawerController: NSObject {
             return
         }
 
-        if let effect = panel.contentView {
+        if let effect = panel.contentView, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
             NSAnimationContext.runAnimationGroup { context in
                 context.duration = DrawerTheme.animationDuration
                 context.timingFunction = CAMediaTimingFunction(name: .easeIn)
@@ -179,6 +187,12 @@ final class DrawerController: NSObject {
     }
 
     func refresh() {
+        facetsNeedRefresh = true
+        guard isVisible else { return }
+        updateResults()
+    }
+
+    private func updateResults() {
         if let active = selectedPinboardID,
            !store.pinboards.contains(where: { $0.id == active }) {
             selectedPinboardID = nil
@@ -189,11 +203,38 @@ final class DrawerController: NSObject {
         query.searchText = contentView.searchText
         query.pinboardID = selectedPinboardID
         filterBar?.query = query
-        filterBar?.configure(items: store.items, tags: tagStore.tags)
+        if facetsNeedRefresh {
+            filterBar?.configure(items: store.items, tags: tagStore.tags)
+            facetsNeedRefresh = false
+        }
 
-        let items = filterBar != nil
-            ? ClipboardFilterEngine.filter(items: store.items, query: query, tags: tagStore)
-            : store.filteredItems(pinboardID: selectedPinboardID, query: contentView.searchText)
+        pendingSearch?.cancel()
+        searchGeneration += 1
+        isFiltering = false
+        let snapshot = store.items
+        if query.isEmpty {
+            applyResults(snapshot)
+        } else if snapshot.count < 300 {
+            applyResults(ClipboardFilterEngine.filter(items: snapshot, query: query, tags: tagStore))
+        } else {
+            let generation = searchGeneration
+            let tags = tagStore
+            let requestedQuery = query
+            isFiltering = true
+            let work = DispatchWorkItem { [weak self] in
+                let result = ClipboardFilterEngine.filter(items: snapshot, query: requestedQuery, tags: tags)
+                DispatchQueue.main.async {
+                    guard let self, self.searchGeneration == generation, self.isVisible else { return }
+                    self.isFiltering = false
+                    self.applyResults(result)
+                }
+            }
+            pendingSearch = work
+            searchQueue.asyncAfter(deadline: .now() + .milliseconds(20), execute: work)
+        }
+    }
+
+    private func applyResults(_ items: [ClipboardItem]) {
         currentItems = items
 
         selection.prune(to: items.map(\.id))
@@ -229,11 +270,14 @@ final class DrawerController: NSObject {
 
     private func setupFiltering() {
         let bar = ClipboardFilterBarView(tagStore: tagStore, smartFilterStore: smartFilterStore)
-        bar.onQueryChanged = { [weak self] _ in
-            self?.refresh()
+        bar.onQueryChanged = { [weak self] query in
+            self?.contentView.setSearchText(query.searchText)
+            self?.updateResults()
         }
-        bar.onSmartFilterApplied = { [weak self] _ in
-            self?.refresh()
+        bar.onSmartFilterApplied = { [weak self] filter in
+            self?.contentView.setSearchText(filter.query.searchText)
+            self?.selectedPinboardID = filter.query.pinboardID
+            self?.updateResults()
         }
         bar.onRequestTagManager = { [weak self] in
             guard let self else { return }
@@ -295,9 +339,9 @@ final class DrawerController: NSObject {
             )
         }
         contentView.onQueryChanged = { [weak self] _ in
-            self?.refresh()
+            self?.updateResults()
         }
-        contentView.onCardClicked = { [weak self] index, clickCount, modifiers in
+        contentView.onCardClicked = { [weak self] index, _, modifiers in
             guard let self, index >= 0, index < self.currentItems.count else { return }
             let clickedID = self.currentItems[index].id
             let visibleIDs = self.currentItems.map(\.id)
@@ -315,9 +359,7 @@ final class DrawerController: NSObject {
             let primary = self.currentItems.firstIndex(where: { $0.id == clickedID }) ?? index
             self.contentView.setSelection(ids: self.selection.selectedIDs, primaryIndex: primary)
             self.updateBulkActions()
-            if clickCount >= 2 {
-                self.activate(index: index)
-            }
+
         }
         contentView.onCardActivated = { [weak self] index in
             self?.activate(index: index)
@@ -704,6 +746,11 @@ final class DrawerController: NSObject {
         tagsItem.representedObject = item.id.uuidString
         menu.addItem(tagsItem)
 
+        let pinboards = NSMenuItem(title: L10n.tr(L10nKey.pinboardsSection), action: nil, keyEquivalent: "")
+        let ids: Set<UUID> = selection.selectedIDs.contains(item.id) ? selection.selectedIDs : [item.id]
+        pinboards.submenu = makeAssignmentMenu(for: ids)
+        menu.addItem(pinboards)
+
         let deleteItem = NSMenuItem(
             title: L10n.tr(L10nKey.delete),
             action: #selector(deleteItemFromMenu(_:)),
@@ -714,6 +761,43 @@ final class DrawerController: NSObject {
         menu.addItem(deleteItem)
 
         NSMenu.popUpContextMenu(menu, with: event, for: contentView)
+    }
+
+    private struct PinAction {
+        let board: UUID?
+        let itemIDs: Set<UUID>
+        let pinned: Bool
+    }
+
+    func makeAssignmentMenu(for ids: Set<UUID>) -> NSMenu {
+        let menu = NSMenu()
+        let selected = currentItems.filter { ids.contains($0.id) }
+        for board in store.pinboards {
+            let count = selected.filter { $0.pinboardIDs.contains(board.id) }.count
+            let entry = menu.addItem(withTitle: board.name, action: #selector(assignBoard(_:)), keyEquivalent: "")
+            entry.state = count == 0 ? .off : count == selected.count ? .on : .mixed
+            entry.representedObject = PinAction(board: board.id, itemIDs: ids, pinned: entry.state != .on)
+            entry.target = self
+        }
+        if menu.items.count > 0 { menu.addItem(.separator()) }
+        let entry = menu.addItem(withTitle: L10n.tr(L10nKey.newPinboard), action: #selector(assignBoard(_:)), keyEquivalent: "")
+        entry.target = self
+        entry.representedObject = PinAction(board: nil, itemIDs: ids, pinned: true)
+        return menu
+    }
+
+    @objc private func assignBoard(_ sender: NSMenuItem) {
+        guard let action = sender.representedObject as? PinAction, !action.itemIDs.isEmpty else { return }
+        let boardID: UUID
+        if let existing = action.board {
+            boardID = existing
+        } else {
+            addPinboard()
+            guard let created = selectedPinboardID else { return }
+            boardID = created
+        }
+        store.setPinned(action.pinned, itemIDs: action.itemIDs, pinboardID: boardID)
+        refresh()
     }
 
     @objc private func copyItemFromMenu(_ sender: NSMenuItem) {
@@ -854,12 +938,13 @@ final class DrawerController: NSObject {
     }
 
     private func activate(index: Int) {
-        guard index >= 0, index < currentItems.count else { return }
+        guard !isFiltering, currentItems.indices.contains(index) else { return }
         select(index: index, scroll: true)
         onSelect?(currentItems[index])
     }
 
     private func activateSelected() {
+        guard !isFiltering else { return }
         let index = selectedIndex
         guard index >= 0, index < currentItems.count else { return }
         onSelect?(currentItems[index])
@@ -905,7 +990,11 @@ final class DrawerController: NSObject {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
 
         if event.keyCode == 53 { // Escape
-            if selection.selectedCount > 0 {
+            if contentView.isQuickPreviewVisible {
+                contentView.dismissQuickPreview()
+                return true
+            }
+            if selection.selectedCount > 1 {
                 selection.clear()
                 contentView.setSelection(ids: [], primaryIndex: selectedIndex)
                 updateBulkActions()
@@ -918,6 +1007,12 @@ final class DrawerController: NSObject {
         if flags.contains(.command) {
             let characters = event.charactersIgnoringModifiers?.lowercased()
 
+            if characters == "p", let id = selectedItemID, !isFiltering {
+                let ids = selection.selectedIDs.isEmpty ? [id] : selection.selectedIDs
+                let menu = makeAssignmentMenu(for: ids)
+                menu.popUp(positioning: nil, at: NSPoint(x: 50, y: 50), in: contentView)
+                return true
+            }
             if characters == "a", !isSearchFieldFocused {
                 selection.selectAll(visibleIDs: currentItems.map(\.id))
                 contentView.setSelection(ids: selection.selectedIDs, primaryIndex: selectedIndex)
@@ -953,9 +1048,11 @@ final class DrawerController: NSObject {
 
         switch event.keyCode {
         case 123: // Left arrow
+            if isSearchFieldFocused && !contentView.searchText.isEmpty { return false }
             moveSelection(by: -1)
             return true
         case 124: // Right arrow
+            if isSearchFieldFocused && !contentView.searchText.isEmpty { return false }
             moveSelection(by: 1)
             return true
         case 126: // Up arrow
@@ -1039,7 +1136,7 @@ final class DrawerController: NSObject {
     private func layoutPanel(_ panel: DrawerPanel) {
         guard let screen = NSScreen.main ?? NSScreen.screens.first else { return }
         let visible = screen.visibleFrame
-        let width = max(DrawerTheme.minimumPanelWidth, visible.width - 48)
+        let width = min(visible.width, max(DrawerTheme.minimumPanelWidth, visible.width - 48))
         let height = DrawerTheme.panelHeight
         let origin = NSPoint(
             x: visible.midX - width / 2,
@@ -1052,7 +1149,7 @@ final class DrawerController: NSObject {
 
     /// Keeps a user-positioned drawer on a visible screen after display changes.
     private func clampPanelToVisibleScreen(_ panel: DrawerPanel) {
-        guard let screen = NSScreen.main ?? NSScreen.screens.first else { return }
+        guard let screen = panel.screen ?? NSScreen.main ?? NSScreen.screens.first else { return }
         let visible = screen.visibleFrame
         var frame = panel.frame
         frame.size.width = min(frame.width, visible.width)

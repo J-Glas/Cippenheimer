@@ -10,25 +10,15 @@ import UniformTypeIdentifiers
 
 /// Generates and caches small previews for clipboard items.
 ///
-/// The cache is a process-wide, thread-safe facade around:
-/// - an in-memory `NSCache` limited by count and pixel cost, and
-/// - a bounded on-disk PNG cache at
-///   `~/Library/Caches/io.github.cippenheimer.app/thumbnails/`.
-///
-/// Generation never touches the network. URL favicons are used only when the
-/// clipboard entry already has `faviconData`; otherwise a deterministic monogram
-/// tile is drawn locally. File thumbnails use `NSWorkspace` icons, and colors are
-/// rendered as a bordered swatch.
-///
-/// Completions are always delivered on the main queue, even when the answer comes
-/// from the in-memory or disk cache, so callers can update AppKit views directly.
+/// Previews live only in bounded memory. Image rendering is coalesced and
+/// completions are delivered on the main queue.
 final class ThumbnailCache {
     static let shared = ThumbnailCache()
 
-    /// Bump when rendering changes so old disk entries stop being reused.
+    /// Included in the cache identity.
     static let rendererVersion = 1
 
-    /// Default disk location for rendered thumbnails.
+    /// Location used by older versions for unencrypted previews.
     static var defaultDirectory: URL {
         let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
@@ -37,44 +27,27 @@ final class ThumbnailCache {
             .appendingPathComponent("thumbnails", isDirectory: true)
     }
 
-    let directory: URL
-    let maximumDiskBytes: Int
-
     private let memoryCache = NSCache<NSString, NSImage>()
-    private let workQueue = DispatchQueue(
-        label: "io.github.cippenheimer.app.thumbnails",
-        qos: .utility,
-        attributes: .concurrent
-    )
+    private let workQueue = DispatchQueue(label: "io.github.cippenheimer.app.thumbnails", qos: .utility)
     private let stateLock = NSLock()
 
-    /// Maps a content token (content hash or item UUID) to every cache key that
-    /// was produced for that item. Used by `invalidate(item:)`.
-    private var keyRegistry: [String: Set<String>] = [:]
-    /// Coalesces concurrent requests for the same key.
-    private var inFlight: [String: [(NSImage?) -> Void]] = [:]
-    private var diskWriteCount = 0
+    private struct Request {
+        let id = UUID()
+        var callbacks: [(NSImage?) -> Void]
+    }
+    private var inFlight: [String: Request] = [:]
+    private var keysByToken: [String: Set<String>] = [:]
 
-    private static let pngType = UTType.png.identifier as CFString
+    init(memoryCountLimit: Int = 400, memoryCostLimit: Int = 64 * 1024 * 1024) {
+        memoryCache.countLimit = max(1, memoryCountLimit)
+        memoryCache.totalCostLimit = max(1, memoryCostLimit)
+    }
 
-    init(
-        directory: URL = ThumbnailCache.defaultDirectory,
-        memoryCountLimit: Int = 400,
-        memoryCostLimit: Int = 64 * 1024 * 1024,
-        maximumDiskBytes: Int = 64 * 1024 * 1024
-    ) {
-        self.directory = directory
-        self.maximumDiskBytes = max(8 * 1024 * 1024, maximumDiskBytes)
-        memoryCache.countLimit = max(16, memoryCountLimit)
-        memoryCache.totalCostLimit = max(4 * 1024 * 1024, memoryCostLimit)
-
-        // Caching is opportunistic; a missing cache directory must never break the UI.
-        try? FileManager.default.createDirectory(
-            at: directory,
-            withIntermediateDirectories: true
-        )
-        workQueue.async { [weak self] in
-            self?.trimDiskCache()
+    static func removeLegacyPreviews(at directory: URL = defaultDirectory) {
+        let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+        for file in files where file.pathExtension.lowercased() == "png" {
+            do { try FileManager.default.removeItem(at: file) }
+            catch { NSLog("Cippenheimer: could not remove a legacy preview") }
         }
     }
 
@@ -106,7 +79,7 @@ final class ThumbnailCache {
         return "\(token)-\(fingerprint)-\(Int(pixels.width))x\(Int(pixels.height))-v\(Self.rendererVersion)"
     }
 
-    /// Synchronous cache lookup. Checks memory first and then the disk cache.
+    /// Synchronous cache lookup. Checks the bounded memory cache.
     ///
     /// This method never renders. Use it in `configure(with:)` to avoid flashing a
     /// placeholder when a thumbnail is already available, and use the asynchronous
@@ -119,18 +92,7 @@ final class ThumbnailCache {
         guard size.width > 0, size.height > 0 else { return nil }
         let actualScale = max(1, scale ?? Self.mainScreenScale())
         let key = cacheKey(for: item, size: size, scale: actualScale)
-        let token = Self.token(for: item)
-        let pixels = Self.pixelSize(for: size, scale: actualScale)
-
-        if let image = memoryCache.object(forKey: key as NSString) {
-            return image
-        }
-        guard let data = try? Data(contentsOf: fileURL(for: key)),
-              let image = Self.image(fromEncodedData: data, pointSize: size) else {
-            return nil
-        }
-        storeInMemory(image, key: key, token: token, pixels: pixels)
-        return image
+        return memoryCache.object(forKey: key as NSString)
     }
 
     /// Generates or loads a thumbnail using the main screen scale.
@@ -167,43 +129,46 @@ final class ThumbnailCache {
         let token = Self.token(for: item)
         let pixels = Self.pixelSize(for: size, scale: actualScale)
 
+        stateLock.lock()
         if let image = memoryCache.object(forKey: key as NSString) {
+            stateLock.unlock()
             deliver(image, to: completion)
             return
         }
-
-        stateLock.lock()
-        if var callbacks = inFlight[key] {
-            callbacks.append(completion)
-            inFlight[key] = callbacks
+        if inFlight[key] != nil {
+            inFlight[key]?.callbacks.append(completion)
             stateLock.unlock()
             return
         }
-        inFlight[key] = [completion]
+
+        // Keep metadata bounded even when NSCache evicts images on its own.
+        if keysByToken.count >= 4096 {
+            keysByToken.removeAll()
+            memoryCache.removeAllObjects()
+        }
+        let request = Request(callbacks: [completion])
+        inFlight[key] = request
         stateLock.unlock()
 
         workQueue.async {
-            var result: NSImage?
-
-            if let data = try? Data(contentsOf: self.fileURL(for: key)),
-               let image = Self.image(fromEncodedData: data, pointSize: size) {
-                result = image
-                self.storeInMemory(image, key: key, token: token, pixels: pixels)
-            } else if let cgImage = self.renderCGImage(
-                for: item,
-                pixelSize: pixels
-            ) {
-                let image = NSImage(cgImage: cgImage, size: size)
-                result = image
-                self.storeInMemory(image, key: key, token: token, pixels: pixels)
-                self.writeToDisk(cgImage, key: key)
+            let image = self.renderCGImage(for: item, pixelSize: pixels).map { NSImage(cgImage: $0, size: size) }
+            self.stateLock.lock()
+            guard let active = self.inFlight[key], active.id == request.id else {
+                self.stateLock.unlock()
+                return
             }
-
-            self.finish(key: key, image: result)
+            self.inFlight.removeValue(forKey: key)
+            if let image {
+                let cost = max(1, Int(pixels.width * pixels.height * 4))
+                self.memoryCache.setObject(image, forKey: key as NSString, cost: cost)
+                self.keysByToken[token, default: []].insert(key)
+            }
+            self.stateLock.unlock()
+            for callback in active.callbacks { self.deliver(image, to: callback) }
         }
     }
 
-    /// Asynchronously warms the memory/disk cache for a limited number of items.
+    /// Asynchronously warms the memory cache for a limited number of items.
     func prewarm(items: [ClipboardItem], size: NSSize, limit: Int = 24) {
         guard size.width > 0, size.height > 0, limit > 0 else { return }
         for item in items.prefix(limit) {
@@ -215,94 +180,22 @@ final class ThumbnailCache {
     func invalidate(item: ClipboardItem) {
         let token = Self.token(for: item)
         stateLock.lock()
-        let registeredKeys = keyRegistry.removeValue(forKey: token) ?? []
+        let keys = keysByToken.removeValue(forKey: token) ?? []
+        for key in keys { memoryCache.removeObject(forKey: key as NSString) }
+        let pending = inFlight.keys.filter { $0.hasPrefix(token + "-") }
+        let callbacks = pending.flatMap { inFlight.removeValue(forKey: $0)?.callbacks ?? [] }
         stateLock.unlock()
-
-        for key in registeredKeys {
-            memoryCache.removeObject(forKey: key as NSString)
-            try? FileManager.default.removeItem(at: fileURL(for: key))
-        }
-
-        // Remove any disk entries that were written before the item was registered.
-        if let urls = try? FileManager.default.contentsOfDirectory(
-            at: directory,
-            includingPropertiesForKeys: nil,
-            options: [.skipsHiddenFiles]
-        ) {
-            for url in urls where url.lastPathComponent.hasPrefix("\(token)-") {
-                try? FileManager.default.removeItem(at: url)
-            }
-        }
+        for callback in callbacks { deliver(nil, to: callback) }
     }
 
-    /// Drops all memory and disk entries. Pending completions receive `nil`.
     func invalidateAll() {
-        memoryCache.removeAllObjects()
-
         stateLock.lock()
-        let pending = inFlight.values.flatMap { $0 }
+        let callbacks = inFlight.values.flatMap(\.callbacks)
         inFlight.removeAll()
-        keyRegistry.removeAll()
+        keysByToken.removeAll()
+        memoryCache.removeAllObjects()
         stateLock.unlock()
-
-        for completion in pending {
-            deliver(nil, to: completion)
-        }
-
-        workQueue.async { [weak self] in
-            guard let self else { return }
-            let fileManager = FileManager.default
-            if let urls = try? fileManager.contentsOfDirectory(
-                at: self.directory,
-                includingPropertiesForKeys: nil,
-                options: [.skipsHiddenFiles]
-            ) {
-                for url in urls {
-                    try? fileManager.removeItem(at: url)
-                }
-            }
-        }
-    }
-
-    /// Alias for `invalidateAll()`.
-    func clear() {
-        invalidateAll()
-    }
-
-    /// Deletes the oldest disk cache entries until the cache fits in `maxBytes`.
-    func trimDiskCache(maxBytes: Int? = nil) {
-        let limit = max(0, maxBytes ?? maximumDiskBytes)
-        let fileManager = FileManager.default
-        guard let urls = try? fileManager.contentsOfDirectory(
-            at: directory,
-            includingPropertiesForKeys: [.contentModificationDateKey, .fileSizeKey],
-            options: [.skipsHiddenFiles]
-        ) else {
-            return
-        }
-
-        var entries: [(url: URL, date: Date, size: Int)] = []
-        var total = 0
-        for url in urls where url.pathExtension.lowercased() == "png" {
-            let values = try? url.resourceValues(
-                forKeys: [.contentModificationDateKey, .fileSizeKey]
-            )
-            let size = values?.fileSize ?? 0
-            total += size
-            entries.append((
-                url: url,
-                date: values?.contentModificationDate ?? .distantPast,
-                size: size
-            ))
-        }
-
-        guard total > limit else { return }
-        entries.sort { $0.date < $1.date }
-        for entry in entries {
-            guard total > limit else { break }
-            try? fileManager.removeItem(at: entry.url)
-            total -= entry.size
-        }
+        for callback in callbacks { deliver(nil, to: callback) }
     }
 
     // MARK: Cache internals
@@ -340,62 +233,9 @@ final class ThumbnailCache {
         return String(hash, radix: 16)
     }
 
-    private func fileURL(for key: String) -> URL {
-        directory.appendingPathComponent(key).appendingPathExtension("png")
-    }
-
-    private func storeInMemory(
-        _ image: NSImage,
-        key: String,
-        token: String,
-        pixels: CGSize
-    ) {
-        let cost = max(1, Int(pixels.width * pixels.height * 4))
-        memoryCache.setObject(image, forKey: key as NSString, cost: cost)
-
-        stateLock.lock()
-        var keys = keyRegistry[token] ?? []
-        keys.insert(key)
-        keyRegistry[token] = keys
-        if keyRegistry.count > 4096 {
-            // Bound memory used by the invalidation index. The NSCache itself stays
-            // bounded by count/cost; invalidation still scans disk by prefix.
-            keyRegistry.removeAll(keepingCapacity: true)
-            keyRegistry[token] = keys
-        }
-        stateLock.unlock()
-    }
-
-    private func finish(key: String, image: NSImage?) {
-        stateLock.lock()
-        let callbacks = inFlight.removeValue(forKey: key) ?? []
-        stateLock.unlock()
-        for completion in callbacks {
-            deliver(image, to: completion)
-        }
-    }
-
     private func deliver(_ image: NSImage?, to completion: @escaping (NSImage?) -> Void) {
         DispatchQueue.main.async {
             completion(image)
-        }
-    }
-
-    private func writeToDisk(_ image: CGImage, key: String) {
-        guard let data = Self.pngData(from: image) else { return }
-        do {
-            try data.write(to: fileURL(for: key), options: .atomic)
-        } catch {
-            // Disk caching is best-effort. The memory cache already holds the image.
-            return
-        }
-
-        stateLock.lock()
-        diskWriteCount += 1
-        let shouldTrim = diskWriteCount % 32 == 0
-        stateLock.unlock()
-        if shouldTrim {
-            trimDiskCache()
         }
     }
 
@@ -458,14 +298,6 @@ final class ThumbnailCache {
                 pixelSize: pixelSize
             )
         }
-    }
-
-    private static func image(fromEncodedData data: Data, pointSize: NSSize) -> NSImage? {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-              let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
-            return nil
-        }
-        return NSImage(cgImage: cgImage, size: pointSize)
     }
 
     private static func decodedImage(from data: Data) -> CGImage? {
@@ -786,20 +618,7 @@ final class ThumbnailCache {
         )
     }
 
-    private static func pngData(from image: CGImage) -> Data? {
-        let data = NSMutableData()
-        guard let destination = CGImageDestinationCreateWithData(
-            data as CFMutableData,
-            pngType,
-            1,
-            nil
-        ) else {
-            return nil
-        }
-        CGImageDestinationAddImage(destination, image, nil)
-        guard CGImageDestinationFinalize(destination) else { return nil }
-        return data as Data
-    }
+
 }
 
 // MARK: - Pasteboard representations
@@ -1100,9 +919,7 @@ final class MultiSelectionCoordinator {
     func deleteSelected(from store: ClipboardStore) -> Int {
         let ids = selectedIDs
         guard !ids.isEmpty else { return 0 }
-        for id in ids {
-            store.deleteItem(id: id)
-        }
+        store.deleteItems(ids: ids)
         clear()
         return ids.count
     }
@@ -1776,65 +1593,3 @@ enum AccessibilityConfigurator {
         return clipped + "…"
     }
 }
-
-// MARK: - Integration contract
-//
-// The lead wires this file into the drawer as follows.
-//
-// 1. Thumbnails
-//    - Keep one cache: `ThumbnailCache.shared` (or inject a custom instance).
-//    - In `DrawerCardView.configure(with:index:isSelected:)` and
-//      `DrawerListRowView.configure(with:index:isSelected:)`, first check
-//      `cachedThumbnail(for:size:)` for an instant image. If it returns nil, call
-//      `thumbnail(for:size:)` and update the image view from the main-queue
-//      completion. Guard against stale completions by comparing `item.id` with the
-//      view's current item ID.
-//    - Card image preview is about 172x150 points; row thumbnail is 38x38 points.
-//
-// 2. Multi-selection
-//    - Add `let selection = MultiSelectionCoordinator()` to `DrawerContentView`
-//      (or `DrawerController`) and call `handleClick(itemID:visibleIDs:modifiers:)`
-//      from card/row click handlers. The existing `onClick` closure only receives
-//      `(index, clickCount)`; either extend it with `NSEvent.ModifierFlags` or read
-//      `NSApp.currentEvent?.modifierFlags ?? []` inside the handler.
-//    - Call `selection.prune(to: items.map(\.id))` after every reload so hidden
-//      items are not part of a bulk action.
-//    - Reflect the selection by calling `setSelected(_:)` on cards and rows based
-//      on `selection.isSelected(item.id)`.
-//    - Insert a `BulkActionBarView` near the top row (for example below the search
-//      field) and call `updateSelectionCount(selection.selectedCount)`. Wire
-//      `onCopy` to `selection.copySelected(from: items, store: store)`, `onTag` to
-//      your tag UI, and `onDelete` to `selection.deleteSelected(from: store)`.
-//    - Bulk copy already calls `store.noteOwnWrite(changeCount:)`, preventing the
-//      poller from re-capturing the app's own pasteboard write.
-//
-// 3. Drag and drop
-//    - Add these stored properties to `DrawerCardView` and `DrawerListRowView`:
-//      `private var mouseDownPoint: NSPoint?`
-//      and a closure `var itemsForDrag: (() -> [ClipboardItem])?`.
-//    - In `mouseDown(with:)`, save `convert(event.locationInWindow, from: nil)` and
-//      keep the existing click handling. In `mouseDragged(with:)`:
-//
-//          guard let start = mouseDownPoint else { return }
-//          let point = convert(event.locationInWindow, from: nil)
-//          guard hypot(point.x - start.x, point.y - start.y) >= 4 else { return }
-//          guard let items = itemsForDrag?(), !items.isEmpty else { return }
-//          mouseDownPoint = nil
-//          ClipboardDragHelper.beginDrag(items: items, from: self, event: event)
-//
-//    - `DrawerContentView` supplies `itemsForDrag`: when the dragged index is part
-//      of the current multi-selection, return `selection.selectedItems(from: items)`;
-//      otherwise return `[items[index]]`.
-//    - Do not start a drag on double-click; let the existing activate/paste path run.
-//
-// 4. Accessibility
-//    - Call `AccessibilityConfigurator.configureDrawer(root: contentView)` at the
-//      end of `DrawerContentView.reload(...)` and after `layoutSubtreeIfNeeded()`
-//      in `DrawerController.show()`. The pass is idempotent and cheap enough for
-//      reloads, but it must run after cards, rows, tabs and the bulk bar exist.
-//    - Use `AccessibilityConfigurator.configureItemView(_:label:help:)` for any new
-//      custom item view, and `configureButton(_:label:help:)` for icon-only buttons.
-//
-// 5. Privacy
-//    - Nothing in this file performs network requests, prompts for permissions or
-//      uses Accessibility/Input Monitoring APIs. Drags use only public AppKit APIs.

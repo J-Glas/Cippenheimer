@@ -278,6 +278,17 @@ final class StatusItemController: NSObject {
         sensitiveCheckbox = sensitive
         stack.addArrangedSubview(sensitive)
 
+        let exclusions = NSTextField(string: store.excludedBundleIDs.sorted().joined(separator: ", "))
+        let exclusionsLabel = NSTextField(labelWithString: L10n.tr("Excluded application bundle IDs"))
+        exclusions.placeholderString = "com.apple.Terminal, com.apple.Notes"
+        exclusions.setAccessibilityLabel(exclusionsLabel.stringValue)
+        exclusions.target = self
+        exclusions.action = #selector(updateExclusions(_:))
+        exclusions.cell?.sendsActionOnEndEditing = true
+        stack.addArrangedSubview(exclusionsLabel)
+        stack.addArrangedSubview(exclusions)
+        exclusions.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+
         let privacyNote = makeWrappingNote(
             L10n.tr(L10nKey.privacyNote)
         )
@@ -451,7 +462,16 @@ final class StatusItemController: NSObject {
         return row
     }
 
+    @objc private func updateExclusions(_ field: NSTextField) {
+        let separators = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: ",;"))
+        store.excludedBundleIDs = Set(field.stringValue.components(separatedBy: separators).filter { !$0.isEmpty })
+        field.stringValue = store.excludedBundleIDs.sorted().joined(separator: ", ")
+    }
+
     private func storageSummaryText() -> String {
+        if store.persistenceIssue != nil {
+            return L10n.tr("History storage is unavailable. Check disk and keychain access, then reopen the app.")
+        }
         let pinnedCount = store.items.filter(\.isPinned).count
         return L10n.format(
             L10nKey.storageSummary,

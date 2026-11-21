@@ -2,7 +2,7 @@ name: Cippenheimer CI
 
 on:
   push:
-    branches: ["main", "master"]
+    branches: ["main", "master", "codex/**"]
   pull_request:
   workflow_dispatch:
 
@@ -13,65 +13,20 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  # Ad-hoc signing avoids requiring a developer certificate on CI runners.
-  SIGN_IDENTITY: "-"
-
 jobs:
-  build:
-    name: Build and unit tests
+  verify:
     runs-on: macos-15
     timeout-minutes: 30
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Show toolchain versions
+      - uses: actions/checkout@v4
+      - name: Record toolchain
         run: |
           xcodebuild -version
           swift --version
-
-      - name: Build, package and sign (skip E2E)
-        env:
-          SKIP_E2E: "1"
-        run: ./build.sh
-
-      - name: Verify privacy manifest packaging
-        run: |
-          MANIFEST="dist/Cippenheimer.app/Contents/Resources/PrivacyInfo.xcprivacy"
-          if [[ -f "$MANIFEST" ]]; then
-            plutil -lint "$MANIFEST"
-          else
-            echo "error: privacy manifest is missing from the app bundle" >&2
-            exit 1
-          fi
-
-      - name: Run unit tests
-        run: |
-          if grep -q 'CippenheimerTests' Package.swift; then
-            # A clean test build avoids stale Swift Testing macro-plugin state
-            # after the preceding release build.
-            swift package clean
-            swift test
-          else
-            echo "error: CippenheimerTests target is missing" >&2
-            exit 1
-          fi
-
-  e2e:
-    name: Non-interactive E2E
-    runs-on: macos-15
-    needs: build
-    timeout-minutes: 20
-    # GitHub-hosted runners occasionally lack an active GUI session. The suite is
-    # attempted on every run but a headless failure does not block the build.
-    continue-on-error: true
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Show Swift version
-        run: swift --version
-
-      - name: Build, package, sign and run E2E
-        run: ./build.sh
+      - name: Verify unit and UI tests
+        run: swift test
+      - name: Verify universal install, E2E and 10,000-item drawer
+        run: ./scripts/package-dmg.sh
+      - name: Verify disk image checksum
+        working-directory: dist
+        run: shasum -a 256 -c *.dmg.sha256

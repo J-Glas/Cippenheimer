@@ -17,6 +17,39 @@ struct TagsAndFilterTests {
         return (store, directory, items)
     }
 
+    @Test func unreadableMetadataIsPreservedUntilReloadSucceeds() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        configureTestCipher()
+        let tags = TagStore(storageDirectory: directory)
+        let filters = SmartFilterStore(storageDirectory: directory)
+        let tag = try #require(tags.createTag(name: "Keep"))
+        let filter = try #require(filters.save(name: "Keep", query: ClipboardQuery()))
+        let damaged = Data("invalid archive".utf8)
+        let tagsURL = directory.appendingPathComponent(TagStore.fileName)
+        let filtersURL = directory.appendingPathComponent(SmartFilterStore.fileName)
+        let originalTags = try Data(contentsOf: tagsURL)
+        let originalFilters = try Data(contentsOf: filtersURL)
+        for url in [tagsURL, filtersURL] { try damaged.write(to: url) }
+
+        tags.reload()
+        filters.reload()
+        #expect(tags.tag(withID: tag.id) != nil)
+        #expect(filters.filter(withID: filter.id) != nil)
+        #expect(!tags.deleteTag(id: tag.id))
+        #expect(!filters.delete(id: filter.id))
+        tags.persist()
+        filters.persist()
+        for url in [tagsURL, filtersURL] { #expect(try Data(contentsOf: url) == damaged) }
+
+        try originalTags.write(to: tagsURL)
+        try originalFilters.write(to: filtersURL)
+        tags.reload()
+        filters.reload()
+        #expect(tags.deleteTag(id: tag.id))
+        #expect(filters.delete(id: filter.id))
+    }
+
     @Test func tagLifecycleAndFiltering() throws {
         let (store, directory, items) = try seededStore()
         defer { removeTemporaryDirectory(directory) }
@@ -238,10 +271,20 @@ struct SelectionAndHotkeyTests {
 @MainActor
 @Suite("Thumbnails", .serialized)
 struct ThumbnailTests {
-    @Test func colorThumbnailIsGenerated() async throws {
+    @Test func legacyPreviewCleanupOnlyRemovesPreviewFiles() throws {
         let directory = try makeTemporaryDirectory()
         defer { removeTemporaryDirectory(directory) }
-        let cache = ThumbnailCache(directory: directory, maximumDiskBytes: 8 * 1024 * 1024)
+        let preview = directory.appendingPathComponent("legacy.png")
+        let retained = directory.appendingPathComponent("metadata")
+        try Data([1]).write(to: preview)
+        try Data([2]).write(to: retained)
+        ThumbnailCache.removeLegacyPreviews(at: directory)
+        #expect(!FileManager.default.fileExists(atPath: preview.path))
+        #expect(try Data(contentsOf: retained) == Data([2]))
+    }
+
+    @Test func colorThumbnailIsGenerated() async throws {
+        let cache = ThumbnailCache()
         let item = ClipboardItem(
             kind: .color,
             colorHex: "#12AB34",

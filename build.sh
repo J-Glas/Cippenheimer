@@ -16,18 +16,29 @@ RESOURCES_DIR="$CONTENTS_DIR/Resources"
 SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 
 echo "==> Building Swift package (release)"
-swift build -c release --product "$APP_NAME"
-BIN_PATH="$(swift build -c release --show-bin-path)/$APP_NAME"
-
-if [[ ! -x "$BIN_PATH" ]]; then
-    echo "error: built binary not found at $BIN_PATH" >&2
-    exit 1
+binaries=()
+if [[ "${UNIVERSAL:-0}" == "1" ]]; then
+    for arch in arm64 x86_64; do
+        args=(-c release --arch "$arch" --scratch-path "$ROOT/.build/universal/$arch")
+        swift build "${args[@]}" --product "$APP_NAME"
+        binary_dir="$(swift build "${args[@]}" --show-bin-path)"
+        binaries+=("$binary_dir/$APP_NAME")
+    done
+else
+    swift build -c release --product "$APP_NAME"
+    binary_dir="$(swift build -c release --show-bin-path)"
+    binaries+=("$binary_dir/$APP_NAME")
 fi
 
 echo "==> Packaging $BUNDLE_DIR"
 rm -rf "$BUNDLE_DIR"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
-cp "$BIN_PATH" "$MACOS_DIR/$APP_NAME"
+if [[ "${#binaries[@]}" == "2" ]]; then
+    lipo -create "${binaries[@]}" -output "$MACOS_DIR/$APP_NAME"
+    lipo -verify_arch arm64 x86_64 "$MACOS_DIR/$APP_NAME"
+else
+    cp "${binaries[0]}" "$MACOS_DIR/$APP_NAME"
+fi
 chmod +x "$MACOS_DIR/$APP_NAME"
 
 # Localized resources are shipped directly in Contents/Resources so that
@@ -39,85 +50,23 @@ if [[ -d "$ROOT/Sources/Cippenheimer/Resources" ]]; then
         done
 fi
 
-if [[ -f "$ROOT/Resources/AppIcon.icns" ]]; then
-    cp "$ROOT/Resources/AppIcon.icns" "$RESOURCES_DIR/AppIcon.icns"
-fi
+cp "$ROOT/Resources/AppIcon.icns" "$RESOURCES_DIR/AppIcon.icns"
 
-if [[ -f "$ROOT/Resources/PrivacyInfo.xcprivacy" ]]; then
-    cp "$ROOT/Resources/PrivacyInfo.xcprivacy" "$RESOURCES_DIR/PrivacyInfo.xcprivacy"
-fi
+cp "$ROOT/Resources/PrivacyInfo.xcprivacy" "$RESOURCES_DIR/PrivacyInfo.xcprivacy"
 
-cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>CFBundleDevelopmentRegion</key>
-    <string>en</string>
-    <key>CFBundleExecutable</key>
-    <string>Cippenheimer</string>
-    <key>CFBundleIdentifier</key>
-    <string>io.github.cippenheimer.app</string>
-    <key>CFBundleInfoDictionaryVersion</key>
-    <string>6.0</string>
-    <key>CFBundleName</key>
-    <string>Cippenheimer</string>
-    <key>CFBundleDisplayName</key>
-    <string>Cippenheimer</string>
-    <key>CFBundlePackageType</key>
-    <string>APPL</string>
-    <key>CFBundleShortVersionString</key>
-    <string>1.0.6</string>
-    <key>CFBundleVersion</key>
-    <string>7</string>
-    <key>CFBundleIconFile</key>
-    <string>AppIcon</string>
-    <key>CFBundleLocalizations</key>
-    <array>
-        <string>en</string>
-        <string>de</string>
-    </array>
-    <key>LSMinimumSystemVersion</key>
-    <string>14.0</string>
-    <key>LSUIElement</key>
-    <true/>
-    <key>NSHighResolutionCapable</key>
-    <true/>
-    <key>NSPrincipalClass</key>
-    <string>NSApplication</string>
-    <key>NSSupportsAutomaticGraphicsSwitching</key>
-    <true/>
-</dict>
-</plist>
-PLIST
-
+cp "$ROOT/Resources/Info.plist" "$CONTENTS_DIR/Info.plist"
+plutil -lint "$CONTENTS_DIR/Info.plist" "$RESOURCES_DIR/PrivacyInfo.xcprivacy"
 echo "==> Signing with identity '$SIGN_IDENTITY'"
-codesign --force --deep --sign "$SIGN_IDENTITY" "$BUNDLE_DIR"
+if [[ "$SIGN_IDENTITY" == "-" ]]; then
+    codesign --force --deep --sign - "$BUNDLE_DIR"
+else
+    codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" "$BUNDLE_DIR"
+fi
+codesign --verify --deep --strict "$BUNDLE_DIR"
 
 if [[ "${SKIP_E2E:-0}" == "1" ]]; then
     echo "==> SKIP_E2E=1, skipping end-to-end test"
     exit 0
 fi
 
-echo "==> Running end-to-end test suite (20s watchdog)"
-set +e
-"$MACOS_DIR/$APP_NAME" --e2e-test &
-APP_PID=$!
-
-(
-    sleep 20
-    if kill -0 "$APP_PID" 2>/dev/null; then
-        echo "error: E2E test timed out after 20 seconds" >&2
-        kill -9 "$APP_PID" 2>/dev/null
-    fi
-) &
-WATCHDOG_PID=$!
-
-wait "$APP_PID"
-STATUS=$?
-
-kill "$WATCHDOG_PID" 2>/dev/null || true
-wait "$WATCHDOG_PID" 2>/dev/null || true
-
-echo "==> E2E exit status: $STATUS"
-exit "$STATUS"
+exec "$ROOT/scripts/test-app.sh" "$BUNDLE_DIR"

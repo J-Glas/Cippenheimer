@@ -1,7 +1,9 @@
 import AppKit
 
 // Install crash logging before AppKit starts creating windows or threads.
-CrashReporter.install()
+if !CommandLine.arguments.contains("--benchmark-drawer") && !CommandLine.arguments.contains("--e2e-test") {
+    CrashReporter.install()
+}
 
 // Entry point for the accessory background application.
 let application = NSApplication.shared

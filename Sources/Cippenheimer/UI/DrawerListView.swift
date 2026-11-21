@@ -205,6 +205,12 @@ final class DrawerListRowView: NSView {
         mouseDownPoint = nil
     }
 
+    override func accessibilityPerformPress() -> Bool {
+        guard let onActivate else { return false }
+        onActivate(index)
+        return true
+    }
+
     override func rightMouseDown(with event: NSEvent) {
         onContextMenu?(index, event)
     }

@@ -1,6 +1,7 @@
 import AppKit
 import CryptoKit
 import Foundation
+import LocalAuthentication
 import Security
 
 // MARK: - Errors
@@ -88,7 +89,7 @@ final class StoreCipher {
     static let keychainAccount = "master-key"
 
     /// Files that `migrateStore(at:)` checks for plaintext content.
-    static let storeFileNames = ["items.json", "pinboards.json"]
+    static let storeFileNames = ["items.json", "pinboards.json", "tags.json", "smart-filters.json"]
 
     /// Magic header that identifies an encrypted Cippenheimer file.
     static let magicHeader = Data("PCENC1".utf8)
@@ -119,7 +120,7 @@ final class StoreCipher {
     // MARK: Key management
 
     /// Returns the cached 256-bit master key, loading or creating it on first use.
-    func masterKey() throws -> SymmetricKey {
+    func masterKey(createIfMissing: Bool = true) throws -> SymmetricKey {
         keyLock.lock()
         defer { keyLock.unlock() }
 
@@ -130,7 +131,14 @@ final class StoreCipher {
             cachedKey = injectedKey
             return injectedKey
         }
-        let key = try loadOrCreateMasterKey()
+        let key: SymmetricKey
+        if createIfMissing {
+            key = try loadOrCreateMasterKey()
+        } else if let existing = try readMasterKeyFromKeychain() {
+            key = existing
+        } else {
+            throw StoreCipherError.keychainFailure(errSecItemNotFound)
+        }
         cachedKey = key
         return key
     }
@@ -147,7 +155,10 @@ final class StoreCipher {
     }
 
     private func baseKeychainQuery() -> [String: Any] {
-        [
+        let context = LAContext()
+        context.interactionNotAllowed = true
+        return [
+            kSecUseAuthenticationContext as String: context,
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
@@ -273,7 +284,7 @@ final class StoreCipher {
         }
         do {
             let box = try AES.GCM.SealedBox(combined: payload)
-            return try AES.GCM.open(box, using: try masterKey())
+            return try AES.GCM.open(box, using: try masterKey(createIfMissing: false))
         } catch let error as StoreCipherError {
             throw error
         } catch {
@@ -748,9 +759,7 @@ final class RetentionManager: NSObject {
             return item.id
         }
 
-        for id in expiredIDs {
-            store.deleteItem(id: id)
-        }
+        store.deleteItems(ids: Set(expiredIDs))
 
         let result = RetentionCleanupResult(
             interval: interval,

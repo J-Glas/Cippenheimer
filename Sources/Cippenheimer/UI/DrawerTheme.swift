@@ -78,16 +78,16 @@ enum DrawerTheme {
     static func relativeTime(from date: Date, now: Date = Date()) -> String {
         let seconds = max(0, now.timeIntervalSince(date))
         if seconds < 60 {
-            return "Just now"
+            return L10n.tr("Just now")
         }
         if seconds < 3600 {
-            return "\(Int(seconds / 60))m ago"
+            return L10n.format("%dm ago", Int(seconds / 60))
         }
         if seconds < 86_400 {
-            return "\(Int(seconds / 3600))h ago"
+            return L10n.format("%dh ago", Int(seconds / 3600))
         }
         if seconds < 604_800 {
-            return "\(Int(seconds / 86_400))d ago"
+            return L10n.format("%dd ago", Int(seconds / 86_400))
         }
         let formatter = DateFormatter()
         formatter.dateStyle = .medium

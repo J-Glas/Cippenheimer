@@ -264,3 +264,6 @@
 /* Drawer drag handle */
 "Move drawer" = "Move drawer";
 "Drag the top edge to move the clipboard drawer." = "Drag the top edge to move the clipboard drawer.";
+
+"Excluded application bundle IDs" = "Excluded application bundle IDs";
+"History storage is unavailable. Check disk and keychain access, then reopen the app." = "History storage is unavailable. Check disk and keychain access, then reopen the app.";

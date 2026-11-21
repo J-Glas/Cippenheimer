@@ -470,6 +470,7 @@ final class TagStore {
 
     private var _tags: [Tag] = []
     private var assignments: [UUID: Set<UUID>] = [:]
+    private var writesAllowed = false
     private let lock = NSRecursiveLock()
 
     private var fileURL: URL {
@@ -551,6 +552,10 @@ final class TagStore {
         guard !normalized.isEmpty else { return nil }
 
         lock.lock()
+        guard writesAllowed else {
+            lock.unlock()
+            return nil
+        }
         guard !_tags.contains(where: {
             $0.name.caseInsensitiveCompare(normalized) == .orderedSame
         }) else {
@@ -577,6 +582,10 @@ final class TagStore {
         guard !normalized.isEmpty else { return false }
 
         lock.lock()
+        guard writesAllowed else {
+            lock.unlock()
+            return false
+        }
         guard let index = _tags.firstIndex(where: { $0.id == id }) else {
             lock.unlock()
             return false
@@ -607,6 +616,10 @@ final class TagStore {
         guard let normalized = HexColor.normalized(colorHex) else { return false }
 
         lock.lock()
+        guard writesAllowed else {
+            lock.unlock()
+            return false
+        }
         guard let index = _tags.firstIndex(where: { $0.id == id }) else {
             lock.unlock()
             return false
@@ -632,6 +645,10 @@ final class TagStore {
     @discardableResult
     func deleteTag(id: UUID) -> Bool {
         lock.lock()
+        guard writesAllowed else {
+            lock.unlock()
+            return false
+        }
         guard let index = _tags.firstIndex(where: { $0.id == id }) else {
             lock.unlock()
             return false
@@ -651,6 +668,10 @@ final class TagStore {
     @discardableResult
     func setTag(_ tagID: UUID, assigned: Bool, to itemID: UUID) -> Bool {
         lock.lock()
+        guard writesAllowed else {
+            lock.unlock()
+            return false
+        }
         guard _tags.contains(where: { $0.id == tagID }) else {
             lock.unlock()
             return false
@@ -691,6 +712,10 @@ final class TagStore {
     @discardableResult
     func toggleTag(_ tagID: UUID, for itemID: UUID) -> Bool {
         lock.lock()
+        guard writesAllowed else {
+            lock.unlock()
+            return false
+        }
         guard _tags.contains(where: { $0.id == tagID }) else {
             lock.unlock()
             return false
@@ -722,6 +747,10 @@ final class TagStore {
     @discardableResult
     func pruneAssignments(validItemIDs: Set<UUID>) -> Int {
         lock.lock()
+        guard writesAllowed else {
+            lock.unlock()
+            return 0
+        }
         let stale = assignments.keys.filter { !validItemIDs.contains($0) }
         guard !stale.isEmpty else {
             lock.unlock()
@@ -779,15 +808,17 @@ final class TagStore {
     }
 
     private func loadLocked() {
-        _tags = []
-        assignments = [:]
-
-        guard FileManager.default.fileExists(atPath: fileURL.path) else { return }
+        writesAllowed = false
         do {
             let data = try StoreCipher.shared.readFile(at: fileURL)
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
             let file = try decoder.decode(TagFile.self, from: data)
+            guard file.version == Self.currentVersion else {
+                NSLog("Cippenheimer: unsupported metadata format version")
+                return
+            }
+            writesAllowed = true
 
             _tags = file.tags
             var decoded: [UUID: Set<UUID>] = [:]
@@ -797,8 +828,12 @@ final class TagStore {
             }
             assignments = decoded
             normalizeLocked()
+        } catch StoreCipherError.missingFile {
+            _tags = []
+            assignments = [:]
+            writesAllowed = true
         } catch {
-            NSLog("Cippenheimer: failed to load tags: \(error)")
+            NSLog("Cippenheimer: failed to load tags")
         }
     }
 
@@ -820,6 +855,7 @@ final class TagStore {
     }
 
     private func persistLocked() {
+        guard writesAllowed else { return }
         do {
             try AppPaths.ensureDirectory(storageDirectory)
             var encodedAssignments: [String: [UUID]] = [:]
@@ -840,7 +876,7 @@ final class TagStore {
             let data = try encoder.encode(file)
             try StoreCipher.shared.writeEncryptedFile(data: data, to: fileURL)
         } catch {
-            NSLog("Cippenheimer: failed to persist tags: \(error)")
+            NSLog("Cippenheimer: failed to persist tags")
         }
     }
 
@@ -899,6 +935,7 @@ final class SmartFilterStore {
     let storageDirectory: URL
 
     private var _filters: [SmartFilter] = []
+    private var writesAllowed = false
     private let lock = NSRecursiveLock()
 
     private var fileURL: URL {
@@ -943,6 +980,10 @@ final class SmartFilterStore {
         guard !normalized.isEmpty else { return nil }
 
         lock.lock()
+        guard writesAllowed else {
+            lock.unlock()
+            return nil
+        }
         let uniqueName = uniqueNameLocked(normalized)
         let filter = SmartFilter(name: uniqueName, query: query)
         _filters.append(filter)
@@ -960,6 +1001,10 @@ final class SmartFilterStore {
         guard !normalized.isEmpty else { return false }
 
         lock.lock()
+        guard writesAllowed else {
+            lock.unlock()
+            return false
+        }
         guard let index = _filters.firstIndex(where: { $0.id == id }) else {
             lock.unlock()
             return false
@@ -988,6 +1033,10 @@ final class SmartFilterStore {
     @discardableResult
     func updateQuery(id: UUID, query: ClipboardQuery) -> Bool {
         lock.lock()
+        guard writesAllowed else {
+            lock.unlock()
+            return false
+        }
         guard let index = _filters.firstIndex(where: { $0.id == id }) else {
             lock.unlock()
             return false
@@ -1012,6 +1061,10 @@ final class SmartFilterStore {
     @discardableResult
     func delete(id: UUID) -> Bool {
         lock.lock()
+        guard writesAllowed else {
+            lock.unlock()
+            return false
+        }
         guard let index = _filters.firstIndex(where: { $0.id == id }) else {
             lock.unlock()
             return false
@@ -1071,20 +1124,28 @@ final class SmartFilterStore {
     }
 
     private func loadLocked() {
-        _filters = []
-        guard FileManager.default.fileExists(atPath: fileURL.path) else { return }
+        writesAllowed = false
         do {
             let data = try StoreCipher.shared.readFile(at: fileURL)
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
             let file = try decoder.decode(FilterFile.self, from: data)
+            guard file.version == Self.currentVersion else {
+                NSLog("Cippenheimer: unsupported metadata format version")
+                return
+            }
+            writesAllowed = true
             _filters = file.filters
+        } catch StoreCipherError.missingFile {
+            _filters = []
+            writesAllowed = true
         } catch {
-            NSLog("Cippenheimer: failed to load smart filters: \(error)")
+            NSLog("Cippenheimer: failed to load smart filters")
         }
     }
 
     private func persistLocked() {
+        guard writesAllowed else { return }
         do {
             try AppPaths.ensureDirectory(storageDirectory)
             let file = FilterFile(version: Self.currentVersion, filters: _filters)
@@ -1094,7 +1155,7 @@ final class SmartFilterStore {
             let data = try encoder.encode(file)
             try StoreCipher.shared.writeEncryptedFile(data: data, to: fileURL)
         } catch {
-            NSLog("Cippenheimer: failed to persist smart filters: \(error)")
+            NSLog("Cippenheimer: failed to persist smart filters")
         }
     }
 
@@ -1893,7 +1954,7 @@ final class ClipboardFilterBarView: NSView {
     private var smartFilterBar: SmartFilterBarView?
     private var tagMenu: NSMenu?
 
-    private var availableItems: [ClipboardItem] = []
+    private var sourceFacets: [SourceAppFacet] = []
     private var availableTags: [Tag] = []
 
     private var _query = ClipboardQuery()
@@ -1945,9 +2006,12 @@ final class ClipboardFilterBarView: NSView {
     var query: ClipboardQuery {
         get { _query }
         set {
+            guard _query != newValue else { return }
+            var previousControls = _query
+            previousControls.searchText = newValue.searchText
             _query = newValue
             lastEmittedQuery = newValue
-            syncControls()
+            if previousControls != newValue { syncControls() }
         }
     }
 
@@ -1962,7 +2026,7 @@ final class ClipboardFilterBarView: NSView {
     /// Supplies the item and tag facets used by the source-application and tag
     /// menus. Call again after captures, deletions or tag edits.
     func configure(items: [ClipboardItem], tags: [Tag]? = nil) {
-        availableItems = items
+        sourceFacets = ClipboardFilterEngine.availableSourceApps(for: items)
         if let tags {
             availableTags = tags
         } else if let tagStore {
@@ -2182,7 +2246,7 @@ final class ClipboardFilterBarView: NSView {
         sourcePopup.addItem(withTitle: L10n.tr("All Apps"))
         sourcePopup.item(at: 0)?.representedObject = nil
 
-        let facets = ClipboardFilterEngine.availableSourceApps(for: availableItems)
+        let facets = sourceFacets
         for facet in facets {
             let title = facet.bundleID.isEmpty
                 ? L10n.format("Unknown App (%d)", facet.count)

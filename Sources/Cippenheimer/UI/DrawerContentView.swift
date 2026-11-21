@@ -21,10 +21,15 @@ final class DrawerContentView: NSView {
     private let layoutButton = NSButton()
     private let closeButton = TrafficLightCloseButton()
     private let searchField = NSSearchField()
-    private let cardScrollView = NSScrollView()
-    private let cardStack = NSStackView()
-    private let listScrollView = NSScrollView()
-    private let listDocumentView = FlippedView()
+    private let historyScroll = NSScrollView()
+    private let collection = NSCollectionView()
+    private let historyLayout = HistoryCollectionLayout()
+    private lazy var historySource = NSCollectionViewDiffableDataSource<Int, UUID>(collectionView: collection) {
+        [weak self] collection, path, id in
+        guard let self, self.items.indices.contains(path.item), self.items[path.item].id == id else { return nil }
+        return self.makeCell(in: collection, at: path)
+    }
+    private var displayedIDs: [UUID] = []
     private let emptyLabel = NSTextField(wrappingLabelWithString: "")
     private let quickPreview = QuickPreviewView()
     private let dragHandle = DrawerDragHandleView()
@@ -32,8 +37,6 @@ final class DrawerContentView: NSView {
     private(set) var filterBar: ClipboardFilterBarView?
     private(set) var bulkActionBar: BulkActionBarView?
 
-    private var cards: [DrawerCardView] = []
-    private var rows: [DrawerListRowView] = []
     private var items: [ClipboardItem] = []
     private var selectedIndex = -1
     private var selectedIDs: Set<UUID> = []
@@ -53,8 +56,7 @@ final class DrawerContentView: NSView {
         setupTabs()
         setupSearch()
         setupCloseButton()
-        setupCards()
-        setupList()
+        setupCollection()
         setupLayoutButton()
         setupEmptyState()
         setupQuickPreview()
@@ -81,6 +83,8 @@ final class DrawerContentView: NSView {
     var layoutMode: DrawerLayoutMode = .grid {
         didSet {
             guard oldValue != layoutMode else { return }
+            historyLayout.mode = layoutMode
+            collection.reloadData()
             updateLayoutButton()
             updateEmptyState()
             needsLayout = true
@@ -151,38 +155,18 @@ final class DrawerContentView: NSView {
         addSubview(closeButton)
     }
 
-    private func setupCards() {
-        cardStack.orientation = .horizontal
-        cardStack.alignment = .centerY
-        cardStack.distribution = .gravityAreas
-        cardStack.spacing = DrawerTheme.cardSpacing
-        cardStack.edgeInsets = NSEdgeInsets(top: 0, left: 4, bottom: 0, right: 4)
-
-        cardScrollView.documentView = cardStack
-        cardScrollView.drawsBackground = false
-        cardScrollView.borderType = .noBorder
-        cardScrollView.hasHorizontalScroller = true
-        cardScrollView.hasVerticalScroller = false
-        cardScrollView.autohidesScrollers = true
-        cardScrollView.scrollerStyle = .overlay
-        cardScrollView.horizontalScrollElasticity = .allowed
-        cardScrollView.verticalScrollElasticity = .none
-        addSubview(cardScrollView)
-    }
-
-    private func setupList() {
-        listDocumentView.wantsLayer = false
-        listScrollView.documentView = listDocumentView
-        listScrollView.drawsBackground = false
-        listScrollView.borderType = .noBorder
-        listScrollView.hasVerticalScroller = true
-        listScrollView.hasHorizontalScroller = false
-        listScrollView.autohidesScrollers = true
-        listScrollView.scrollerStyle = .overlay
-        listScrollView.verticalScrollElasticity = .allowed
-        listScrollView.horizontalScrollElasticity = .none
-        listScrollView.isHidden = true
-        addSubview(listScrollView)
+    private func setupCollection() {
+        collection.collectionViewLayout = historyLayout
+        _ = historySource
+        collection.isSelectable = false
+        collection.backgroundColors = [.clear]
+        collection.register(DrawerCollectionItem.self, forItemWithIdentifier: .init("History"))
+        historyScroll.documentView = collection
+        historyScroll.drawsBackground = false
+        historyScroll.borderType = .noBorder
+        historyScroll.autohidesScrollers = true
+        historyScroll.scrollerStyle = .overlay
+        addSubview(historyScroll)
     }
 
     private func setupLayoutButton() {
@@ -227,6 +211,7 @@ final class DrawerContentView: NSView {
     ) {
         self.activePinboardID = activePinboardID
         rebuildTabsIfNeeded(pinboards: pinboards, activePinboardID: activePinboardID)
+        let previousItems = self.items
         self.items = items
         self.selectedIndex = selectedIndex
         if selectedIDs.isEmpty {
@@ -236,10 +221,32 @@ final class DrawerContentView: NSView {
                 self.selectedIDs = []
             }
         } else {
-            self.selectedIDs = selectedIDs.intersection(Set(items.map(\.id)))
+            self.selectedIDs = selectedIDs
         }
-        rebuildCards()
-        rebuildRows()
+        let ids = items.map(\.id)
+        let visible = collection.visibleItems().compactMap { cell -> (UUID, Int)? in
+            guard let path = collection.indexPath(for: cell), previousItems.indices.contains(path.item) else { return nil }
+            return (previousItems[path.item].id, path.item)
+        }
+        var visibleChanges: [UUID] = []
+        if !visible.isEmpty {
+            let oldPositions = Dictionary(uniqueKeysWithValues: visible)
+            for (newPosition, id) in ids.enumerated() {
+                guard let oldPosition = oldPositions[id] else { continue }
+                if oldPosition != newPosition || previousItems[oldPosition] != items[newPosition] {
+                    visibleChanges.append(id)
+                }
+            }
+        }
+        if displayedIDs != ids || !visibleChanges.isEmpty {
+            var snapshot = NSDiffableDataSourceSnapshot<Int, UUID>()
+            snapshot.appendSections([0])
+            snapshot.appendItems(ids)
+            snapshot.reloadItems(visibleChanges)
+            historySource.apply(snapshot, animatingDifferences: false)
+            displayedIDs = ids
+        }
+        setSelection(ids: self.selectedIDs, primaryIndex: selectedIndex)
         updateEmptyState()
         if quickPreview.isShowing {
             quickPreview.dismiss()
@@ -268,13 +275,8 @@ final class DrawerContentView: NSView {
     func setSelection(ids: Set<UUID>, primaryIndex: Int) {
         selectedIDs = ids
         selectedIndex = primaryIndex
-        for (index, card) in cards.enumerated() {
-            guard index < items.count else { continue }
-            card.setSelected(ids.contains(items[index].id))
-        }
-        for (index, row) in rows.enumerated() {
-            guard index < items.count else { continue }
-            row.setSelected(ids.contains(items[index].id))
+        for case let cell as DrawerCollectionItem in collection.visibleItems() {
+            cell.setSelected(ids.contains(cell.itemID))
         }
     }
 
@@ -305,6 +307,12 @@ final class DrawerContentView: NSView {
     func focusSearch() {
         guard let window else { return }
         window.makeFirstResponder(searchField)
+    }
+
+    func setSearchText(_ text: String) {
+        guard searchField.stringValue != text else { return }
+        searchField.stringValue = text
+        lastQuery = text
     }
 
     /// Clears the live search query and notifies the controller.
@@ -380,42 +388,6 @@ final class DrawerContentView: NSView {
 
     // MARK: - Cards
 
-    private func rebuildCards() {
-        while cards.count > items.count {
-            let card = cards.removeLast()
-            cardStack.removeArrangedSubview(card)
-            card.removeFromSuperview()
-        }
-        while cards.count < items.count {
-            let card = DrawerCardView()
-            card.translatesAutoresizingMaskIntoConstraints = false
-            card.widthAnchor.constraint(equalToConstant: DrawerTheme.cardWidth).isActive = true
-            card.heightAnchor.constraint(equalToConstant: DrawerTheme.cardHeight).isActive = true
-            card.onClick = { [weak self] index, clickCount in
-                let modifiers = NSApp.currentEvent?.modifierFlags
-                    .intersection(.deviceIndependentFlagsMask) ?? []
-                self?.onCardClicked?(index, clickCount, modifiers)
-            }
-            card.onContextMenu = { [weak self] index, event in
-                self?.onCardContextMenu?(index, event)
-            }
-            card.itemsForDrag = { [weak self, weak card] in
-                guard let self, let card else { return [] }
-                return self.dragItems(for: card.index)
-            }
-            card.onActivate = { [weak self] index in
-                self?.onCardActivated?(index)
-            }
-            cards.append(card)
-            cardStack.addArrangedSubview(card)
-        }
-        for (index, card) in cards.enumerated() {
-            let isSelected = index < items.count && selectedIDs.contains(items[index].id)
-            card.configure(with: items[index], index: index, isSelected: isSelected)
-        }
-        cardStack.needsLayout = true
-    }
-
     private func dragItems(for index: Int) -> [ClipboardItem] {
         guard index >= 0, index < items.count else { return [] }
         let item = items[index]
@@ -425,41 +397,9 @@ final class DrawerContentView: NSView {
         return [item]
     }
 
-    private func rebuildRows() {
-        while rows.count > items.count {
-            let row = rows.removeLast()
-            row.removeFromSuperview()
-        }
-        while rows.count < items.count {
-            let row = DrawerListRowView()
-            row.onClick = { [weak self] index, clickCount in
-                let modifiers = NSApp.currentEvent?.modifierFlags
-                    .intersection(.deviceIndependentFlagsMask) ?? []
-                self?.onCardClicked?(index, clickCount, modifiers)
-            }
-            row.onContextMenu = { [weak self] index, event in
-                self?.onCardContextMenu?(index, event)
-            }
-            row.itemsForDrag = { [weak self, weak row] in
-                guard let self, let row else { return [] }
-                return self.dragItems(for: row.index)
-            }
-            row.onActivate = { [weak self] index in
-                self?.onCardActivated?(index)
-            }
-            rows.append(row)
-            listDocumentView.addSubview(row)
-        }
-        for (index, row) in rows.enumerated() {
-            let isSelected = index < items.count && selectedIDs.contains(items[index].id)
-            row.configure(with: items[index], index: index, isSelected: isSelected)
-        }
-    }
-
     private func updateEmptyState() {
         let isEmpty = items.isEmpty
-        cardScrollView.isHidden = isEmpty || layoutMode != .grid
-        listScrollView.isHidden = isEmpty || layoutMode != .list
+        historyScroll.isHidden = isEmpty
         emptyLabel.isHidden = !isEmpty
         guard isEmpty else { return }
 
@@ -474,19 +414,9 @@ final class DrawerContentView: NSView {
     }
 
     private func scrollSelectionIntoView() {
-        guard selectedIndex >= 0 else { return }
-        layoutSubtreeIfNeeded()
-
-        switch layoutMode {
-        case .grid:
-            guard selectedIndex < cards.count else { return }
-            let card = cards[selectedIndex]
-            card.scrollToVisible(card.bounds)
-        case .list:
-            guard selectedIndex < rows.count else { return }
-            let row = rows[selectedIndex]
-            row.scrollToVisible(row.bounds)
-        }
+        guard items.indices.contains(selectedIndex) else { return }
+        let path = IndexPath(item: selectedIndex, section: 0)
+        collection.scrollToItems(at: [path], scrollPosition: .nearestHorizontalEdge.union(.nearestVerticalEdge))
     }
 
     // MARK: - Layout
@@ -545,14 +475,12 @@ final class DrawerContentView: NSView {
         }
 
         let contentHeight = max(0, height - contentY - 14)
-        cardScrollView.frame = NSRect(x: margin, y: contentY, width: max(0, width - margin * 2), height: contentHeight)
-        layoutCards()
-        listScrollView.frame = cardScrollView.frame
-        layoutList()
+        historyScroll.frame = NSRect(x: margin, y: contentY, width: max(0, width - margin * 2), height: contentHeight)
+        layoutHistory()
 
         emptyLabel.frame = NSRect(
             x: margin + 20,
-            y: cardScrollView.frame.midY - 24,
+            y: historyScroll.frame.midY - 24,
             width: max(0, width - (margin + 20) * 2),
             height: 48
         )
@@ -574,53 +502,13 @@ final class DrawerContentView: NSView {
         tabStack.layoutSubtreeIfNeeded()
     }
 
-    private func layoutCards() {
-        guard !items.isEmpty else {
-            cardStack.frame = NSRect(origin: .zero, size: cardScrollView.contentSize)
-            return
-        }
-        let visible = cardScrollView.contentSize
-        let count = CGFloat(items.count)
-        let contentWidth = count * DrawerTheme.cardWidth
-            + max(0, count - 1) * DrawerTheme.cardSpacing
-            + 8
-        cardStack.frame = NSRect(
-            x: 0,
-            y: 0,
-            width: max(visible.width, contentWidth),
-            height: max(visible.height, DrawerTheme.cardHeight)
-        )
-        cardStack.layoutSubtreeIfNeeded()
-    }
-
-    private func layoutList() {
-        let visible = listScrollView.contentSize
-        guard !items.isEmpty else {
-            listDocumentView.frame = NSRect(origin: .zero, size: visible)
-            return
-        }
-
-        let inset = DrawerTheme.listInset
-        let rowHeight = DrawerTheme.listRowHeight
-        let spacing = DrawerTheme.listRowSpacing
-        let rowsHeight = CGFloat(rows.count) * rowHeight
-            + CGFloat(max(0, rows.count - 1)) * spacing
-        let contentHeight = inset * 2 + rowsHeight
-        listDocumentView.frame = NSRect(
-            x: 0,
-            y: 0,
-            width: max(visible.width, 1),
-            height: max(visible.height, contentHeight)
-        )
-
-        for (index, row) in rows.enumerated() {
-            row.frame = NSRect(
-                x: inset,
-                y: inset + CGFloat(index) * (rowHeight + spacing),
-                width: max(0, visible.width - inset * 2),
-                height: rowHeight
-            )
-        }
+    private func layoutHistory() {
+        let size = historyScroll.contentSize
+        guard size.width > 0, size.height > 0 else { return }
+        let grid = layoutMode == .grid
+        historyScroll.hasHorizontalScroller = grid
+        historyScroll.hasVerticalScroller = !grid
+        historyLayout.viewport = size
     }
 
     private func updateLayoutButton() {
@@ -667,5 +555,119 @@ extension DrawerContentView: NSSearchFieldDelegate {
     func controlTextDidChange(_ obj: Notification) {
         guard (obj.object as? NSSearchField) === searchField else { return }
         emitQueryIfNeeded()
+    }
+}
+
+private extension DrawerContentView {
+    func makeCell(in collectionView: NSCollectionView, at path: IndexPath) -> NSCollectionViewItem {
+        let cell = collectionView.makeItem(withIdentifier: .init("History"), for: path) as! DrawerCollectionItem
+        let item = items[path.item]
+        let surface = cell.surface(for: layoutMode)
+        surface.onClick = { [weak self] index, count in
+            let flags = NSApp.currentEvent?.modifierFlags.intersection(.deviceIndependentFlagsMask) ?? []
+            self?.onCardClicked?(index, count, flags)
+        }
+        surface.onActivate = { [weak self] in self?.onCardActivated?($0) }
+        surface.onContextMenu = { [weak self] in self?.onCardContextMenu?($0, $1) }
+        surface.itemsForDrag = { [weak self, weak surface] in
+            guard let self, let surface else { return [] }
+            return self.dragItems(for: surface.index)
+        }
+        cell.itemID = item.id
+        surface.configure(with: item, index: path.item, isSelected: selectedIDs.contains(item.id))
+        AccessibilityConfigurator.configureDrawer(root: surface)
+        return cell
+    }
+}
+
+private protocol DrawerItemSurface: NSView {
+    var index: Int { get }
+    var onClick: ((Int, Int) -> Void)? { get set }
+    var onActivate: ((Int) -> Void)? { get set }
+    var onContextMenu: ((Int, NSEvent) -> Void)? { get set }
+    var itemsForDrag: (() -> [ClipboardItem])? { get set }
+    func configure(with item: ClipboardItem, index: Int, isSelected: Bool)
+    func setSelected(_ selected: Bool)
+}
+
+extension DrawerCardView: DrawerItemSurface {}
+extension DrawerListRowView: DrawerItemSurface {}
+
+private final class DrawerCollectionItem: NSCollectionViewItem {
+    var itemID = UUID()
+    private var mode: DrawerLayoutMode?
+    private var currentSurface: (any DrawerItemSurface)?
+
+    override func loadView() { view = NSView() }
+
+    func surface(for mode: DrawerLayoutMode) -> any DrawerItemSurface {
+        if self.mode == mode, let currentSurface { return currentSurface }
+        currentSurface?.removeFromSuperview()
+        let surface: any DrawerItemSurface = mode == .grid ? DrawerCardView() : DrawerListRowView()
+        surface.frame = view.bounds
+        surface.autoresizingMask = [.width, .height]
+        view.addSubview(surface)
+        currentSurface = surface
+        self.mode = mode
+        return surface
+    }
+
+    func setSelected(_ selected: Bool) { currentSurface?.setSelected(selected) }
+}
+
+/// Fixed-size cards and rows permit constant-time geometry and viewport-only layout attributes.
+private final class HistoryCollectionLayout: NSCollectionViewLayout {
+    var mode: DrawerLayoutMode = .grid {
+        didSet { if mode != oldValue { invalidateLayout() } }
+    }
+    var viewport = NSSize.zero {
+        didSet { if viewport != oldValue { invalidateLayout() } }
+    }
+
+    private var count: Int {
+        guard let collectionView, collectionView.numberOfSections > 0 else { return 0 }
+        return collectionView.numberOfItems(inSection: 0)
+    }
+
+    private var stride: CGFloat {
+        mode == .grid
+            ? DrawerTheme.cardWidth + DrawerTheme.cardSpacing
+            : DrawerTheme.listRowHeight + DrawerTheme.listRowSpacing
+    }
+
+    override var collectionViewContentSize: NSSize {
+        let extent = CGFloat(count) * stride
+        if mode == .grid {
+            return NSSize(width: max(viewport.width, 8 + extent - DrawerTheme.cardSpacing), height: max(1, viewport.height))
+        }
+        return NSSize(width: max(1, viewport.width), height: max(viewport.height, DrawerTheme.listInset * 2 + extent - DrawerTheme.listRowSpacing))
+    }
+
+    override func layoutAttributesForElements(in rect: NSRect) -> [NSCollectionViewLayoutAttributes] {
+        let grid = mode == .grid
+        let inset: CGFloat = grid ? 4 : DrawerTheme.listInset
+        let limit = CGFloat(count)
+        let first = floor(((grid ? rect.minX : rect.minY) - inset) / stride)
+        let last = ceil(((grid ? rect.maxX : rect.maxY) - inset) / stride) + 1
+        let start = Int(min(limit, max(0, first)))
+        let end = Int(min(limit, max(0, last)))
+        guard start < end else { return [] }
+        return (start..<end).compactMap { layoutAttributesForItem(at: IndexPath(item: $0, section: 0)) }
+    }
+
+    override func layoutAttributesForItem(at path: IndexPath) -> NSCollectionViewLayoutAttributes? {
+        guard path.section == 0, path.item >= 0, path.item < count else { return nil }
+        let attributes = NSCollectionViewLayoutAttributes(forItemWith: path)
+        let offset = CGFloat(path.item) * stride
+        if mode == .grid {
+            let height = min(DrawerTheme.cardHeight, viewport.height)
+            attributes.frame = NSRect(x: 4 + offset, y: floor((viewport.height - height) / 2),
+                                      width: DrawerTheme.cardWidth, height: height)
+        } else {
+            let inset = DrawerTheme.listInset
+            attributes.frame = NSRect(x: inset, y: inset + offset, width: max(1, viewport.width - 2 * inset),
+                                      height: DrawerTheme.listRowHeight)
+        }
+        return attributes
     }
 }

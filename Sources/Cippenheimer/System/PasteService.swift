@@ -16,6 +16,7 @@ final class PasteService {
     /// Cippenheimer itself is ignored so that reopening the drawer cannot replace
     /// the real target application with the accessory app.
     func rememberFrontmostApplication() {
+        previousApplication = nil
         guard let frontmost = NSWorkspace.shared.frontmostApplication else { return }
         guard frontmost.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return }
         previousApplication = frontmost
@@ -51,16 +52,16 @@ final class PasteService {
     /// Copies the item, restores the previous application and — only when
     /// Accessibility access is already granted — posts `Cmd+V`.
     ///
-    /// - Returns: `true` when an auto-paste was scheduled. `false` means the item
-    ///   is on the pasteboard but the user must paste manually.
+    /// Returns success whenever the pasteboard accepted a representation.
     @discardableResult
     func paste(item: ClipboardItem) -> Bool {
         copyToPasteboard(item)
 
-        guard restorePreviousApplication() else { return false }
-        guard Self.isAccessibilityTrusted else { return false }
-
-        scheduleCommandVPaste()
+        guard !(NSPasteboard.general.types ?? []).isEmpty else { return false }
+        let copiedGeneration = NSPasteboard.general.changeCount
+        if let target = previousApplication, restorePreviousApplication(), Self.isAccessibilityTrusted {
+            scheduleCommandVPaste(target: target, copiedGeneration: copiedGeneration)
+        }
         return true
     }
 
@@ -76,10 +77,13 @@ final class PasteService {
     }
 
     /// Posts `Cmd+V` after the target application had a moment to regain focus.
-    func scheduleCommandVPaste(after delay: TimeInterval = 0.12) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-            guard AXIsProcessTrusted() else { return }
-            Self.sendCommandV()
+    private func scheduleCommandVPaste(target: NSRunningApplication, copiedGeneration: Int) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+            guard !target.isTerminated,
+                  NSWorkspace.shared.frontmostApplication?.processIdentifier == target.processIdentifier,
+                  NSPasteboard.general.changeCount == copiedGeneration,
+                  AXIsProcessTrusted() else { return }
+            Self.sendCommandV(to: target.processIdentifier)
         }
     }
 
@@ -89,7 +93,7 @@ final class PasteService {
     }
 
     /// Sends `Cmd+V` to the focused application. Only call when Accessibility is granted.
-    static func sendCommandV() {
+    private static func sendCommandV(to process: pid_t) {
         guard AXIsProcessTrusted() else { return }
         guard let source = CGEventSource(stateID: .combinedSessionState) else { return }
         let keyV: CGKeyCode = 9
@@ -101,8 +105,8 @@ final class PasteService {
 
         keyDown.flags = .maskCommand
         keyUp.flags = .maskCommand
-        keyDown.post(tap: .cghidEventTap)
-        keyUp.post(tap: .cghidEventTap)
+        keyDown.postToPid(process)
+        keyUp.postToPid(process)
     }
 
     // MARK: - Pasteboard representations
