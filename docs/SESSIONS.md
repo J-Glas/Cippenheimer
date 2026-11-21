@@ -3,6 +3,17 @@
 Portable, curated summary of what was discussed and done. Newest first.
 This is **not** a raw transcript: keep it short, factual and free of secrets or user data.
 
+## 2026-11-21 — Version alignment: 1.2.0 tagged with the resizable drawer
+
+- **Asked:** Changes seemed missing on GitHub; always commit and push after changes.
+- **Done:** Verified `main` already contained the resize commits (`5a567ee`, confirmed via
+  GitHub API). The mismatch was the tag: `v1.1.0` predated the feature while the changelog
+  and installed app claimed 1.1.0. Bumped to **1.2.0** (build 9), moved the resize entry
+  into its own changelog section, refreshed HANDOFF, rebuilt and reinstalled.
+- **Verified:** `swift test` → 76 passed; `./scripts/package-dmg.sh` → E2E 50/50,
+  benchmark p95 ≈ 21 ms / cold ≈ 17 ms, `dist/Cippenheimer-1.2.0-universal.dmg` + SHA-256.
+- **Next:** Tag `v1.2.0` pushed; private draft release still needs Apple credentials.
+
 ## 2026-11-21 — Drawer becomes a resizable window (follow-up)
 
 - **Asked:** The drawer spanned the display and could only be dragged; it should shrink

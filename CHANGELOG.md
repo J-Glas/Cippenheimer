@@ -3,6 +3,16 @@
 All notable changes to Cippenheimer. Versions follow semantic versioning and
 `CFBundleShortVersionString` must match the `vX.Y.Z` git tag.
 
+## 1.2.0 — 2026-11-21
+
+### Drawer
+
+- The drawer opens at a proportional width (about 60 % of the screen, capped at
+  1040 points) instead of spanning almost the whole display. Every edge and
+  corner resizes it like a normal window, and the chosen size is remembered.
+- The top-centre grip still moves the drawer; the frame always stays inside the
+  visible screen and respects a 720 × 360 point minimum.
+
 ## 1.1.0 — 2026-11-21
 
 ### Storage and privacy
@@ -21,9 +31,6 @@ All notable changes to Cippenheimer. Versions follow semantic versioning and
 
 ### Drawer and keyboard
 
-- The drawer opens at a proportional width (about 60 % of the screen, capped at
-  1040 points) instead of spanning almost the whole display. Every edge and
-  corner resizes it like a normal window, and the chosen size is remembered.
 - Adaptive frosted panel for light and dark mode, plus a System/Light/Dark
   preference in Settings.
 - The drawer dismisses when another app takes focus and no longer reactivates
