@@ -19,7 +19,10 @@ This is **not** a raw transcript: keep it short, factual and free of secrets or 
   change counter by design, so no capture ever happened.
 - **Decisions:** See `docs/DECISIONS.md` (adaptive appearance, focus-loss dismissal).
 - **Verified:** `swift test` → 63 tests passed; `SKIP_E2E=1 ./build.sh` → exit 0;
-  `--benchmark-drawer` → p95 21 ms, cold 18 ms, 10,000 items; `./build.sh` E2E → see log.
+  `./scripts/package-dmg.sh` → universal DMG, E2E 49/49 on the installed copy,
+  benchmark p95 16 ms / cold 12 ms; CI run 44913709483 green (first green run of the
+  repository) after pinning Xcode 16.4, fixing the type-checker budget, the lipo
+  architecture check and the screen-dependent settings-window tests.
 - **Next:** Developer ID signing/notarization still needs Apple credentials; merge to `main`
   and tag `v1.1.0` after a final review.
 
