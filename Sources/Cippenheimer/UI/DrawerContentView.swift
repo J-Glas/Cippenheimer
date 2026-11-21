@@ -33,6 +33,7 @@ final class DrawerContentView: NSView {
     }
     private var displayedIDs: [UUID] = []
     private let emptyLabel = NSTextField(wrappingLabelWithString: "")
+    private let emptyIcon = NSImageView()
     private let quickPreview = QuickPreviewView()
     private let dragHandle = DrawerDragHandleView()
 
@@ -194,6 +195,11 @@ final class DrawerContentView: NSView {
         emptyLabel.lineBreakMode = .byWordWrapping
         emptyLabel.isHidden = true
         addSubview(emptyLabel)
+
+        emptyIcon.imageScaling = .scaleProportionallyDown
+        emptyIcon.contentTintColor = .tertiaryLabelColor
+        emptyIcon.isHidden = true
+        addSubview(emptyIcon)
     }
 
     private func setupDragHandle() {
@@ -328,6 +334,11 @@ final class DrawerContentView: NSView {
 
     /// Frame of the item at `index` in this view's coordinates, or `nil` when it
     /// has no layout attributes yet. Used to anchor popups to the selection.
+    /// Updates an open quick preview while the selection moves.
+    func refreshQuickPreviewIfVisible(for item: ClipboardItem) {
+        quickPreview.update(item: item)
+    }
+
     func anchorRect(forItemIndex index: Int) -> NSRect? {
         guard index >= 0, index < items.count else { return nil }
         let path = IndexPath(item: index, section: 0)
@@ -427,16 +438,22 @@ final class DrawerContentView: NSView {
         let isEmpty = items.isEmpty
         historyScroll.isHidden = isEmpty
         emptyLabel.isHidden = !isEmpty
+        emptyIcon.isHidden = !isEmpty
         guard isEmpty else { return }
 
         let hasQuery = !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let symbol: String
         if hasQuery {
             emptyLabel.stringValue = L10n.tr(L10nKey.noMatchingItems)
+            symbol = "magnifyingglass"
         } else if activePinboardID != nil {
             emptyLabel.stringValue = L10n.tr(L10nKey.emptyPinboard)
+            symbol = "pin"
         } else {
             emptyLabel.stringValue = L10n.tr(L10nKey.emptyHistory)
+            symbol = "doc.on.clipboard"
         }
+        emptyIcon.image = DrawerTheme.symbol(symbol, size: 34, weight: .regular)
     }
 
     private func scrollSelectionIntoView() {
@@ -509,6 +526,12 @@ final class DrawerContentView: NSView {
             y: historyScroll.frame.midY - 24,
             width: max(0, width - (margin + 20) * 2),
             height: 48
+        )
+        emptyIcon.frame = NSRect(
+            x: (width - 34) / 2,
+            y: emptyLabel.frame.minY - 44,
+            width: 34,
+            height: 34
         )
 
         dragHandle.frame = NSRect(x: 0, y: 0, width: width, height: 10)

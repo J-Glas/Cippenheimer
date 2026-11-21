@@ -218,6 +218,13 @@ final class DrawerController: NSObject {
         updateResults()
         contentView.layoutSubtreeIfNeeded()
 
+        // Warm the thumbnails that the first visible page will ask for, so the
+        // first open shows images immediately instead of placeholder tiles.
+        let thumbnailSize = contentView.layoutMode == .grid
+            ? NSSize(width: 172, height: 150)
+            : NSSize(width: 38, height: 38)
+        ThumbnailCache.shared.prewarm(items: currentItems, size: thumbnailSize, limit: 12)
+
         // Let the window server allocate the backing store while the panel is
         // fully transparent and never key, then take it off screen again.
         panel.alphaValue = 0
@@ -1019,6 +1026,7 @@ final class DrawerController: NSObject {
         if scroll {
             contentView.setSelectedIndex(clamped, scroll: true)
         }
+        contentView.refreshQuickPreviewIfVisible(for: currentItems[clamped])
     }
 
     private func moveSelection(by delta: Int) {

@@ -283,3 +283,6 @@
 "Choose Application…" = "Choose Application…";
 "Exclude" = "Exclude";
 "Choose applications whose clipboard content should never be captured." = "Choose applications whose clipboard content should never be captured.";
+
+/* Quick preview */
+"Preview truncated — copy the item to see the full text." = "Preview truncated — copy the item to see the full text.";

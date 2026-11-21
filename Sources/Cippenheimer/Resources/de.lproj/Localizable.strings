@@ -283,3 +283,6 @@
 "Choose Application…" = "App auswählen…";
 "Exclude" = "Ausschließen";
 "Choose applications whose clipboard content should never be captured." = "Wählen Sie Apps aus, deren Zwischenablage-Inhalte nie erfasst werden sollen.";
+
+/* Quick preview */
+"Preview truncated — copy the item to see the full text." = "Vorschau gekürzt – kopieren Sie den Eintrag, um den vollständigen Text zu sehen.";

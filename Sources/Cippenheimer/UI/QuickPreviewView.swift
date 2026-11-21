@@ -1,4 +1,5 @@
 import AppKit
+import ImageIO
 import QuartzCore
 
 /// Large preview shown when the user presses Space on a selected card.
@@ -55,6 +56,7 @@ final class QuickPreviewView: NSView {
         container.addSubview(closeButton)
         container.addSubview(body)
         container.addSubview(hintLabel)
+        applyChrome()
     }
 
     @available(*, unavailable)
@@ -66,19 +68,47 @@ final class QuickPreviewView: NSView {
 
     var isShowing: Bool { !isHidden }
 
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        applyChrome()
+    }
+
+    /// Resolves the scrim and hairline for the active light/dark appearance.
+    private func applyChrome() {
+        let dark = DrawerTheme.isDark(effectiveAppearance)
+        layer?.backgroundColor = NSColor.black.withAlphaComponent(dark ? 0.45 : 0.28).cgColor
+        container.layer?.borderColor = DrawerTheme.panelBorderColor(dark: dark).cgColor
+    }
+
     func show(item: ClipboardItem) {
-        titleLabel.stringValue = item.displayTitle
-        subtitleLabel.stringValue = "\(item.sourceAppName) · \(item.kind.displayName)"
-        body.configure(with: item)
+        apply(item: item)
         alphaValue = 0
         isHidden = false
         needsLayout = true
         layoutSubtreeIfNeeded()
+        guard !DrawerTheme.prefersReducedMotion else {
+            alphaValue = 1
+            return
+        }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = 0.12
             context.timingFunction = CAMediaTimingFunction(name: .easeOut)
             self.animator().alphaValue = 1
         }
+    }
+
+    /// Updates a visible preview in place, e.g. while arrowing through results.
+    func update(item: ClipboardItem) {
+        guard !isHidden else { return }
+        apply(item: item)
+        needsLayout = true
+        layoutSubtreeIfNeeded()
+    }
+
+    private func apply(item: ClipboardItem) {
+        titleLabel.stringValue = item.displayTitle
+        subtitleLabel.stringValue = "\(item.sourceAppName) · \(item.kind.displayName)"
+        body.configure(with: item)
     }
 
     func dismiss() {
@@ -146,6 +176,8 @@ private final class QuickPreviewBody: FlippedView {
     private let detailLabel = NSTextField(labelWithString: "")
     private let swatch = ColorSwatchView()
     private var mode: Mode = .text
+    /// Cancels stale asynchronous image decodes when the preview moves on.
+    private var imageToken = 0
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -157,7 +189,7 @@ private final class QuickPreviewBody: FlippedView {
         scrollView.documentView = textView
 
         textView.isEditable = false
-        textView.isSelectable = false
+        textView.isSelectable = true
         textView.drawsBackground = false
         textView.font = .systemFont(ofSize: 13)
         textView.textColor = .labelColor
@@ -205,7 +237,18 @@ private final class QuickPreviewBody: FlippedView {
         case .image:
             mode = .image
             imageView.isHidden = false
-            imageView.image = item.imagePNGData.flatMap(NSImage.init(data:))
+            guard let data = item.imagePNGData else { return }
+            // Decode a capped thumbnail off the main thread: a 20 MP screenshot
+            // decoded synchronously would visibly hitch the overlay.
+            imageToken += 1
+            let token = imageToken
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                let image = Self.previewImage(from: data)
+                DispatchQueue.main.async {
+                    guard let self, self.imageToken == token else { return }
+                    self.imageView.image = image
+                }
+            }
         case .color:
             mode = .color
             swatch.isHidden = false
@@ -217,7 +260,11 @@ private final class QuickPreviewBody: FlippedView {
             mode = .url
             iconView.isHidden = false
             iconView.image = DrawerTheme.symbol("link", size: 38, weight: .semibold)
-            titleLabel.stringValue = item.urlTitle?.isEmpty == false ? item.urlTitle! : (item.urlString ?? L10n.tr("Link"))
+            if let title = item.urlTitle, !title.isEmpty {
+                titleLabel.stringValue = title
+            } else {
+                titleLabel.stringValue = item.urlString ?? L10n.tr("Link")
+            }
             titleLabel.alignment = .left
             titleLabel.isHidden = false
             detailLabel.stringValue = item.urlString ?? ""
@@ -238,13 +285,38 @@ private final class QuickPreviewBody: FlippedView {
         case .text, .richText, .html:
             mode = .text
             scrollView.isHidden = false
-            textView.string = item.text ?? item.previewText
+            let text = item.text ?? item.previewText
+            let limit = 200_000
+            if text.count > limit {
+                textView.string = String(text.prefix(limit))
+                    + "\n\n" + L10n.tr("Preview truncated — copy the item to see the full text.")
+            } else {
+                textView.string = text
+            }
             textView.scrollToBeginningOfDocument(nil)
         }
         needsLayout = true
     }
 
+    /// Renders a capped preview image from encoded data.
+    private static func previewImage(from data: Data) -> NSImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
+            return NSImage(data: data)
+        }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: 1600
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+            return NSImage(data: data)
+        }
+        return NSImage(cgImage: image, size: NSSize(width: image.width, height: image.height))
+    }
+
     func clear() {
+        imageToken += 1
         scrollView.isHidden = true
         imageView.isHidden = true
         imageView.image = nil
