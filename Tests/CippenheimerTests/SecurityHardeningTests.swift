@@ -303,6 +303,23 @@ struct SecurityHardeningTests {
         #expect(store.items.first?.text == "ok")
     }
 
+    @Test func importRecomputesForgedHashes() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let forged = ClipboardItem(kind: .text, text: "one", contentHash: "forged-hash")
+        _ = store.mergeImportedItems([forged], pinboards: [])
+        let added = try #require(store.items.first)
+        #expect(added.contentHash != "forged-hash")
+        #expect(added.contentHash == ClipboardStore.recomputedContentHash(for: added))
+    }
+
+    @Test func importedFilePathsAreSanitized() {
+        let paths = ["/Users/me/file.txt", "relative/path", "/tmp/a\u{0}b", "/tmp/line\nbreak", String(repeating: "/x", count: 3000)]
+        let clean = ClipboardStore.sanitizedFilePaths(paths)
+        #expect(clean == ["/Users/me/file.txt"])
+    }
+
     // MARK: - Import limits (CIP-02)
 
     @Test func importLimitsRejectOversizedPayloads() {

@@ -422,8 +422,13 @@ final class ClipboardStore {
                 continue
             }
             let mappedBoards = Set(importedItem.pinboardIDs.compactMap { report.pinboardIDMap[$0] })
+            // Sanitize untrusted file paths first, then recompute the hash from the
+            // payloads so the stored hash matches the stored content.
+            var item = importedItem
+            item.filePaths = Self.sanitizedFilePaths(item.filePaths)
+            let contentHash = Self.recomputedContentHash(for: item)
 
-            if let localID = hashToLocalID[importedItem.contentHash] {
+            if let localID = hashToLocalID[contentHash] {
                 report.itemIDMap[importedItem.id] = localID
                 if let index = items.firstIndex(where: { $0.id == localID }) {
                     let union = items[index].pinboardIDs.union(mappedBoards)
@@ -436,7 +441,7 @@ final class ClipboardStore {
                 continue
             }
 
-            var item = importedItem
+            item.contentHash = contentHash
             // A colliding identifier with different content must not break the
             // Identifiable contract; give the newcomer a fresh identity.
             if knownIDs.contains(item.id) {
@@ -446,7 +451,7 @@ final class ClipboardStore {
             item.isPinned = !mappedBoards.isEmpty
             newcomers.append(item)
             knownIDs.insert(item.id)
-            hashToLocalID[item.contentHash] = item.id
+            hashToLocalID[contentHash] = item.id
             report.itemIDMap[importedItem.id] = item.id
             report.addedItems += 1
         }
@@ -467,6 +472,19 @@ final class ClipboardStore {
             notify()
         }
         return report
+    }
+
+    /// Keeps imported file paths absolute, control-character free and bounded.
+    ///
+    /// The app never reads file contents, but a crafted backup could otherwise
+    /// hand arbitrary strings to the UI or a drag target.
+    static func sanitizedFilePaths(_ paths: [String]) -> [String] {
+        paths.filter { path in
+            path.hasPrefix("/")
+                && !path.contains("\0")
+                && !path.contains(where: { $0.isNewline || $0.asciiValue.map { $0 < 0x20 } == true })
+                && path.utf8.count <= 4096
+        }
     }
 
     private static func copyWithNewID(_ item: ClipboardItem) -> ClipboardItem {
@@ -1008,6 +1026,24 @@ final class ClipboardStore {
             sourceColorHex: source.colorHex,
             contentHash: hash,
             byteSize: byteSize
+        )
+    }
+
+    /// Recomputes the content hash from an item's payloads.
+    ///
+    /// Used when importing untrusted backups so a crafted `contentHash` cannot
+    /// collide with a local item's hash to attach pinboard memberships or skip
+    /// deduplication. Production capture already stores genuine hashes.
+    static func recomputedContentHash(for item: ClipboardItem) -> String {
+        hashValue(
+            kind: item.kind,
+            text: item.text,
+            rtf: item.rtfData,
+            image: item.imagePNGData,
+            files: item.filePaths,
+            url: item.urlString,
+            color: item.colorHex,
+            html: item.html
         )
     }
 

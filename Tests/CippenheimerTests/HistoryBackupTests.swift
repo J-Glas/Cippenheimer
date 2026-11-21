@@ -155,12 +155,15 @@ struct HistoryBackupTests {
         defer { removeTemporaryDirectory(directory) }
 
         let localBoard = Pinboard(name: "Work", colorHex: "#FF6B6B")
-        let localItem = ClipboardItem(
+        var localItem = ClipboardItem(
             kind: .text,
             text: "shared content",
             contentHash: "hash-shared",
             createdAt: Date(timeIntervalSince1970: 1_700_000_000)
         )
+        // Import recomputes hashes from payloads; seed the local item with the
+        // same genuine hash so duplicate detection behaves like production.
+        localItem.contentHash = ClipboardStore.recomputedContentHash(for: localItem)
         let store = try makeStore(directory: directory, items: [localItem], pinboards: [localBoard])
         #expect(store.items.count == 1)
 
