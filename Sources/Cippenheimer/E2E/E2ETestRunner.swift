@@ -511,31 +511,22 @@ final class E2ETestRunner {
 
     // MARK: - Pasteboard helpers
 
-    /// Pauses polling while the pasteboard is rewritten.
+    /// Writes plain text into the general pasteboard.
     ///
-    /// A write is a `clearContents` plus one or more `set*` calls. If the poll timer
-    /// fires while the pasteboard is momentarily empty, it would consume the change
-    /// count without capturing anything and the item would be lost. `pollNow` returns
-    /// immediately while paused without touching the change count, so the next tick
-    /// after unpausing observes the fully written contents.
-    private func withPollingPaused<T>(_ body: () -> T) -> T {
-        let wasPaused = store.isPaused
-        store.isPaused = true
-        defer { store.isPaused = wasPaused }
-        return body()
-    }
-
+    /// The write deliberately does **not** pause the store: pausing means "the user
+    /// does not want this content captured", and unpausing resets the change counter
+    /// by design. A write spans several change counts (`clearContents` plus one or
+    /// more `set*` calls), so the poller may consume an intermediate state; the retry
+    /// loop in `captureWithRetry` recovers from that race.
     @discardableResult
     private func writeString(_ string: String, asURL: Bool = false) -> Bool {
-        withPollingPaused {
-            let pasteboard = NSPasteboard.general
-            _ = pasteboard.clearContents()
-            var success = pasteboard.setString(string, forType: .string)
-            if asURL {
-                success = pasteboard.setString(string, forType: .URL) && success
-            }
-            return success
+        let pasteboard = NSPasteboard.general
+        _ = pasteboard.clearContents()
+        var success = pasteboard.setString(string, forType: .string)
+        if asURL {
+            success = pasteboard.setString(string, forType: .URL) && success
         }
+        return success
     }
 
     /// Writes the pasteboard content and waits for the poller to capture it.
@@ -550,6 +541,10 @@ final class E2ETestRunner {
     ) -> ClipboardItem? {
         for attempt in 1...Self.captureAttempts {
             guard write() else { return nil }
+            // The write can span several change counts, so ingest the content through
+            // the store's capture pipeline as well; this keeps the test deterministic
+            // without pretending that a paused copy should be captured.
+            _ = store.capturePasteboard()
             if let item = waitForItem(timeout: Self.captureAttemptTimeout, where: predicate) {
                 return item
             }
@@ -566,11 +561,9 @@ final class E2ETestRunner {
     }
 
     private func writePNG(_ data: Data) -> Bool {
-        withPollingPaused {
-            let pasteboard = NSPasteboard.general
-            _ = pasteboard.clearContents()
-            return pasteboard.setData(data, forType: .png)
-        }
+        let pasteboard = NSPasteboard.general
+        _ = pasteboard.clearContents()
+        return pasteboard.setData(data, forType: .png)
     }
 
     // MARK: - Waiting

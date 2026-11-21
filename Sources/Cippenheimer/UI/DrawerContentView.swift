@@ -243,7 +243,7 @@ final class DrawerContentView: NSView {
         }
         var visibleChanges: [UUID] = []
         if !visible.isEmpty {
-            let oldPositions = Dictionary(uniqueKeysWithValues: visible)
+            let oldPositions = Dictionary(visible, uniquingKeysWith: { first, _ in first })
             for (newPosition, id) in ids.enumerated() {
                 guard let oldPosition = oldPositions[id] else { continue }
                 if oldPosition != newPosition || previousItems[oldPosition] != items[newPosition] {

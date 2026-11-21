@@ -1,4 +1,5 @@
 import AppKit
+import ImageIO
 import QuartzCore
 
 /// Compact row used by the vertical list layout.
@@ -270,8 +271,14 @@ final class DrawerListRowView: NSView {
         switch item.kind {
         case .image:
             let sizeText: String
-            if let data = item.imagePNGData, let image = NSImage(data: data) {
-                sizeText = " · \(Int(image.size.width))×\(Int(image.size.height))"
+            // Read only the image header; decoding the full PNG for two numbers
+            // is wasteful while scrolling.
+            if let data = item.imagePNGData,
+               let source = CGImageSourceCreateWithData(data as CFData, nil),
+               let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+               let width = properties[kCGImagePropertyPixelWidth] as? Int,
+               let height = properties[kCGImagePropertyPixelHeight] as? Int {
+                sizeText = " · \(width)×\(height)"
             } else {
                 sizeText = ""
             }

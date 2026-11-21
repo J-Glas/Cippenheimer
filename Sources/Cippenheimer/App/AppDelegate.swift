@@ -88,6 +88,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         _ = hotkeyManager.register()
 
+        // Explain the shortcut and the privacy model on the very first launch.
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            OnboardingWindowController.presentIfNeeded(hotkey: self.hotkeyManager.configuration)
+        }
+
         // Render the drawer once off screen so the first hotkey press is as fast
         // as every later one.
         DispatchQueue.main.async { [weak self] in

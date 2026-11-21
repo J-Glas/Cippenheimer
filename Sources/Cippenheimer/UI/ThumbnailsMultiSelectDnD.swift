@@ -1326,8 +1326,9 @@ enum ClipboardDragHelper {
 /// idempotent and never overwrites a non-empty label that was set explicitly.
 enum AccessibilityConfigurator {
     /// Keyboard hint shared by cards and list rows.
-    static let itemHelp = "Press Return to paste, Space to preview, Delete to remove. "
-        + "Command-click to select multiple items. Drag to copy."
+    static var itemHelp: String {
+        L10n.tr("Press Return to paste, Space to preview, Delete to remove. Command-click to select multiple items. Drag to copy.")
+    }
 
     /// Configures the whole drawer subtree.
     static func configureDrawer(root: NSView) {
@@ -1396,16 +1397,16 @@ enum AccessibilityConfigurator {
 
     /// Help text for an item view, optionally noting that it is selected.
     static func itemHelp(isSelected: Bool) -> String {
-        (isSelected ? "Selected. " : "") + itemHelp
+        (isSelected ? L10n.tr("Selected.") + " " : "") + itemHelp
     }
 
     // MARK: Traversal
 
     private static func apply(to view: NSView) {
         if let searchField = view as? NSSearchField {
-            searchField.setAccessibilityLabel("Search clipboard")
+            searchField.setAccessibilityLabel(L10n.tr("Search clipboard"))
             searchField.setAccessibilityHelp(
-                "Type to filter clipboard history. Press Escape to close the drawer."
+                L10n.tr("Type to filter clipboard history. Press Escape to close the drawer.")
             )
             return
         }
@@ -1455,7 +1456,7 @@ enum AccessibilityConfigurator {
             label = itemLabel(for: item)
             card.setAccessibilityHelp(itemHelp(isSelected: card.isSelectedCard))
         } else {
-            label = visibleTexts(in: card).first ?? "Clipboard item"
+            label = visibleTexts(in: card).first ?? L10n.tr("Clipboard item")
             card.setAccessibilityHelp(itemHelp)
         }
         card.setAccessibilityElement(true)
@@ -1468,7 +1469,7 @@ enum AccessibilityConfigurator {
     private static func configureRow(_ row: DrawerListRowView) {
         let texts = visibleTexts(in: row)
         let label = texts.isEmpty
-            ? (row.isSelectedRow ? "Selected clipboard item" : "Clipboard item")
+            ? (row.isSelectedRow ? L10n.tr("Selected clipboard item") : L10n.tr("Clipboard item"))
             : texts.prefix(3).map { truncated($0, limit: 80) }.joined(separator: ", ")
         row.setAccessibilityElement(true)
         row.setAccessibilityRole(.button)
@@ -1479,18 +1480,22 @@ enum AccessibilityConfigurator {
     }
 
     private static func configureTab(_ tab: PinboardTabView) {
-        let title = truncated(visibleTexts(in: tab).first ?? "Pinboard", limit: 60)
-        let label = title.caseInsensitiveCompare("All") == .orderedSame
-            ? "All items"
-            : "\(title) pinboard"
+        let title = truncated(
+            visibleTexts(in: tab).first ?? L10n.tr("Pinboard"),
+            limit: 60
+        )
+        let allTitle = L10n.tr("All")
+        let label = title.caseInsensitiveCompare(allTitle) == .orderedSame
+            ? L10n.tr("All items")
+            : L10n.format("%@ pinboard", title)
         tab.setAccessibilityElement(true)
         tab.setAccessibilityRole(.button)
         tab.setAccessibilityLabel(label)
         tab.setAccessibilityValue(tab.isSelectedTab ? "selected" : nil)
         tab.setAccessibilityHelp(
             tab.isSelectedTab
-                ? "Currently showing this pinboard."
-                : "Shows only clipboard items pinned to this board."
+                ? L10n.tr("Currently showing this pinboard.")
+                : L10n.tr("Shows only clipboard items pinned to this board.")
         )
         tab.setAccessibilityChildren([])
         suppressTextElements(in: tab)
@@ -1501,10 +1506,12 @@ enum AccessibilityConfigurator {
         preview.setAccessibilityElement(true)
         preview.setAccessibilityRole(.group)
         preview.setAccessibilityLabel(
-            texts.isEmpty ? "Quick preview" : "Quick preview: \(texts[0])"
+            texts.isEmpty
+                ? L10n.tr("Quick preview")
+                : L10n.format("Quick preview: %@", texts[0])
         )
         preview.setAccessibilityHelp(
-            "Press Space or Escape to close the preview. Use the close button to dismiss."
+            L10n.tr("Press Space or Escape to close the preview. Use the close button to dismiss.")
         )
     }
 

@@ -425,6 +425,14 @@ final class StatusItemController: NSObject {
         versionLabel.isSelectable = true
         stack.addArrangedSubview(versionLabel)
 
+        let welcomeButton = NSButton(
+            title: L10n.tr("Show Welcome…"),
+            target: self,
+            action: #selector(showWelcome)
+        )
+        welcomeButton.bezelStyle = .rounded
+        stack.addArrangedSubview(welcomeButton)
+
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: container.topAnchor, constant: 22),
             // Horizontal insets stay modest because the history and retention
@@ -525,6 +533,10 @@ final class StatusItemController: NSObject {
         let cases = DrawerAppearancePreference.allCases
         guard cases.indices.contains(sender.selectedSegment) else { return }
         DrawerAppearancePreference.store(cases[sender.selectedSegment])
+    }
+
+    @objc private func showWelcome() {
+        OnboardingWindowController.presentAgain(hotkey: hotkeyManager.configuration)
     }
 
     private func storageSummaryText() -> String {

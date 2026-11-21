@@ -297,6 +297,7 @@ final class DrawerCardView: NSView {
         guard selected != isSelectedCard else { return }
         isSelectedCard = selected
         needsDisplay = true
+        setAccessibilityHelp(AccessibilityConfigurator.itemHelp(isSelected: selected))
     }
 
     override func layout() {
@@ -399,6 +400,7 @@ final class DrawerCardView: NSView {
     override func updateLayer() {
         let dark = DrawerTheme.isDark(effectiveAppearance)
         let accent = NSColor.controlAccentColor
+        let contrast = DrawerTheme.prefersIncreasedContrast
 
         if isSelectedCard {
             layer?.backgroundColor = accent.withAlphaComponent(dark ? 0.22 : 0.18).cgColor
@@ -406,11 +408,15 @@ final class DrawerCardView: NSView {
             layer?.borderWidth = 2
         } else if isHovered {
             layer?.backgroundColor = (dark ? NSColor.white.withAlphaComponent(0.12) : NSColor.white.withAlphaComponent(0.72)).cgColor
-            layer?.borderColor = (dark ? NSColor.white.withAlphaComponent(0.16) : NSColor.black.withAlphaComponent(0.10)).cgColor
+            layer?.borderColor = (dark
+                ? NSColor.white.withAlphaComponent(contrast ? 0.32 : 0.16)
+                : NSColor.black.withAlphaComponent(contrast ? 0.24 : 0.10)).cgColor
             layer?.borderWidth = 1
         } else {
             layer?.backgroundColor = (dark ? NSColor.white.withAlphaComponent(0.07) : NSColor.white.withAlphaComponent(0.52)).cgColor
-            layer?.borderColor = (dark ? NSColor.white.withAlphaComponent(0.10) : NSColor.black.withAlphaComponent(0.07)).cgColor
+            layer?.borderColor = (dark
+                ? NSColor.white.withAlphaComponent(contrast ? 0.24 : 0.10)
+                : NSColor.black.withAlphaComponent(contrast ? 0.18 : 0.07)).cgColor
             layer?.borderWidth = 1
         }
         layer?.cornerRadius = DrawerTheme.cardCornerRadius

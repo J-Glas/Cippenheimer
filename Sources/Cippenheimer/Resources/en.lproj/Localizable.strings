@@ -286,3 +286,36 @@
 
 /* Quick preview */
 "Preview truncated — copy the item to see the full text." = "Preview truncated — copy the item to see the full text.";
+
+/* Welcome assistant */
+"Welcome to Cippenheimer" = "Welcome to Cippenheimer";
+"Your clipboard history, one shortcut away. Everything stays on this Mac." = "Your clipboard history, one shortcut away. Everything stays on this Mac.";
+"Open it with %@" = "Open it with %@";
+"Search, pin and paste without leaving the app you are working in." = "Search, pin and paste without leaving the app you are working in.";
+"Private by design" = "Private by design";
+"History is encrypted on this Mac, never sent anywhere, and password managers are ignored by default." = "History is encrypted on this Mac, never sent anywhere, and password managers are ignored by default.";
+"Paste in one step" = "Paste in one step";
+"Press Return to paste into the previous app." = "Press Return to paste into the previous app.";
+"Press Return to copy. Enable Accessibility in Settings for automatic pasting." = "Press Return to copy. Enable Accessibility in Settings for automatic pasting.";
+"Start Using Cippenheimer" = "Start Using Cippenheimer";
+"Show Welcome…" = "Show Welcome…";
+
+/* Default pinboard name */
+"Pinboard %d" = "Pinboard %d";
+
+/* VoiceOver hints */
+"Press Return to paste, Space to preview, Delete to remove. Command-click to select multiple items. Drag to copy." = "Press Return to paste, Space to preview, Delete to remove. Command-click to select multiple items. Drag to copy.";
+"Selected." = "Selected.";
+"Search clipboard" = "Search clipboard";
+"Type to filter clipboard history. Press Escape to close the drawer." = "Type to filter clipboard history. Press Escape to close the drawer.";
+"Clipboard item" = "Clipboard item";
+"Selected clipboard item" = "Selected clipboard item";
+"All" = "All";
+"All items" = "All items";
+"Pinboard" = "Pinboard";
+"%@ pinboard" = "%@ pinboard";
+"Currently showing this pinboard." = "Currently showing this pinboard.";
+"Shows only clipboard items pinned to this board." = "Shows only clipboard items pinned to this board.";
+"Quick preview" = "Quick preview";
+"Quick preview: %@" = "Quick preview: %@";
+"Press Space or Escape to close the preview. Use the close button to dismiss." = "Press Space or Escape to close the preview. Use the close button to dismiss.";

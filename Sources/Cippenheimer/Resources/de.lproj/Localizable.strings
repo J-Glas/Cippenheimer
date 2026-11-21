@@ -286,3 +286,36 @@
 
 /* Quick preview */
 "Preview truncated — copy the item to see the full text." = "Vorschau gekürzt – kopieren Sie den Eintrag, um den vollständigen Text zu sehen.";
+
+/* Welcome assistant */
+"Welcome to Cippenheimer" = "Willkommen bei Cippenheimer";
+"Your clipboard history, one shortcut away. Everything stays on this Mac." = "Ihr Zwischenablage-Verlauf, nur einen Kurzbefehl entfernt. Alles bleibt auf diesem Mac.";
+"Open it with %@" = "Öffnen mit %@";
+"Search, pin and paste without leaving the app you are working in." = "Suchen, anheften und einfügen, ohne die aktuelle App zu verlassen.";
+"Private by design" = "Privat by Design";
+"History is encrypted on this Mac, never sent anywhere, and password managers are ignored by default." = "Der Verlauf wird auf diesem Mac verschlüsselt und niemals übertragen. Passwort-Manager werden standardmäßig ignoriert.";
+"Paste in one step" = "Einfügen in einem Schritt";
+"Press Return to paste into the previous app." = "Drücken Sie die Eingabetaste, um in die vorherige App einzufügen.";
+"Press Return to copy. Enable Accessibility in Settings for automatic pasting." = "Drücken Sie die Eingabetaste zum Kopieren. Für automatisches Einfügen aktivieren Sie Bedienungshilfen in den Einstellungen.";
+"Start Using Cippenheimer" = "Cippenheimer starten";
+"Show Welcome…" = "Willkommen erneut anzeigen…";
+
+/* Default pinboard name */
+"Pinboard %d" = "Ablage %d";
+
+/* VoiceOver hints */
+"Press Return to paste, Space to preview, Delete to remove. Command-click to select multiple items. Drag to copy." = "Eingabetaste fügt ein, Leertaste zeigt die Vorschau, Entf entfernt. Befehl-Klick wählt mehrere Einträge aus. Ziehen kopiert.";
+"Selected." = "Ausgewählt.";
+"Search clipboard" = "Zwischenablage durchsuchen";
+"Type to filter clipboard history. Press Escape to close the drawer." = "Tippen filtert den Verlauf. Escape schließt den Drawer.";
+"Clipboard item" = "Zwischenablage-Eintrag";
+"Selected clipboard item" = "Ausgewählter Zwischenablage-Eintrag";
+"All" = "Alle";
+"All items" = "Alle Einträge";
+"Pinboard" = "Ablage";
+"%@ pinboard" = "Ablage %@";
+"Currently showing this pinboard." = "Diese Ablage wird gerade angezeigt.";
+"Shows only clipboard items pinned to this board." = "Zeigt nur Einträge, die an dieser Ablage angeheftet sind.";
+"Quick preview" = "Schnellvorschau";
+"Quick preview: %@" = "Schnellvorschau: %@";
+"Press Space or Escape to close the preview. Use the close button to dismiss." = "Leertaste oder Escape schließt die Vorschau. Die Schließen-Schaltfläche blendet sie ebenfalls aus.";

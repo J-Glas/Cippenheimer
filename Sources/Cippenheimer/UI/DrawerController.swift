@@ -447,11 +447,11 @@ final class DrawerController: NSObject {
     private func addPinboard() {
         var number = store.pinboards.count + 1
         let existingNames = Set(store.pinboards.map(\.name))
-        while existingNames.contains("Pinboard \(number)") {
+        while existingNames.contains(L10n.format("Pinboard %d", number)) {
             number += 1
         }
         let color = Self.pinboardPalette[(number - 1) % Self.pinboardPalette.count].hex
-        let pinboard = store.addPinboard(name: "Pinboard \(number)", colorHex: color)
+        let pinboard = store.addPinboard(name: L10n.format("Pinboard %d", number), colorHex: color)
         selectedPinboardID = pinboard.id
         selectedItemID = nil
         refresh()
@@ -1327,6 +1327,7 @@ final class DrawerController: NSObject {
     }
 
     /// Runs a menu presentation without dismissing the drawer on focus loss.
+    @discardableResult
     private func presentingMenu<T>(_ body: () -> T) -> T {
         menuPresentationDepth += 1
         defer { menuPresentationDepth -= 1 }
