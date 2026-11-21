@@ -5,7 +5,7 @@ import QuartzCore
 
 /// Exercises the production open path with synthetic content and an ephemeral key.
 enum DrawerBenchmark {
-    private enum Failure: Error { case fixture, searchFocus, preview, budgetExceeded }
+    private enum Failure: Error { case fixture(line: Int), searchFocus, preview, budgetExceeded }
 
     static func run() -> Int32 {
         do {
@@ -34,7 +34,7 @@ enum DrawerBenchmark {
         }
         let imageData = sampleImage.tiffRepresentation.flatMap { NSBitmapImageRep(data: $0) }?
             .representation(using: .png, properties: [:])
-        guard let imageData else { throw Failure.fixture }
+        guard let imageData else { throw Failure.fixture(line: #line) }
         let now = Date()
         let items = (0..<10_000).map { index -> ClipboardItem in
             let kind: ClipboardItemKind = [.text, .color, .url, .image][index % 4]
@@ -56,11 +56,15 @@ enum DrawerBenchmark {
         try encoder.encode(items).write(to: root.appendingPathComponent("items.json"))
         do {
             let migrated = ClipboardStore(storageDirectory: root, pasteboard: pasteboard)
-            guard migrated.persistenceIssue == nil, migrated.items.count == items.count else { throw Failure.fixture }
+            guard migrated.persistenceIssue == nil, migrated.items.count == items.count else { throw Failure.fixture(line: #line) }
         }
         let store = ClipboardStore(storageDirectory: root, pasteboard: pasteboard)
-        guard store.items(in: board.id).count == items.count, store.items.first?.id == items.first?.id else { throw Failure.fixture }
+        guard store.items(in: board.id).count == items.count, store.items.first?.id == items.first?.id else { throw Failure.fixture(line: #line) }
         let drawer = DrawerController(store: store)
+        // Mirror the production launch path, which prewarms the drawer once.
+        let prewarmStart = CACurrentMediaTime()
+        drawer.prewarm()
+        let prewarmMilliseconds = (CACurrentMediaTime() - prewarmStart) * 1_000
         let paste = PasteService()
         var timings: [Double] = []
         var searchMilliseconds = 0.0
@@ -89,16 +93,22 @@ enum DrawerBenchmark {
                 guard let search = content.subviews.compactMap({ $0 as? NSSearchField }).first,
                       let action = search.action,
                       let collection = content.subviews.compactMap({ ($0 as? NSScrollView)?.documentView as? NSCollectionView }).first else {
-                    throw Failure.fixture
+                    throw Failure.fixture(line: #line)
                 }
                 let searchStart = CACurrentMediaTime()
                 search.stringValue = "typography"
                 search.sendAction(action, to: search.target)
+                // Large histories are filtered off the main thread after a short debounce.
+                guard waitUntil(timeout: 2, { collection.numberOfItems(inSection: 0) == 2_500 }) else {
+                    throw Failure.fixture(line: #line)
+                }
                 rootView.layoutSubtreeIfNeeded()
-                guard collection.numberOfItems(inSection: 0) == 2_500 else { throw Failure.fixture }
                 searchMilliseconds = (CACurrentMediaTime() - searchStart) * 1_000
                 search.stringValue = ""
                 search.sendAction(action, to: search.target)
+                guard waitUntil(timeout: 2, { collection.numberOfItems(inSection: 0) == items.count }) else {
+                    throw Failure.fixture(line: #line)
+                }
                 let scrollStart = CACurrentMediaTime()
                 collection.scrollToItems(at: [IndexPath(item: 9_999, section: 0)], scrollPosition: [.nearestHorizontalEdge, .nearestVerticalEdge])
                 rootView.layoutSubtreeIfNeeded()
@@ -114,8 +124,19 @@ enum DrawerBenchmark {
         getrusage(RUSAGE_SELF, &usage)
         let report: [String: Any] = ["event": "drawer-benchmark", "items": items.count,
                                     "search_ms": searchMilliseconds, "scroll_ms": scrollMilliseconds,
-                                    "peak_resident_bytes": usage.ru_maxrss, "samples": timings.count, "p95_ms": p95, "cold_ms": timings[0]]
+                                    "peak_resident_bytes": usage.ru_maxrss, "samples": timings.count, "p95_ms": p95, "cold_ms": timings[0],
+                                    "prewarm_ms": prewarmMilliseconds]
         print(String(decoding: try JSONSerialization.data(withJSONObject: report), as: UTF8.self))
         guard p95 < 200 else { throw Failure.budgetExceeded }
+    }
+
+    /// Pumps the main run loop until `condition` holds or the timeout elapses.
+    private static func waitUntil(timeout: TimeInterval, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() {
+            guard Date() < deadline else { return false }
+            RunLoop.main.run(until: Date().addingTimeInterval(0.005))
+        }
+        return true
     }
 }
