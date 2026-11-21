@@ -3,6 +3,19 @@
 Portable, curated summary of what was discussed and done. Newest first.
 This is **not** a raw transcript: keep it short, factual and free of secrets or user data.
 
+## 2026-11-21 — Drawer becomes a resizable window (follow-up)
+
+- **Asked:** The drawer spanned the display and could only be dragged; it should shrink
+  like a normal macOS window.
+- **Done:** Default width is now ~62 % of the screen (720-1040 pt, 720x360 minimum),
+  every edge/corner resizes it with standard cursors, the frame stays on screen and the
+  size is remembered. The top-centre grip still moves the drawer. Added
+  `DrawerResizeGeometry` with 13 unit tests and an E2E check that rejects a full-width
+  default. Fixed the drawer-position test to use the panel's own screen.
+- **Verified:** `swift test` → 76 tests passed; `./build.sh` → E2E 50/50; installed
+  1.1.0 on this Mac and relaunched.
+- **Next:** Developer ID signing/notarization still needs Apple credentials.
+
 ## 2026-11-21 — CI repair, premium drawer polish, onboarding (continuation)
 
 - **Asked:** Continue the professional upgrade after Codex ran out of quota; repository and
