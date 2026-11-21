@@ -28,8 +28,8 @@ and old artifacts may contain stale code. Therefore:
    (delete the releases or strip their assets). Source may be public; builds may not.
 2. Keep the private release pipeline (`publish-release.sh`, `private-release.yml`)
    as the only distribution channel; both already refuse to run on a public repo.
-3. Optionally retire the legacy `v1.0.0`–`v1.0.6` ad-hoc releases (stale; 1.0.0–1.0.4
-   binaries no longer exist locally).
+3. Legacy `v1.0.0`–`v1.0.6` ad-hoc releases **deleted** (2026-11-21); tags kept as
+   git history. Remaining releases: v1.1.0–v1.4.1.
 4. This policy is recorded in `security-audit/PUBLICATION-CHECKLIST.md` and must be
    applied before flipping visibility.
 
