@@ -824,13 +824,17 @@ final class ClipboardStore {
             color: color,
             html: html
         )
-        let byteSize = (text?.utf8.count ?? 0)
-            + (rtf?.count ?? 0)
-            + (html?.utf8.count ?? 0)
-            + (image?.count ?? 0)
-            + (url?.absoluteString.utf8.count ?? 0)
-            + (color?.utf8.count ?? 0)
-            + filePaths.reduce(0) { $0 + $1.utf8.count }
+        // Keep every summand in its own typed constant: a single chained optional
+        // expression over seven payloads exceeds the type-checker budget on older
+        // Swift toolchains (CI) even though newer ones accept it.
+        let textSize: Int = text?.utf8.count ?? 0
+        let rtfSize: Int = rtf?.count ?? 0
+        let htmlSize: Int = html?.utf8.count ?? 0
+        let imageSize: Int = image?.count ?? 0
+        let urlSize: Int = url?.absoluteString.utf8.count ?? 0
+        let colorSize: Int = color?.utf8.count ?? 0
+        let pathSize: Int = filePaths.reduce(0) { $0 + $1.utf8.count }
+        let byteSize: Int = textSize + rtfSize + htmlSize + imageSize + urlSize + colorSize + pathSize
 
         return ClipboardItem(
             kind: kind,

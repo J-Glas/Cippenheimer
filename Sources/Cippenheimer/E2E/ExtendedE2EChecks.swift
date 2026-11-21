@@ -454,13 +454,22 @@ enum ExtendedE2EChecks {
         }
 
         let apiTypes = manifest["NSPrivacyAccessedAPITypes"] as? [[String: Any]] ?? []
-        let userDefaults = apiTypes.first {
-            $0["NSPrivacyAccessedAPIType"] as? String == "NSPrivacyAccessedAPICategoryUserDefaults"
-        }
-        guard let userDefaults,
-              let reasons = userDefaults["NSPrivacyAccessedAPITypeReasons"] as? [String],
-              reasons.contains("CA92.1") else {
-            return .fail("UserDefaults (CA92.1) is missing from NSPrivacyAccessedAPITypes")
+        // Every required-reason API the app actually uses must be declared with an
+        // approved reason: UserDefaults for preferences, file timestamps for the
+        // crash log listing inside the app's own support directory.
+        let required: [(category: String, reason: String)] = [
+            ("NSPrivacyAccessedAPICategoryUserDefaults", "CA92.1"),
+            ("NSPrivacyAccessedAPICategoryFileTimestamp", "C617.1")
+        ]
+        for entry in required {
+            let declared = apiTypes.first {
+                $0["NSPrivacyAccessedAPIType"] as? String == entry.category
+            }
+            guard let declared,
+                  let reasons = declared["NSPrivacyAccessedAPITypeReasons"] as? [String],
+                  reasons.contains(entry.reason) else {
+                return .fail("\(entry.category) (\(entry.reason)) is missing from NSPrivacyAccessedAPITypes")
+            }
         }
 
         return .pass("tracking disabled, no collected data, \(apiTypes.count) API category(ies)")

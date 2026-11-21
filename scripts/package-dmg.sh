@@ -34,11 +34,25 @@ trap cleanup EXIT
 
 name="Cippenheimer-$version-universal.dmg"
 notarize() {
-    local args=(--keychain-profile "$NOTARY_PROFILE" --wait)
+    local args=(--keychain-profile "$NOTARY_PROFILE")
     if [[ -n "${NOTARY_KEYCHAIN:-}" ]]; then
         args+=(--keychain "$NOTARY_KEYCHAIN")
     fi
-    xcrun notarytool submit "$1" "${args[@]}"
+    # Keep the submission output so a rejection can be explained with the Apple log.
+    local log
+    log="$(mktemp "$work/notary.XXXXXX.log")"
+    if xcrun notarytool submit "$1" "${args[@]}" --wait 2>&1 | tee "$log"; then
+        rm -f "$log"
+        return 0
+    fi
+    local submission
+    submission="$(sed -n 's/^[[:space:]]*id: \([0-9a-f-]*\).*/\1/p' "$log" | head -1)"
+    if [[ -n "$submission" ]]; then
+        echo "==> Notarization log for $submission" >&2
+        xcrun notarytool log "$submission" "${args[@]}" >&2 || true
+    fi
+    rm -f "$log"
+    return 1
 }
 if [[ -n "${NOTARY_PROFILE:-}" ]]; then
     ditto -c -k --keepParent "$APP" "$work/Cippenheimer.zip"
