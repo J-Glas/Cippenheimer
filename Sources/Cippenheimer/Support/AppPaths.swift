@@ -3,8 +3,12 @@ import Foundation
 /// Canonical filesystem locations for the application.
 enum AppPaths {
     static let applicationSupport: URL = {
+        // Fall back to a user-private location, never the world-writable temporary
+        // directory, so history can never land in a shared place if Application
+        // Support is unavailable. `ensureDirectory` tightens the mode to 0700.
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? FileManager.default.temporaryDirectory
+            ?? FileManager.default.homeDirectoryForCurrentUser
+                .appendingPathComponent(".local/share", isDirectory: true)
         return base.appendingPathComponent("Cippenheimer", isDirectory: true)
     }()
 

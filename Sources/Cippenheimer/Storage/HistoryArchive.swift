@@ -220,7 +220,7 @@ final class HistoryArchive {
 
     private func withStoreLock<T>(_ body: () throws -> T) throws -> T {
         try AppPaths.ensureDirectory(directory)
-        let descriptor = open(directory.appendingPathComponent(".history.lock").path, O_CREAT | O_RDWR, 0o600)
+        let descriptor = open(directory.appendingPathComponent(".history.lock").path, O_CREAT | O_RDWR | O_NOFOLLOW, 0o600)
         guard descriptor >= 0 else { throw ArchiveError.lockUnavailable }
         defer { close(descriptor) }
         guard flock(descriptor, LOCK_EX) == 0 else { throw ArchiveError.lockUnavailable }

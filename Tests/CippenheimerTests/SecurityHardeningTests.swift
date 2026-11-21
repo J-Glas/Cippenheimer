@@ -142,6 +142,36 @@ struct SecurityHardeningTests {
         #expect(restored.items == payload.items)
     }
 
+    // MARK: - Symlink / fallback hardening (CIP-17)
+
+    @Test func symlinkedLockFileIsRejected() throws {
+        configureTestCipher()
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let target = directory.appendingPathComponent("elsewhere.lock")
+        FileManager.default.createFile(atPath: target.path, contents: Data())
+        try FileManager.default.createSymbolicLink(
+            at: directory.appendingPathComponent(".history.lock"),
+            withDestinationURL: target
+        )
+
+        let archive = HistoryArchive(directory: directory)
+        var rejected = false
+        do {
+            _ = try archive.load()
+        } catch {
+            rejected = true
+        }
+        #expect(rejected, "a symlinked lock file must fail closed (O_NOFOLLOW)")
+    }
+
+    @Test func applicationSupportFallbackIsUserPrivate() {
+        // The fallback must never be the world-writable temporary directory.
+        let path = AppPaths.applicationSupport.path
+        #expect(!path.hasPrefix(FileManager.default.temporaryDirectory.path))
+        #expect(path.hasSuffix("Cippenheimer"))
+    }
+
     // MARK: - Import policy (CIP-07)
 
     @Test func importSkipsPasswordManagerSourcesWhenPolicyEnabled() throws {
