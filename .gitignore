@@ -9,6 +9,6 @@ DerivedData/
 *.crt
 .env*
 opencode.json
-AGENTS.md
 .DS_Store
 .swiftpm/
+docs/CONTEXT.md
