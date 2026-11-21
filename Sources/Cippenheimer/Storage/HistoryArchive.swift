@@ -13,6 +13,8 @@ final class HistoryArchive {
     private struct Index: Codable {
         var version = 1
         var generation = UUID()
+        /// Monotonic commit counter for rollback detection (nil in legacy indexes).
+        var sequence: Int?
         var records: [UUID]
         var boards: [Pinboard]
     }
@@ -59,6 +61,13 @@ final class HistoryArchive {
             // Only an ENCRYPTED index-shaped document is a valid commit point.
             if let data, indexWasEncrypted, isIndex(data) {
                 let index = try decodeIndex(data)
+                let sequence = index.sequence ?? 0
+                let highWater = readHighWater()
+                guard sequence >= highWater else {
+                    // An older index replayed over a newer one: reject the rollback.
+                    throw ArchiveError.changedOnDisk
+                }
+                if sequence > highWater { writeHighWater(sequence) }
                 var items: [ClipboardItem] = []
                 var mapped: [UUID: UUID] = [:]
                 for reference in index.records {
@@ -140,8 +149,10 @@ final class HistoryArchive {
             }
 
             // The index includes board memberships and definitions in one atomic commit.
-            let index = Index(records: ordered, boards: snapshot.boards)
+            var index = Index(records: ordered, boards: snapshot.boards)
+            index.sequence = readHighWater() + 1
             try cipher.writeEncryptedFile(data: encoder.encode(index), to: indexURL, authenticating: Self.indexAAD)
+            writeHighWater(index.sequence ?? 0)
             let obsolete = Set(references.values).subtracting(ordered)
             generation = index.generation
             references = mapped
@@ -181,6 +192,7 @@ final class HistoryArchive {
             hasher.update(data: payload)
         }
         absorb(item.contentHash)
+        absorb(item.faviconData == nil ? "0" : "1")
         if let favicon = item.faviconData {
             absorb(favicon)
         }
@@ -217,6 +229,22 @@ final class HistoryArchive {
     }
 
     private var markerURL: URL { directory.appendingPathComponent(".encrypted-store") }
+    private var generationURL: URL { directory.appendingPathComponent(".generation") }
+    private static let generationAAD = Data("cippenheimer-generation".utf8)
+
+    /// Highest committed sequence, stored encrypted so a local attacker cannot
+    /// lower it to enable a rollback to an older index.
+    private func readHighWater() -> Int {
+        guard let data = try? cipher.readEncryptedFile(at: generationURL, authenticating: Self.generationAAD)
+            ?? cipher.readEncryptedFile(at: generationURL) else { return 0 }
+        return Int(String(decoding: data, as: UTF8.self)) ?? 0
+    }
+
+    private func writeHighWater(_ value: Int) {
+        try? cipher.writeEncryptedFile(
+            data: Data(String(value).utf8), to: generationURL, authenticating: Self.generationAAD
+        )
+    }
 
     private func migrationMarkerExists() -> Bool {
         FileManager.default.fileExists(atPath: markerURL.path)

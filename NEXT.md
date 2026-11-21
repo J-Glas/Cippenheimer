@@ -1,6 +1,6 @@
 # NEXT — Cippenheimer
 
-Current version: **1.4.2** (security remediation + independent-review fixes). The pre-publication
+Current version: **1.4.3** (security remediation + review fixes + final hardening). The pre-publication
 security audit is complete; all implementable findings are fixed and shipped.
 The repository is **PRIVATE** and must stay private until the owner explicitly
 authorizes publication (exact repo + the word "public").
@@ -34,17 +34,27 @@ and old artifacts may contain stale code. Therefore:
 4. This policy is recorded in `security-audit/PUBLICATION-CHECKLIST.md` and must be
    applied before flipping visibility.
 
-## Optional enhancements (LOW / INFO, not blocking)
+## Optional enhancements — final disposition
 
-- CIP-01: move within-limit TIFF/RTF decode off the main thread (concurrency change).
-- CIP-04: authenticate tags/smart-filters; remove plaintext fallback after a safe
-  migration design (avoid tag loss).
-- CIP-06: Argon2id (needs a vendored impl; no external deps allowed) + password hint.
-- CIP-08: monotonic generation counter for rollback detection.
-- CIP-12: XPC decode helper for untrusted RTF/images.
-- CIP-18: existence/regular-file checks + full-path preview.
-- F11: generate `.icns` from the PNG at build time.
-- F1/F2: optional doc/handle scrubbing if anonymity is desired.
+Done in 1.4.3:
+- CIP-08: monotonic generation counter + encrypted high-water mark (rollback rejected).
+- CIP-04: tags/smart-filters reject plaintext downgrade after migration (marker).
+- CIP-07: import recomputes `byteSize`; fingerprint flags favicon presence.
+- F5: pinned CI action SHAs verified against upstream tags.
+
+Deliberately NOT done (engineering judgment — disproportionate risk for LOW/INFO
+residuals; would add more attack surface / failure modes than they remove):
+- CIP-12 XPC decode helper: a new XPC service + entitlements/signing is a large
+  architecture change; capture/preview decode is already bounded and off-main for
+  thumbnails. Residual = Apple parser CVEs (keep macOS current).
+- CIP-06 Argon2id: no external deps allowed; vendoring a crypto implementation is
+  high-risk. PBKDF2-HMAC-SHA256 at 600k is sound and parameterized.
+- CIP-01 off-main capture decode: a concurrency refactor of the core capture path;
+  payloads are already byte/pixel-capped, bounding the residual hang risk.
+- F11 `.icns` build-time generation: removing the tracked icon does not shrink
+  existing history and adds a build failure mode; marginal benefit.
+- CIP-18 existence checks / full-path preview: existence checks would drop legit
+  moved files; paths are already sanitized and never read for content.
 
 ## Before any publication
 

@@ -372,6 +372,51 @@ struct SecurityHardeningTests {
         #expect(archive.needsMigration)
     }
 
+    // MARK: - CIP-08 rollback detection (generation counter)
+
+    @Test func replayedOlderIndexIsRejected() throws {
+        configureTestCipher()
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let archive = HistoryArchive(directory: directory)
+        let first = ClipboardItem(kind: .text, text: "v1", contentHash: "h1")
+        try archive.write(HistoryArchive.Snapshot(items: [first], boards: []))
+        let olderIndex = try Data(contentsOf: directory.appendingPathComponent("items.json"))
+
+        let second = ClipboardItem(kind: .text, text: "v2", contentHash: "h2")
+        try archive.write(HistoryArchive.Snapshot(items: [first, second], boards: []))
+
+        // Replay the older (lower-sequence) index over the newer one.
+        try olderIndex.write(to: directory.appendingPathComponent("items.json"))
+        var rejected = false
+        do { _ = try archive.load() } catch { rejected = true }
+        #expect(rejected, "a replayed older index must be rejected (rollback)")
+    }
+
+    // MARK: - CIP-04 tags/filters downgrade protection
+
+    @Test func plaintextTagsRejectedAfterMigration() throws {
+        configureTestCipher()
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = TagStore(storageDirectory: directory)
+        _ = store.createTag(name: "Real")
+        try Data(#"{"version":1,"tags":[],"assignments":{}}"#.utf8)
+            .write(to: directory.appendingPathComponent("tags.json"))
+        let reloaded = TagStore(storageDirectory: directory)
+        #expect(reloaded.tags.isEmpty)
+    }
+
+    @Test func legacyPlaintextTagsStillLoad() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let json = ##"{"version":1,"tags":[{"id":"\##(UUID().uuidString)","name":"Legacy","colorHex":"#FF0000","createdAt":"2026-01-01T00:00:00Z"}],"assignments":{}}"##
+        try Data(json.utf8).write(to: directory.appendingPathComponent("tags.json"))
+        let store = TagStore(storageDirectory: directory)
+        #expect(store.tags.count == 1)
+        #expect(store.tags.first?.name == "Legacy")
+    }
+
     // MARK: - CIP-02/07 review fixes (per-item cap, timestamp clamp)
 
     @Test func importSkipsOversizedItemPayloads() throws {

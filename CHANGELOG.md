@@ -3,6 +3,18 @@
 All notable changes to Cippenheimer. Versions follow semantic versioning and
 `CFBundleShortVersionString` must match the `vX.Y.Z` git tag.
 
+## 1.4.3 — 2026-11-21
+
+### Security (final hardening round)
+
+- Encrypted index carries a monotonic commit sequence with an encrypted high-water
+  mark; replaying an older index (rollback) is rejected.
+- Tags and smart filters reject a plaintext downgrade once encrypted (per-file
+  marker), while genuine legacy plaintext still migrates.
+- Import recomputes `byteSize` from payloads; the archive fingerprint flags
+  optional favicon presence to avoid theoretical aliasing.
+- Verified the pinned CI action SHAs against their upstream tags.
+
 ## 1.4.2 — 2026-11-21
 
 ### Security (independent review of the audit fixes)

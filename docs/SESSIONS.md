@@ -3,6 +3,17 @@
 Portable, curated summary of what was discussed and done. Newest first.
 This is **not** a raw transcript: keep it short, factual and free of secrets or user data.
 
+## 2026-11-21 — Final hardening round (1.4.3)
+
+- **Asked:** "alles auf einmal umsetzen und aufhören" — finish everything, stop asking.
+- **Done:** Generation counter + encrypted high-water (rollback rejected); tags/smart-
+  filters plaintext-downgrade guard; import byteSize recompute; fingerprint favicon
+  flag; verified CI action SHAs vs upstream tags. Deliberately deferred XPC helper,
+  vendored Argon2id, off-main capture refactor, .icns generation, path existence checks
+  (disproportionate risk for LOW/INFO residuals) — documented in NEXT.md.
+- **Verified:** swift test 133/133; E2E 52/52 + extended 11/11; gitleaks 0/0.
+- **Next:** Nothing required. Public publication still gated on explicit owner authorization.
+
 ## 2026-11-21 — Independent review + second remediation round (1.4.2)
 
 - **Asked:** "steht noch etwas aus, auch im bezug auf meinen langen security prompt".

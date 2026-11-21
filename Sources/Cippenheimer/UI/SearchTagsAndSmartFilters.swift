@@ -477,6 +477,12 @@ final class TagStore {
         storageDirectory.appendingPathComponent(Self.fileName)
     }
 
+    /// Written after the first encrypted persist; a plaintext file afterwards is
+    /// a downgrade/tamper and is rejected (fail closed).
+    private var encryptedMarkerURL: URL {
+        storageDirectory.appendingPathComponent(".\(Self.fileName).encrypted")
+    }
+
     // MARK: Lifecycle
 
     init(storageDirectory: URL = ClipboardStore.defaultDirectory) {
@@ -810,6 +816,12 @@ final class TagStore {
     private func loadLocked() {
         writesAllowed = false
         do {
+            if let raw = try? Data(contentsOf: fileURL),
+               !StoreCipher.shared.isEncrypted(raw),
+               FileManager.default.fileExists(atPath: encryptedMarkerURL.path) {
+                NSLog("Cippenheimer: plaintext tags rejected after migration")
+                return
+            }
             let data = try StoreCipher.shared.readFile(at: fileURL)
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
@@ -875,6 +887,7 @@ final class TagStore {
             encoder.outputFormatting = [.sortedKeys, .prettyPrinted]
             let data = try encoder.encode(file)
             try StoreCipher.shared.writeEncryptedFile(data: data, to: fileURL)
+            try? Data("1".utf8).write(to: encryptedMarkerURL, options: .atomic)
         } catch {
             NSLog("Cippenheimer: failed to persist tags")
         }
@@ -940,6 +953,12 @@ final class SmartFilterStore {
 
     private var fileURL: URL {
         storageDirectory.appendingPathComponent(Self.fileName)
+    }
+
+    /// Written after the first encrypted persist; a plaintext file afterwards is
+    /// a downgrade/tamper and is rejected (fail closed).
+    private var encryptedMarkerURL: URL {
+        storageDirectory.appendingPathComponent(".\(Self.fileName).encrypted")
     }
 
     // MARK: Lifecycle
@@ -1126,6 +1145,12 @@ final class SmartFilterStore {
     private func loadLocked() {
         writesAllowed = false
         do {
+            if let raw = try? Data(contentsOf: fileURL),
+               !StoreCipher.shared.isEncrypted(raw),
+               FileManager.default.fileExists(atPath: encryptedMarkerURL.path) {
+                NSLog("Cippenheimer: plaintext smart filters rejected after migration")
+                return
+            }
             let data = try StoreCipher.shared.readFile(at: fileURL)
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
@@ -1154,6 +1179,7 @@ final class SmartFilterStore {
             encoder.outputFormatting = [.sortedKeys, .prettyPrinted]
             let data = try encoder.encode(file)
             try StoreCipher.shared.writeEncryptedFile(data: data, to: fileURL)
+            try? Data("1".utf8).write(to: encryptedMarkerURL, options: .atomic)
         } catch {
             NSLog("Cippenheimer: failed to persist smart filters")
         }

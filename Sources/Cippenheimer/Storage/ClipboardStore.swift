@@ -436,6 +436,11 @@ final class ClipboardStore {
             }
             // A far-future timestamp must not evict the user's local history.
             if item.createdAt > Date() { item.createdAt = Date() }
+            item.byteSize = (item.text?.utf8.count ?? 0)
+                + (item.rtfData?.count ?? 0)
+                + (item.html?.utf8.count ?? 0)
+                + (item.imagePNGData?.count ?? 0)
+                + (item.faviconData?.count ?? 0)
             let contentHash = Self.recomputedContentHash(for: item)
 
             if let localID = hashToLocalID[contentHash] {
