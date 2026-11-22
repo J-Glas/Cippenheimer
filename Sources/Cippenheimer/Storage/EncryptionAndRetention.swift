@@ -471,6 +471,10 @@ final class StoreCipher {
 
         do {
             try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+            // The record directory itself must be owner-only; `createDirectory`
+            // otherwise leaves it at the umask default (0755), exposing the
+            // listing even though the files are 0600.
+            try? fileManager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory.path)
         } catch {
             throw StoreCipherError.writeFailed(url, error)
         }

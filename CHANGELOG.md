@@ -3,6 +3,14 @@
 All notable changes to Cippenheimer. Versions follow semantic versioning and
 `CFBundleShortVersionString` must match the `vX.Y.Z` git tag.
 
+## 1.4.5 — 2026-11-22
+
+### Security
+
+- The encrypted `records/` directory is now created/tightened to 0700. Previously
+  the cipher's directory creation left it at the umask default (0755), exposing
+  the record listing even though the files themselves were 0600.
+
 ## 1.4.4 — 2026-11-21
 
 ### Build

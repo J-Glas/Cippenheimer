@@ -21,6 +21,18 @@ struct SecurityHardeningTests {
         #expect(permissions == 0o700)
     }
 
+    @Test func recordDirectoryIsOwnerOnly() throws {
+        configureTestCipher()
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let archive = HistoryArchive(directory: directory)
+        try archive.write(HistoryArchive.Snapshot(items: [ClipboardItem(kind: .text, text: "x", contentHash: "x")], boards: []))
+        let records = directory.appendingPathComponent("records")
+        let attributes = try FileManager.default.attributesOfItem(atPath: records.path)
+        let permissions = (attributes[.posixPermissions] as? NSNumber)?.intValue
+        #expect(permissions == 0o700)
+    }
+
     @Test func existingDirectoryIsTightened() throws {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("CippenheimerPermissions-\(UUID().uuidString)", isDirectory: true)
