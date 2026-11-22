@@ -3,6 +3,17 @@
 Portable, curated summary of what was discussed and done. Newest first.
 This is **not** a raw transcript: keep it short, factual and free of secrets or user data.
 
+## 2026-11-22 — Re-verification of the audit + records-dir fix (1.4.5)
+
+- **Asked:** "überprüfe nochmal ob alles aus dem security audit jetzt funktioniert/beoben wurde".
+- **Done:** Re-ran the full suite (134/134), E2E 52/52 + extended 11/11, gitleaks 0/0,
+  CI green; checked live permissions. Found `records/` still 0755 (cipher created it
+  without tightening) — fixed in `atomicWrite` (0700), live dir tightened, added
+  `recordDirectoryIsOwnerOnly`. Shipped as **1.4.5** (private). Updated handoff docs.
+- **Verified:** all audit findings mapped to passing tests / live checks; app running,
+  no crashes; repo PRIVATE.
+- **Next:** Nothing required; only owner-cancelled / deliberately-deferred items remain.
+
 ## 2026-11-21 — Final hardening round (1.4.3)
 
 - **Asked:** "alles auf einmal umsetzen und aufhören" — finish everything, stop asking.
