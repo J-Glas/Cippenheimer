@@ -1,8 +1,11 @@
 # Owner release decision pack
 
-**Audit date:** 2026-12-25  
-**Repository:** `J-Glas/Cippenheimer`  
-**Audited commit:** `f490391` (`main`)  
+**Audit date:** 2026-12-25
+
+**Repository:** `J-Glas/Cippenheimer`
+
+**Audited commit:** `f490391` (`main`)
+
 **Current visibility:** PRIVATE
 
 ## Verdict: NO-GO
@@ -195,4 +198,3 @@ Actions and release policy.
 - No existing remote file, tag, release or asset was deleted or moved. No
   repository setting was changed. The repository remained private throughout
   the audit.
-
