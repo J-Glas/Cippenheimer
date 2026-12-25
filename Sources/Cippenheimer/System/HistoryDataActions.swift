@@ -142,8 +142,10 @@ extension StatusItemController {
     /// then renamed over the destination atomically.
     static func writeOwnerOnly(_ data: Data, to url: URL) throws {
         let directory = url.deletingLastPathComponent()
+        // Keep the temporary component short even when the destination name is
+        // already near the filesystem's per-component limit.
         let temporary = directory.appendingPathComponent(
-            ".\(url.lastPathComponent).\(UUID().uuidString).tmp"
+            ".cip-\(UUID().uuidString).tmp"
         )
         let descriptor = temporary.path.withCString {
             open($0, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600)

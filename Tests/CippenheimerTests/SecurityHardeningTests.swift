@@ -562,6 +562,15 @@ struct SecurityHardeningTests {
         #expect(try String(decoding: Data(contentsOf: url), as: UTF8.self) == "second")
     }
 
+    @Test func ownerOnlyWriteSupportsLongDestinationNames() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let url = directory.appendingPathComponent(String(repeating: "n", count: 240) + ".txt")
+
+        try StatusItemController.writeOwnerOnly(Data("long-name".utf8), to: url)
+        #expect(try String(decoding: Data(contentsOf: url), as: UTF8.self) == "long-name")
+    }
+
     private func smallPNG() -> Data? {
         guard let representation = NSBitmapImageRep(
             bitmapDataPlanes: nil,
