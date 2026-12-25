@@ -148,7 +148,7 @@ extension StatusItemController {
         let descriptor = temporary.path.withCString {
             open($0, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600)
         }
-        guard descriptor >= 0 else { throw CocoaError(.fileWriteUnknown) }
+        guard descriptor >= 0 else { throw Self.posixError() }
         var shouldClose = true
         defer {
             if shouldClose { close(descriptor) }
@@ -167,7 +167,7 @@ extension StatusItemController {
                     )
                     if result < 0 {
                         if errno == EINTR { continue }
-                        throw CocoaError(.fileWriteUnknown)
+                        throw Self.posixError()
                     }
                     guard result > 0 else { throw CocoaError(.fileWriteUnknown) }
                     written += result
@@ -175,13 +175,22 @@ extension StatusItemController {
             }
         }
         guard fchmod(descriptor, 0o600) == 0 else {
-            throw CocoaError(.fileWriteUnknown)
+            throw Self.posixError()
         }
         close(descriptor)
         shouldClose = false
         guard rename(temporary.path, url.path) == 0 else {
-            throw CocoaError(.fileWriteUnknown)
+            throw Self.posixError()
         }
+    }
+
+    private static func posixError() -> NSError {
+        let code = errno
+        return NSError(
+            domain: NSPOSIXErrorDomain,
+            code: Int(code),
+            userInfo: [NSLocalizedDescriptionKey: String(cString: strerror(code))]
+        )
     }
 
     // MARK: - Restore
