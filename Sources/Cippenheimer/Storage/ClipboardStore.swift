@@ -425,16 +425,36 @@ final class ClipboardStore {
             // Sanitize untrusted file paths first, then recompute the hash from the
             // payloads so the stored hash matches the stored content.
             var item = importedItem
-            item.filePaths = Self.sanitizedFilePaths(item.filePaths)
-            // Bound each imported payload so a within-size-limit backup cannot
-            // still carry a few hundred-MB items and exhaust memory.
-            // Distinct sub-expressions keep the Swift 6.1 type-checker happy.
-            let importImageBytes = item.imagePNGData?.count ?? 0
+            item.filePaths = Array(Self.sanitizedFilePaths(item.filePaths).prefix(Self.maximumFileCount))
+            if Self.unsafeImagePayload(
+                item.faviconData,
+                byteLimit: Self.maximumFaviconBytes,
+                pixelLimit: Self.maximumFaviconPixels
+            ) {
+                item.faviconData = nil
+            }
+            // Capture-era UTF-8 boundary truncation could be at most two bytes
+            // over the nominal cap because U+FFFD replaced a partial sequence.
+            // Preserve that narrow legacy shape; genuinely oversized payloads are
+            // still skipped below. New captures use the corrected byte budget.
+            // Bound every imported payload so a within-size-limit backup cannot
+            // still carry oversized items or compressed image bombs. Distinct
+            // sub-expressions keep the Swift 6.1 type-checker happy.
             let importRTFBytes = item.rtfData?.count ?? 0
             let importTextBytes = item.text?.utf8.count ?? 0
-            let oversized = importImageBytes > Self.maximumImageBytes
-                || importRTFBytes > Self.maximumRTFBytes
-                || importTextBytes > Self.maximumTextBytes
+            let importHTMLBytes = item.html?.utf8.count ?? 0
+            let textOversized = importTextBytes > Self.maximumTextBytes
+                && !Self.isCaptureCompatibleOverflow(item.text, byteLimit: Self.maximumTextBytes)
+            let htmlOversized = importHTMLBytes > Self.maximumHTMLBytes
+                && !Self.isCaptureCompatibleOverflow(item.html, byteLimit: Self.maximumHTMLBytes)
+            let oversized = importRTFBytes > Self.maximumRTFBytes
+                || textOversized
+                || htmlOversized
+                || Self.unsafeImagePayload(
+                    item.imagePNGData,
+                    byteLimit: Self.maximumImageBytes,
+                    pixelLimit: Self.maximumImagePixels
+                )
             if oversized {
                 report.skippedOversized += 1
                 continue
@@ -683,6 +703,8 @@ final class ClipboardStore {
     private static let maximumHTMLBytes = 2 * 1024 * 1024
     private static let maximumImageBytes = 32 * 1024 * 1024
     private static let maximumImagePixels = 40_000_000
+    private static let maximumFaviconBytes = 1024 * 1024
+    private static let maximumFaviconPixels = 4_000_000
     private static let maximumFileCount = 500
 
     private static func isConcealed(_ pasteboard: NSPasteboard) -> Bool {
@@ -934,12 +956,37 @@ final class ClipboardStore {
         return product
     }
 
+    /// Treats unreadable image payloads as unsafe for imported data: valid items
+    /// created by capture always expose dimensions, while a crafted backup could
+    /// otherwise smuggle a compressed decoding bomb into the renderer.
+    private static func unsafeImagePayload(_ data: Data?, byteLimit: Int, pixelLimit: Int) -> Bool {
+        guard let data else { return false }
+        guard data.count <= byteLimit else { return true }
+        guard let pixels = imagePixelCount(of: data) else { return true }
+        return pixels > pixelLimit
+    }
+
+    /// Whether a legacy value has the narrow overflow shape produced when
+    /// boundary truncation replaced a partial UTF-8 sequence with U+FFFD.
+    private static func isCaptureCompatibleOverflow(_ value: String?, byteLimit: Int) -> Bool {
+        guard let value else { return false }
+        let byteCount = value.utf8.count
+        guard byteCount > byteLimit, byteCount <= byteLimit + 2 else { return false }
+        return value.hasSuffix("\u{FFFD}")
+    }
+
     /// Truncates a string to a UTF-8 byte budget (used for hostile pasteboard text).
     private static func limitedText(_ value: String?, byteLimit: Int) -> String? {
         guard let value else { return nil }
         let data = Data(value.utf8)
         guard data.count > byteLimit else { return value }
-        return String(decoding: data.prefix(byteLimit), as: UTF8.self)
+        var end = byteLimit
+        while end > 0 {
+            let candidate = String(decoding: data.prefix(end), as: UTF8.self)
+            if candidate.utf8.count <= byteLimit { return candidate }
+            end -= 1
+        }
+        return ""
     }
 
     private static func detectURL(in text: String) -> URL? {

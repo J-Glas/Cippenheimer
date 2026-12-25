@@ -453,6 +453,100 @@ struct SecurityHardeningTests {
         #expect(added.createdAt <= Date())
     }
 
+    @Test func importSkipsOversizedHTMLPayloads() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let html = String(repeating: "a", count: 2 * 1024 * 1024 + 1)
+        let hostile = ClipboardItem(kind: .html, html: html, contentHash: "hostile")
+        let report = store.mergeImportedItems([hostile], pinboards: [])
+        #expect(report.skippedOversized == 1)
+        #expect(report.addedItems == 0)
+        #expect(store.items.isEmpty)
+    }
+
+    @Test func importKeepsCaptureBoundaryTruncatedHTML() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let limit = 2 * 1024 * 1024
+        let source = String(repeating: "a", count: limit - 1) + "é"
+        let boundaryTruncated = String(decoding: Data(source.utf8).prefix(limit), as: UTF8.self)
+        #expect(boundaryTruncated.utf8.count == limit + 2)
+
+        let captured = ClipboardItem(kind: .html, html: boundaryTruncated, contentHash: "captured")
+        let report = store.mergeImportedItems([captured], pinboards: [])
+        #expect(report.skippedOversized == 0)
+        #expect(report.addedItems == 1)
+        #expect(store.items.first?.html == boundaryTruncated)
+    }
+
+    @Test func importSkipsEditedTextOneByteOverCap() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let limit = 2 * 1024 * 1024
+        let edited = ClipboardItem(
+            kind: .text,
+            text: String(repeating: "a", count: limit + 1),
+            contentHash: "edited"
+        )
+
+        let report = store.mergeImportedItems([edited], pinboards: [])
+        #expect(report.skippedOversized == 1)
+        #expect(report.addedItems == 0)
+    }
+
+    @Test func importSkipsUnreadableImagePayloadBelowByteCap() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let hostile = ClipboardItem(kind: .image, imagePNGData: Data([1, 2, 3]), contentHash: "hostile")
+        let report = store.mergeImportedItems([hostile], pinboards: [])
+        #expect(report.skippedOversized == 1)
+        #expect(report.addedItems == 0)
+        #expect(store.items.isEmpty)
+    }
+
+    @Test func importKeepsValidSmallImage() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let png = try #require(smallPNG())
+        let valid = ClipboardItem(kind: .image, imagePNGData: png, contentHash: "valid")
+        let report = store.mergeImportedItems([valid], pinboards: [])
+        #expect(report.skippedOversized == 0)
+        #expect(report.addedItems == 1)
+        #expect(store.items.first?.imagePNGData == png)
+    }
+
+    @Test func importStripsUnsafeFaviconButKeepsItem() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let hostile = ClipboardItem(
+            kind: .url,
+            urlString: "https://example.com",
+            faviconData: Data([1, 2, 3]),
+            contentHash: "hostile"
+        )
+        let report = store.mergeImportedItems([hostile], pinboards: [])
+        #expect(report.skippedOversized == 0)
+        #expect(report.addedItems == 1)
+        #expect(store.items.first?.faviconData == nil)
+    }
+
+    @Test func importBoundsFilePathCount() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let paths = (0...500).map { "/tmp/file-\($0)" }
+        let hostile = ClipboardItem(kind: .file, filePaths: paths, contentHash: "hostile")
+        let report = store.mergeImportedItems([hostile], pinboards: [])
+        #expect(report.addedItems == 1)
+        #expect(store.items.first?.filePaths.count == 500)
+    }
+
     // MARK: - Import limits (CIP-02)
 
     @Test func importLimitsRejectOversizedPayloads() {
@@ -466,5 +560,80 @@ struct SecurityHardeningTests {
             items: [ClipboardItem(kind: .text, text: "x", contentHash: "h")], pinboards: []
         )
         #expect(!StatusItemController.importLimitsExceeded(normal))
+    }
+
+    @Test func ownerOnlyWriteCreatesAndReplacesWith0600Permissions() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let url = directory.appendingPathComponent("export.txt")
+
+        try StatusItemController.writeOwnerOnly(Data("first".utf8), to: url)
+        var attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+        #expect((attributes[.posixPermissions] as? NSNumber)?.intValue == 0o600)
+
+        try FileManager.default.setAttributes([.posixPermissions: NSNumber(value: 0o644)], ofItemAtPath: url.path)
+        try StatusItemController.writeOwnerOnly(Data("second".utf8), to: url)
+        attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+        #expect((attributes[.posixPermissions] as? NSNumber)?.intValue == 0o600)
+        #expect(try String(decoding: Data(contentsOf: url), as: UTF8.self) == "second")
+    }
+
+    @Test func ownerOnlyWriteRemovesInheritedACLs() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        runSystemTool(
+            "/bin/chmod",
+            ["+a", "everyone allow read,write,execute,file_inherit,directory_inherit", directory.path]
+        )
+        let url = directory.appendingPathComponent("acl-test.txt")
+
+        try StatusItemController.writeOwnerOnly(Data("acl".utf8), to: url)
+
+        let listing = runSystemTool("/bin/ls", ["-le", url.path])
+        #expect(!listing.contains("group:everyone"))
+    }
+
+    @Test func ownerOnlyWriteSupportsLongDestinationNames() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let url = directory.appendingPathComponent(String(repeating: "n", count: 240) + ".txt")
+
+        try StatusItemController.writeOwnerOnly(Data("long-name".utf8), to: url)
+        #expect(try String(decoding: Data(contentsOf: url), as: UTF8.self) == "long-name")
+    }
+
+    @discardableResult
+    private func runSystemTool(_ launchPath: String, _ arguments: [String]) -> String {
+        let process = Process()
+        let output = Pipe()
+        process.executableURL = URL(fileURLWithPath: launchPath)
+        process.arguments = arguments
+        process.standardOutput = output
+        process.standardError = output
+        do {
+            try process.run()
+        } catch {
+            #expect(Bool(false))
+            return ""
+        }
+        process.waitUntilExit()
+        #expect(process.terminationStatus == 0)
+        return String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+    }
+
+    private func smallPNG() -> Data? {
+        guard let representation = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: 1,
+            pixelsHigh: 1,
+            bitsPerSample: 8,
+            samplesPerPixel: 4,
+            hasAlpha: true,
+            isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0,
+            bitsPerPixel: 0
+        ) else { return nil }
+        return representation.representation(using: .png, properties: [:])
     }
 }

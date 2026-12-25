@@ -41,6 +41,20 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 
 ## Requirement log (newest first)
 
+### 2026-12-25 — Final private public-release cleanup
+- **Requirement:** Integrate current audit PRs locally, fix local blockers, run
+  available verification, and keep GitHub strictly read-only. No public flip,
+  release/asset change, real installer, update or synthetic-data substitution.
+- **Status:** PRs #4, #5 and #6 merged locally into `release/final-cleanup`.
+  Conflict resolutions preserve the concise docs plus both audit records. The
+  missing handoff auto markers introduced by integration were restored and the
+  stale 210,000-round backup comment was corrected to describe current 600,000
+  rounds and legacy compatibility.
+- **Verified:** local static checks and full-history Gitleaks; exact results and
+  external macOS/billing/release blockers are in the final-cleanup repo report.
+- **Next:** Owner must resolve GitHub Actions billing, provide macOS verification,
+  and choose a release-asset distribution option before any public GO.
+
 ### 2026-12-25 — Issue #2 tests, code quality and CI
 - **Requirement:** Work autonomously on `audit/step-tests-ci` against `main`; no
   behavior changes, no new app dependencies, synthetic test data only. Jens explicitly
@@ -57,6 +71,19 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 - **Next:** A real Mac is still required for AppKit build/tests, Keychain, Accessibility,
   hotkey, Gatekeeper and launch-at-login behavior. No merge, public flip or release without
   explicit owner GO.
+### 2026-12-25 — Independent public-release security gate (Issue #1)
+- **Requirement:** Before any explicit owner GO, audit the private repository and its
+  GitHub surface for secrets/personal data, clipboard privacy, encryption/Keychain,
+  concealed-content handling, untrusted parser bounds, auto-paste, zero-network and
+  release assets. Work on `audit/devin-security-public-release`, open a PR with a
+  `PUBLIC_RELEASE_VERDICT`, use only synthetic fixtures, never merge, never flip
+  visibility and never change releases/assets.
+- **Status:** in progress. Full-ref automated scans are negative so far; parser/import
+  and owner-only-output hardening is implemented on the audit branch, including inherited
+  ACL removal, bounded temporary names and lossless legacy UTF-8-boundary restore handling.
+  Published private release assets remain an owner-action blocker for any future visibility
+  flip. macOS CI is externally blocked before startup by the account billing/spending-limit
+  error, so compile/test verification remains outstanding.
 
 ### 2026-11-21 — Pre-publication security & privacy audit
 - **Requirement:** Audit the whole codebase for risks that would matter if the repo

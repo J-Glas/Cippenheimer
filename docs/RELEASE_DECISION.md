@@ -4,7 +4,8 @@
 
 **Repository:** `J-Glas/Cippenheimer`
 
-**Audited commit:** `f490391` (`main`)
+**Audited baseline:** `f490391` (`main`); locally integrated audit branch:
+`release/final-cleanup` (PRs #4, #5 and #6)
 
 **Current visibility:** PRIVATE
 
@@ -127,10 +128,9 @@ for a full-history secret scan.
 3. Export formats are readable by design; unencrypted backups are explicitly
    allowed after a warning. Public documentation must not imply these are
    ciphertext merely because normal history is encrypted.
-4. The source comment above `HistoryBackupCodec` still describes 210,000 PBKDF2
-   rounds while the current implementation uses 600,000 and supports legacy
-   files. This is a code-comment inaccuracy, intentionally not changed under the
-   no-app-behavior/docs-only constraint; the security agent should review it.
+4. Resolved during local integration: the `HistoryBackupCodec` comment now
+   describes 600,000 rounds for new backups and compatibility with legacy
+   210,000-round files. No backup format or behavior changed.
 5. GitHub private vulnerability reporting was not confirmed as enabled. The
    security policy provides a private advisory URL with a fallback, but the
    owner should enable/verify the reporting channel before public release.
@@ -185,7 +185,8 @@ Actions and release policy.
    11 releases; preserve any required private copies first. Do not delete tags
    unless separately approved.
 6. Re-run `swift test`, `SKIP_E2E=1 ./build.sh`, E2E/package checks and link
-   validation on macOS. This Linux audit did not execute macOS builds.
+   validation on macOS. This Linux cleanup did not execute macOS builds; GitHub
+   macOS jobs also did not start because of account billing/spending limits.
 7. Owner gives explicit GO for the exact public repository and visibility flip.
 8. Verify the public view anonymously, including old tags, issues and downloads.
 

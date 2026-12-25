@@ -3,7 +3,20 @@
 Maintainer orientation. Authoritative contributor rules are in
 [../CONTRIBUTING.md](../CONTRIBUTING.md); architecture is in [../AGENTS.md](../AGENTS.md),
 privacy in [../PRIVACY.md](../PRIVACY.md), and design rationale in
-[DECISIONS.md](DECISIONS.md).
+[DECISIONS.md](DECISIONS.md). Product requirements are in [REQUIREMENTS.md](REQUIREMENTS.md).
+
+<!-- AI-HANDOFF:AUTO:START -->
+Local integration snapshot. Refresh with `node scripts/handoff.mjs update`.
+
+| Field | Value |
+| --- | --- |
+| Project | Cippenheimer |
+| Branch | `release/final-cleanup` |
+| Default branch | `main` |
+| Toolchain | Swift 6.1 / Xcode 16.4, macOS 14+ |
+| Stack | Swift Package, build.sh; no external package dependencies |
+| Verification | macOS runtime pending; Linux static checks are not macOS verification |
+<!-- AI-HANDOFF:AUTO:END -->
 
 ## Current state
 

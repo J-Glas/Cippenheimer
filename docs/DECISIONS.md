@@ -3,6 +3,24 @@
 Short records of durable design choices, newest first. Product requirements are
 in [REQUIREMENTS.md](REQUIREMENTS.md).
 
+## 2026-12-25 — Backup restores are hostile input; sensitive outputs are owner-only at creation
+
+- **Context:** The pre-public audit re-checked restore/export paths. A syntactically valid
+  backup can still be hostile because it is user-selected input, and exports/backups can
+  contain the full clipboard history in a user-chosen directory.
+- **Decision:** Apply capture-equivalent bounds during restore before items enter the
+  encrypted store: HTML byte cap, file-count cap, image byte/pixel validation and favicon
+  byte/pixel validation. Invalid nonessential favicons are stripped; invalid primary image
+  or oversized payloads are skipped. The only tolerated cap overflow is the narrow legacy
+  capture shape (at most two bytes over the cap and ending in U+FFFD), preserved exactly
+  rather than silently truncated. Write exports/backups to a bounded random `0600`
+  temporary file in the destination directory using `O_EXCL|O_NOFOLLOW`, remove inherited
+  extended ACLs before payload bytes are written, then atomically rename it.
+- **Consequences:** Backup parsing keeps its additive behavior but cannot use oversized
+  embedded payloads as a memory/decompression vector. Sensitive output never exists as a
+  newly created umask-readable or inherited-ACL-readable file, including when replacing a
+  broader-permission file or using a destination filename near the filesystem limit.
+
 ## 2026-11-21 — Archive diffing uses fingerprints
 
 `HistoryArchive.previous` stores SHA-256 fingerprints instead of full item
