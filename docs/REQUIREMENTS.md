@@ -1,44 +1,78 @@
-# Requirements & Goals
+# Product requirements
 
-Single source of truth for what the user wants Cippenheimer to be. **Every AI session
-must read this file before changing code** and update it whenever the user states a new
-requirement or a requirement's status changes. Keep entries dated, factual and short;
-record verification evidence (exact command + result), never secrets or user data.
-
-Companion files: `docs/HANDOFF.md` (current state), `docs/SESSIONS.md` (session log),
-`docs/DECISIONS.md` (architecture decisions), `AGENTS.md` (hard rules and contracts).
+This document summarizes maintained product requirements. Contributor rules and
+verification commands live in [../CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Product goal
 
-A commercial-grade, installable macOS clipboard manager inspired by Paste
-(https://pasteapp.io/): premium UI/UX, strong performance, strict privacy, packaged as
-a universal `.app` / `.dmg`. Distribution is **private only** — the repository, its
-releases and artifacts must never become public.
+Cippenheimer is a fast, keyboard-driven macOS clipboard manager with local
+encrypted history, pinboards, tags, smart filters, export and backup. It targets
+macOS 14 or later on Apple Silicon and Intel Macs.
 
-## Standing rules (apply to every session)
+## Standing requirements
 
-| # | Rule |
-| --- | --- |
-| S1 | Never make any repository or release public. Verify `origin` is PRIVATE before every push and release. |
-| S2 | Work autonomously; no unnecessary questions. Small, clean commits; commit and push after every change so there is always a rollback point. |
-| S3 | English only in source code (comments, logs, test descriptions). Clean architecture and best practices; respect the ownership areas and frozen contracts in `AGENTS.md`. |
-| S4 | Chat answers to the user: short and structured (bullets). Detailed plans and reasoning go into the doc files, not the chat. |
-| S5 | Every version bump ends with an updated GitHub release: build + tests green → commit → push → tag `vX.Y.Z` matching the bundle version → `./scripts/publish-release.sh`. Tag, app, changelog and release must always agree. |
-| S6 | Record every user requirement in this file (dated, with status) so any other AI knows the current state and the goal. |
+1. **Local by default.** No network, analytics, cloud sync or remote crash
+   reporting.
+2. **Private capture.** Poll the pasteboard with Carbon hotkeys; do not request
+   Input Monitoring or Accessibility to read history.
+3. **Protected storage.** Encrypt local history with AES-GCM and keep the master
+   key in the macOS Keychain. Fail closed instead of overwriting unreadable data.
+4. **User control.** Provide pause, exclusions, retention, history clearing,
+   sensitive-content filtering and transparent export/backup behavior.
+5. **Native experience.** Accessory/menu-bar app with search, cards/list layout,
+   pinboards, tags, keyboard navigation and direct paste when permission already
+   exists.
+6. **Portable source build.** Build with Apple frameworks and no external package
+   dependencies. Keep local build and test instructions reproducible.
+7. **Honest documentation.** Verify privacy, permission and release claims against
+   the source. Never include real clipboard data in documentation or tests.
 
-## Acceptance criteria for a release (definition of done)
+## Acceptance checks
 
-1. Real hotkey path with 10,000 synthetic items: drawer open p95 < 200 ms.
-2. Universal binary and DMG (arm64 + x86_64), verified with `lipo -archs`.
-3. Developer ID signing + Apple notarization, stapled, Gatekeeper-accepted.
-4. GUI test, Gatekeeper check, first install **and** upgrade pass before a private release.
-5. `swift test`, `./build.sh` (E2E) and CI green.
+- Unit/UI suite: `swift test`.
+- Build and optional E2E: `SKIP_E2E=1 ./build.sh` or `./build.sh`.
+- Universal package, installed-copy E2E and benchmark:
+  `./scripts/package-dmg.sh`.
+- Drawer benchmark: p95 below 200 ms for 10,000 synthetic items.
+- Privacy manifest and shipped behavior remain consistent.
 
 Status: 1, 2, 5 are met (p95 ≈ 21 ms, E2E 50/50, CI green). 3 and 4 are **blocked** on
 Apple credentials (see Open goals). Current releases are ad-hoc signed and say so.
 
 ## Requirement log (newest first)
 
+### 2026-12-25 — Final private public-release cleanup
+- **Requirement:** Integrate current audit PRs locally, fix local blockers, run
+  available verification, and keep GitHub strictly read-only. No public flip,
+  release/asset change, real installer, update or synthetic-data substitution.
+- **Status:** PRs #4, #5 and #6 merged locally into `release/final-cleanup`.
+  Conflict resolutions preserve the concise docs plus both audit records. The
+  missing handoff auto markers introduced by integration were restored and the
+  stale 210,000-round backup comment was corrected to describe current 600,000
+  rounds and legacy compatibility. Eight PR #6 commits with a private identity
+  domain were squashed locally into a noreply-identity integration commit; the
+  unchanged remote PR remains an owner-action publication blocker.
+- **Verified:** local static checks and full-history Gitleaks; exact results and
+  external macOS/billing/release blockers are in the final-cleanup repo report.
+- **Next:** Owner must resolve GitHub Actions billing, provide macOS verification,
+  and choose a release-asset distribution option before any public GO.
+
+### 2026-12-25 — Issue #2 tests, code quality and CI
+- **Requirement:** Work autonomously on `audit/step-tests-ci` against `main`; no
+  behavior changes, no new app dependencies, synthetic test data only. Jens explicitly
+  opted not to activate GitHub Actions; perform the available validation locally on Arch
+  and never present Linux results as macOS verification.
+- **Status:** implementation and local Arch validation complete in PR #5. Baseline `main`
+  CI run 44998766346 was green (134 tests, E2E 52/52, extended 11/11). Repository remains
+  private; macOS runtime verification remains open.
+- **Verified:** `git diff --check`, ShellCheck 0.12.0, actionlint 1.7.12, Gitleaks 8.30.1
+  (58 commits, no leaks), handoff check, workflow commit-SHA policy, Swift 6.1.2 parse of
+  all 61 Swift files, SwiftPM manifest (0 dependencies), and 12/12 existing HistoryExportTests
+  in an isolated Foundation-only harness. Full `swift test` reaches compilation and fails
+  with `no such module 'AppKit'`, as expected on Linux.
+- **Next:** A real Mac is still required for AppKit build/tests, Keychain, Accessibility,
+  hotkey, Gatekeeper and launch-at-login behavior. No merge, public flip or release without
+  explicit owner GO.
 ### 2026-12-25 — Independent public-release security gate (Issue #1)
 - **Requirement:** Before any explicit owner GO, audit the private repository and its
   GitHub surface for secrets/personal data, clipboard privacy, encryption/Keychain,
@@ -158,9 +192,9 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 
 ## Current state (summary)
 
-- Version **1.2.0** (build 9) on `main`, tag `v1.2.0`, release **Latest** (private, ad-hoc
-  universal DMG + SHA-256). Installed and running on the user's Mac.
-- 76 unit tests, E2E 50/50, benchmark p95 ≈ 21 ms / cold ≈ 17 ms, CI green.
+- Version **1.4.5** (build 18) on `main`, tag `v1.4.5`, private release **Latest**.
+- Baseline: 134 unit tests, E2E 52/52, extended 11/11, benchmark p95 ≈ 45 ms, CI green.
+  PR #5 strengthens tests/CI; local Arch static/pure tests pass, macOS runtime is unverified.
 - Exact git/verification facts: `docs/HANDOFF.md` (auto-generated block).
 
 ## Open goals / backlog
@@ -177,3 +211,9 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 4. **Polish (optional audit items):** peak memory ~396 MB → lazy-load large image payloads;
    tabbed Settings; tag rename/recolor/delete UI; search-match highlighting; Cmd+1–9 card
    hints; regenerate corrupted `Localizable.xcstrings` (mojibake, 240 vs 250 keys).
+5. **Issue #2 macOS verification:** GitHub Actions will not be activated per Jens
+   (2026-12-25). A real Mac is still required for the remaining runtime checks.
+
+Historical platform-specific results are recorded in
+[../CHANGELOG.md](../CHANGELOG.md). Do not treat historical measurements as a
+fresh verification result.

@@ -163,6 +163,25 @@ struct EncryptionMigrationTests {
 
 @Suite("Retention", .serialized)
 struct RetentionTests {
+    @Test func invalidPersistedIntervalFallsBackToNever() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let defaults = UserDefaults.standard
+        let previous = defaults.object(forKey: RetentionManager.defaultsKey)
+        defer {
+            if let previous {
+                defaults.set(previous, forKey: RetentionManager.defaultsKey)
+            } else {
+                defaults.removeObject(forKey: RetentionManager.defaultsKey)
+            }
+        }
+
+        defaults.set("unsupported-interval", forKey: RetentionManager.defaultsKey)
+        let manager = RetentionManager(store: store)
+        #expect(manager.interval == .never)
+    }
+
     @Test func intervalCutoffsAndCleanup() throws {
         let directory = try makeTemporaryDirectory()
         defer { removeTemporaryDirectory(directory) }
@@ -244,6 +263,25 @@ struct SelectionAndHotkeyTests {
         let loaded = HotkeyConfiguration.load()
         #expect(loaded == custom)
         #expect(!loaded.displayString.isEmpty)
+    }
+
+    @Test func invalidPersistedHotkeyDataFallsBackToDefault() throws {
+        let suiteName = "CippenheimerTests.Hotkey.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        defaults.set(Data("not a hotkey".utf8), forKey: HotkeyConfiguration.defaultsKey)
+        #expect(HotkeyConfiguration.load(from: defaults) == .default)
+    }
+
+    @Test func invalidPersistedHotkeyConfigurationFallsBackToDefault() throws {
+        let suiteName = "CippenheimerTests.Hotkey.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let invalid = HotkeyConfiguration(keyCode: 0, carbonModifiers: 0, keyName: "")
+        invalid.save(to: defaults)
+        #expect(HotkeyConfiguration.load(from: defaults) == .default)
     }
 
     @Test func dragItemsAreConstructed() {
