@@ -2,7 +2,7 @@ name: Cippenheimer CI
 
 on:
   push:
-    branches: ["main", "master", "codex/**"]
+    branches: ["main", "master", "codex/**", "audit/**"]
   pull_request:
   workflow_dispatch:
 
@@ -14,7 +14,62 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Verify shell syntax
+        run: |
+          bash -n build.sh
+          for script in scripts/*.sh; do
+            bash -n "$script"
+          done
+      - name: Verify handoff files
+        run: node scripts/handoff.mjs check
+      - name: Verify workflow security policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git grep -n 'pull_request_[t]arget' -- .github/workflows; then
+            echo 'error: unsafe pull request target workflow is not allowed' >&2
+            exit 1
+          fi
+          if git grep -nE 'CERTIFICATE_P12_[B]ASE64|CERTIFICATE_[P]ASSWORD|NOTARY_KEY_[B]ASE64|NOTARY_KEY_[I]D|NOTARY_[I]SSUER|NOTARY_[P]ROFILE|SIGN_[I]DENTITY' -- .github/workflows/ci.yml; then
+            echo 'error: signing and notarization secrets must not be used by PR CI' >&2
+            exit 1
+          fi
+          while IFS= read -r action; do
+            if [[ ! "$action" =~ @[0-9a-f]{40}([[:space:]]|$) ]]; then
+              echo "error: action is not pinned to a full commit SHA: $action" >&2
+              exit 1
+            fi
+          done < <(git grep -hE '^[[:space:]]*(-[[:space:]]*)?uses:' -- .github/workflows/*.yml)
+          while read -r repository reference; do
+            if ! gh api "repos/$repository/commits/$reference" --jq '.sha' >/dev/null; then
+              echo "error: action reference is not a commit: $repository@$reference" >&2
+              exit 1
+            fi
+          done < <(
+            git grep -hE '^[[:space:]]*(-[[:space:]]*)?uses:' -- .github/workflows/*.yml \
+              | sed -E 's/.*uses:[[:space:]]*([^@[:space:]]+)@([^[:space:]#]+).*/\1 \2/'
+          )
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+
   verify:
+    needs: [static-checks, gitleaks]
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -34,4 +89,4 @@ jobs:
         run: ./scripts/package-dmg.sh
       - name: Verify disk image checksum
         working-directory: dist
-        run: shasum -a 256 -c *.dmg.sha256
+        run: shasum -a 256 -c ./*.dmg.sha256

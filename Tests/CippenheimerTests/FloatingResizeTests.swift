@@ -80,12 +80,9 @@ struct FloatingResizeTests {
 
             // With tabs the default Capture tab can fit without scrolling. The
             // Data tab is tall and must still scroll inside the shrunk window.
-            func allViews(_ view: NSView) -> [NSView] {
-                [view] + view.subviews.flatMap(allViews)
-            }
             if let scrollView = window.contentView as? NSScrollView,
                let document = scrollView.documentView,
-               let segmented = allViews(document)
+               let segmented = descendants(of: document)
                 .compactMap({ $0 as? NSSegmentedControl })
                 .first(where: { $0.segmentCount == 4 }) {
                 segmented.selectedSegment = 1

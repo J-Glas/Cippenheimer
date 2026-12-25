@@ -82,6 +82,26 @@ dist/Cippenheimer.app/Contents/MacOS/Cippenheimer --benchmark-drawer
 Packaging writes `dist/` artifacts locally. It does not publish a release.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development rules and verification.
 
+For a fresh clone on macOS with GitHub access, build and test in one command:
+
+```sh
+git clone https://github.com/J-Glas/Cippenheimer.git && cd Cippenheimer && swift test && SKIP_E2E=1 ./build.sh
+```
+
+### Verification scope
+
+GitHub Actions on macOS 15 with Xcode 16.4 is the supported verification path for
+compilation, Swift Testing, universal app/DMG packaging, non-interactive E2E and
+the 10,000-item drawer benchmark. CI does **not** prove behavior that depends on
+the owner's Mac: Keychain access and migration, Accessibility/auto-paste with a
+real target app, global hotkey delivery across apps, Gatekeeper/notarization, or
+launch at login. Those require a real Mac and remain explicitly not verified by
+CI.
+
+The repository carries an AI handoff kit: read `docs/HANDOFF.md` before changing
+code and run `node scripts/handoff.mjs update` after code or git-state changes.
+Release history is in [CHANGELOG.md](CHANGELOG.md).
+
 ## Privacy and storage
 
 History, pinboards, tags and smart filters are encrypted locally with

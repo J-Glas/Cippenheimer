@@ -5,6 +5,26 @@ Concise, contributor-useful milestones. Detailed user-facing changes are in
 [DECISIONS.md](DECISIONS.md). Raw chat transcripts and personal session details
 are intentionally not stored here.
 
+## 2026-12-25 — Issue #2 tests, code quality and CI
+
+- **Asked:** Own issue #2 autonomously on `audit/step-tests-ci`; no behavior/dependency
+  changes, synthetic data only, no merge/public/release. After the Actions billing blocker,
+  Jens explicitly chose local Arch validation instead of activating GitHub Actions.
+- **Done:** Expanded sensitive pasteboard tests to seven required cases; added invalid
+  retention/hotkey/history-limit fallback tests; removed three baseline compiler-warning
+  classes without runtime behavior changes; added static policy checks, commit-SHA action
+  verification and Gitleaks; documented fresh-clone build and CI limits. Opened PR #5.
+- **Decisions:** Verdict is `NO-GO` because macOS runtime checks remain unverified. Linux
+  results are reported only as static/pure-code evidence. Removed only an unreachable
+  nil-coalescing fallback; effective runtime behavior is unchanged.
+- **Verified:** Baseline CI run 44998766346 green (134 tests, E2E 52/52, extended 11/11).
+  Local Arch: ShellCheck/actionlint/Gitleaks (no leaks), handoff/workflow-SHA checks, Swift
+  parse 61/61 files, SwiftPM manifest with 0 dependencies, and existing HistoryExportTests
+  12/12 in an isolated harness all pass. Full `swift test` fails only at `no such module 'AppKit'`.
+- **Next:** Real-Mac runtime verification if desired. Repository remains private; nothing
+  merged or released.
+
+
 ## 2026-11-22 — 1.4.5 storage permissions
 
 - Tightened encrypted `records/` directory permissions to 0700 while retaining

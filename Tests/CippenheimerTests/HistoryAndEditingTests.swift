@@ -67,6 +67,26 @@ struct HistoryAndEditingTests {
         #expect(reloaded.items.count == 3)
     }
 
+    @Test func negativeLimitIsNormalizedToUnlimited() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let defaults = UserDefaults.standard
+        let key = "Cippenheimer.historyLimit"
+        let previous = defaults.object(forKey: key)
+        defer {
+            if let previous {
+                defaults.set(previous, forKey: key)
+            } else {
+                defaults.removeObject(forKey: key)
+            }
+        }
+
+        defaults.set(-1, forKey: key)
+        let store = try makeStore(directory: directory, items: seededItems())
+        #expect(store.historyLimit == ClipboardStore.unlimitedHistoryLimit)
+        #expect(store.items.count == 5)
+    }
+
     @Test func editedTextIsPersistedAndCopiedByCaller() throws {
         let directory = try makeTemporaryDirectory()
         defer { removeTemporaryDirectory(directory) }
