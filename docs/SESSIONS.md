@@ -3,6 +3,32 @@
 Portable, curated summary of what was discussed and done. Newest first.
 This is **not** a raw transcript: keep it short, factual and free of secrets or user data.
 
+## 2026-12-25 — Issue #1 public-release security gate (audit branch)
+
+- **Asked:** Audit the private repo before any owner-approved public release: full history,
+  GitHub surface, encryption/Keychain, concealed items, parsers, auto-paste, zero-network
+  and release assets. No merge, no visibility flip, no release/asset changes; synthetic
+  fixtures only.
+- **Done:** Claimed Issue #1, created `audit/devin-security-public-release`, inventoried
+  branches/tags/releases/workflows, scanned all fetched refs (including sibling audit PR
+  heads) with gitleaks/trufflehog and custom email/IP/secret-path checks, and reviewed the
+  clipboard/storage/system/supply-chain code paths. Implemented two behavior-preserving
+  hardening fixes: hostile backup images/HTML/file lists/favicons are bounded before import,
+  and exports/backups are written owner-only from creation via an atomic rename. Added
+  synthetic regression tests.
+- **Verified locally:** gitleaks exit 0 / no leaks; trufflehog exit 0 / no findings
+  (1,119 chunks, 1,353,973 bytes); custom scan of 26 refs, 66 commits and 398 unique blobs
+  found no emails, IPv4s, private-key/token patterns or secret-like paths; commit identities
+  use only `users.noreply.github.com`. GitHub issue/PR/release text scan found no matching
+  secret/token/private-key/email patterns. Linux VM cannot compile macOS Swift/AppKit;
+  macOS CI remains the required verification.
+- **GitHub surface:** repo still PRIVATE; 11 published non-draft releases v1.1.0–v1.4.5
+  each carry a DMG + SHA256 asset (29.05 MiB of DMGs total, download count 0). No Actions
+  artifacts and no configured environments were visible. Branch protection and repo secret
+  names could not be read with the available GitHub integration permission.
+- **Next:** Open the audit PR with `PUBLIC_RELEASE_VERDICT`, wait for macOS CI, link it in
+  Issue #1. Owner must remove/unpublish release assets before any future public flip.
+
 ## 2026-11-22 — Re-verification of the audit + records-dir fix (1.4.5)
 
 - **Asked:** "überprüfe nochmal ob alles aus dem security audit jetzt funktioniert/beoben wurde".

@@ -2,6 +2,20 @@
 
 Short architecture decision records (ADRs). Newest first.
 
+## 2026-12-25 — Backup restores are hostile input; sensitive outputs are owner-only at creation
+
+- **Context:** The pre-public audit re-checked restore/export paths. A syntactically valid
+  backup can still be hostile because it is user-selected input, and exports/backups can
+  contain the full clipboard history in a user-chosen directory.
+- **Decision:** Apply capture-equivalent bounds during restore before items enter the
+  encrypted store: HTML byte cap, file-count cap, image byte/pixel validation and favicon
+  byte/pixel validation. Invalid nonessential favicons are stripped; invalid primary image
+  or oversized payloads are skipped. Write exports/backups to a random `0600` temporary
+  file in the destination directory using `O_EXCL|O_NOFOLLOW`, then atomically rename it.
+- **Consequences:** Backup parsing keeps its additive behavior but cannot use oversized
+  embedded payloads as a memory/decompression vector. Sensitive output never exists as a
+  newly created umask-readable file, including when replacing a broader-permission file.
+
 ## 2026-11-21 — Archive diffing uses fingerprints, not full item copies
 
 - **Context:** `HistoryArchive.previous` retained a full `[UUID: ClipboardItem]`

@@ -39,6 +39,17 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 
 ## Requirement log (newest first)
 
+### 2026-12-25 — Independent public-release security gate (Issue #1)
+- **Requirement:** Before any explicit owner GO, audit the private repository and its
+  GitHub surface for secrets/personal data, clipboard privacy, encryption/Keychain,
+  concealed-content handling, untrusted parser bounds, auto-paste, zero-network and
+  release assets. Work on `audit/devin-security-public-release`, open a PR with a
+  `PUBLIC_RELEASE_VERDICT`, use only synthetic fixtures, never merge, never flip
+  visibility and never change releases/assets.
+- **Status:** in progress. Full-ref automated scans are negative so far; parser/import
+  and owner-only-output hardening is implemented on the audit branch. Published
+  private release assets remain an owner-action blocker for any future visibility flip.
+
 ### 2026-11-21 — Pre-publication security & privacy audit
 - **Requirement:** Audit the whole codebase for risks that would matter if the repo
   ever became public; then finish all remediation autonomously ("mach alles ohne zu
