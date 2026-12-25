@@ -116,11 +116,13 @@ for a full-history secret scan.
   longer presented as maintained documentation. No audit reports were found in
   the tree or current history inventory.
 - **Commit identities:** final cleanup found eight PR #6 commits whose author and
-  committer fields use a private `runensteg.app` domain. The local integration
-  squashes that content into a noreply-identity commit, but the remote PR commits
-  remain unchanged and would still be exposed by a public visibility flip.
-  Removing them requires an owner-approved GitHub PR/branch action or a fresh
-  public source repository; no remote history was rewritten by this cleanup.
+  committer fields use a private non-noreply identity domain (value intentionally
+  not repeated here). The local integration squashes that content into a
+  noreply-identity commit, but the remote PR commits remain unchanged and would still
+  be exposed by a public visibility flip, including through GitHub pull refs. Branch
+  deletion alone is not a reliable purge; use an owner-approved GitHub cleanup that
+  removes the relevant pull refs or publish from a fresh public source repository.
+  No remote history was rewritten by this cleanup.
 - **Changelog:** an `Unreleased` documentation/hygiene entry was added; app
   version and release history were not rewritten.
 
