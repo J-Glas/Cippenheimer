@@ -478,7 +478,23 @@ struct SecurityHardeningTests {
         let report = store.mergeImportedItems([captured], pinboards: [])
         #expect(report.skippedOversized == 0)
         #expect(report.addedItems == 1)
-        #expect((store.items.first?.html?.utf8.count ?? limit + 1) <= limit)
+        #expect(store.items.first?.html == boundaryTruncated)
+    }
+
+    @Test func importSkipsEditedTextOneByteOverCap() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let limit = 2 * 1024 * 1024
+        let edited = ClipboardItem(
+            kind: .text,
+            text: String(repeating: "a", count: limit + 1),
+            contentHash: "edited"
+        )
+
+        let report = store.mergeImportedItems([edited], pinboards: [])
+        #expect(report.skippedOversized == 1)
+        #expect(report.addedItems == 0)
     }
 
     @Test func importSkipsUnreadableImagePayloadBelowByteCap() throws {

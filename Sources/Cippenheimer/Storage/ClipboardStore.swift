@@ -435,19 +435,21 @@ final class ClipboardStore {
             }
             // Capture-era UTF-8 boundary truncation could be at most two bytes
             // over the nominal cap because U+FFFD replaced a partial sequence.
-            // Normalize that narrow legacy shape instead of discarding a valid
-            // captured item; genuinely oversized payloads are still skipped below.
-            item.text = Self.captureCompatibleText(item.text, byteLimit: Self.maximumTextBytes)
-            item.html = Self.captureCompatibleText(item.html, byteLimit: Self.maximumHTMLBytes)
+            // Preserve that narrow legacy shape; genuinely oversized payloads are
+            // still skipped below. New captures use the corrected byte budget.
             // Bound every imported payload so a within-size-limit backup cannot
             // still carry oversized items or compressed image bombs. Distinct
             // sub-expressions keep the Swift 6.1 type-checker happy.
             let importRTFBytes = item.rtfData?.count ?? 0
             let importTextBytes = item.text?.utf8.count ?? 0
             let importHTMLBytes = item.html?.utf8.count ?? 0
+            let textOversized = importTextBytes > Self.maximumTextBytes
+                && !Self.isCaptureCompatibleOverflow(item.text, byteLimit: Self.maximumTextBytes)
+            let htmlOversized = importHTMLBytes > Self.maximumHTMLBytes
+                && !Self.isCaptureCompatibleOverflow(item.html, byteLimit: Self.maximumHTMLBytes)
             let oversized = importRTFBytes > Self.maximumRTFBytes
-                || importTextBytes > Self.maximumTextBytes
-                || importHTMLBytes > Self.maximumHTMLBytes
+                || textOversized
+                || htmlOversized
                 || Self.unsafeImagePayload(
                     item.imagePNGData,
                     byteLimit: Self.maximumImageBytes,
@@ -964,12 +966,13 @@ final class ClipboardStore {
         return pixels > pixelLimit
     }
 
-    /// Normalizes the narrow overflow shape produced by older boundary truncation.
-    private static func captureCompatibleText(_ value: String?, byteLimit: Int) -> String? {
-        guard let value else { return nil }
+    /// Whether a legacy value has the narrow overflow shape produced when
+    /// boundary truncation replaced a partial UTF-8 sequence with U+FFFD.
+    private static func isCaptureCompatibleOverflow(_ value: String?, byteLimit: Int) -> Bool {
+        guard let value else { return false }
         let byteCount = value.utf8.count
-        guard byteCount > byteLimit, byteCount <= byteLimit + 2 else { return value }
-        return limitedText(value, byteLimit: byteLimit)
+        guard byteCount > byteLimit, byteCount <= byteLimit + 2 else { return false }
+        return value.hasSuffix("\u{FFFD}")
     }
 
     /// Truncates a string to a UTF-8 byte budget (used for hostile pasteboard text).
