@@ -1,0 +1,41 @@
+---
+name: Bug report
+about: Report a reproducible problem with Cippenheimer
+title: "[Bug] "
+labels: bug
+assignees: ""
+---
+
+## Summary
+
+Describe the problem and the behavior you expected.
+
+## Environment
+
+- Cippenheimer version/commit:
+- macOS version:
+- Mac architecture (Apple Silicon/Intel):
+- Install type (source build/private release/other):
+
+## Steps to reproduce
+
+Use synthetic clipboard content; never paste real secrets or private history.
+
+1.
+2.
+3.
+
+## Expected behavior
+
+## Actual behavior
+
+## Privacy and permissions
+
+- Input Monitoring required by Cippenheimer: no
+- Accessibility already granted: yes/no
+- Sensitive-content filtering enabled: yes/no
+- Relevant exclusions or retention settings:
+
+## Additional context
+
+Sanitized logs, screenshots or a minimal reproduction, if available.
