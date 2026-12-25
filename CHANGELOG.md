@@ -3,6 +3,20 @@
 All notable changes to Cippenheimer. Versions follow semantic versioning and
 `CFBundleShortVersionString` must match the `vX.Y.Z` git tag.
 
+## Unreleased
+
+### Documentation and repository hygiene
+
+- Documented source builds, ad-hoc signing and Gatekeeper limitations in the
+  README; removed private-release publishing instructions.
+- Added contributor, conduct, security and privacy policies plus issue/PR
+  templates.
+- Replaced agent/session handoff material with concise architecture and
+  contributor guidance, and removed the obsolete `NEXT.md` checklist.
+- Added asset provenance notes, an owner release decision pack and hygiene
+  rules for build output, local data and signing material.
+- No application behavior changed.
+
 ## 1.4.5 — 2026-11-22
 
 ### Security

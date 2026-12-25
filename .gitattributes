@@ -1,0 +1,21 @@
+* text=auto eol=lf
+
+*.sh text eol=lf
+*.py text eol=lf
+*.mjs text eol=lf
+*.swift text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.plist text eol=lf
+*.xcstrings text eol=lf
+*.strings text eol=lf
+*.xcprivacy text eol=lf
+
+*.png binary
+*.icns binary
+*.dmg binary
+*.zip binary
+*.p12 binary
+*.p8 binary

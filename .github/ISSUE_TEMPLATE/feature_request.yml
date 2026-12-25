@@ -1,0 +1,24 @@
+---
+name: Feature request
+about: Suggest an improvement for Cippenheimer
+title: "[Feature] "
+labels: enhancement
+assignees: ""
+---
+
+## Problem or use case
+
+What are you trying to accomplish?
+
+## Proposed behavior
+
+Describe the change at a user or developer level.
+
+## Privacy and project constraints
+
+Could this add network access, dependencies, permission prompts, background
+collection or new stored data? Explain how you would avoid or justify it.
+
+## Alternatives considered
+
+## Additional context
