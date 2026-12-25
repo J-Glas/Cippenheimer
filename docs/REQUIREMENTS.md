@@ -47,8 +47,11 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
   `PUBLIC_RELEASE_VERDICT`, use only synthetic fixtures, never merge, never flip
   visibility and never change releases/assets.
 - **Status:** in progress. Full-ref automated scans are negative so far; parser/import
-  and owner-only-output hardening is implemented on the audit branch. Published
-  private release assets remain an owner-action blocker for any future visibility flip.
+  and owner-only-output hardening is implemented on the audit branch, including inherited
+  ACL removal, bounded temporary names and lossless legacy UTF-8-boundary restore handling.
+  Published private release assets remain an owner-action blocker for any future visibility
+  flip. macOS CI is externally blocked before startup by the account billing/spending-limit
+  error, so compile/test verification remains outstanding.
 
 ### 2026-11-21 — Pre-publication security & privacy audit
 - **Requirement:** Audit the whole codebase for risks that would matter if the repo

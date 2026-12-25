@@ -10,11 +10,15 @@ Short architecture decision records (ADRs). Newest first.
 - **Decision:** Apply capture-equivalent bounds during restore before items enter the
   encrypted store: HTML byte cap, file-count cap, image byte/pixel validation and favicon
   byte/pixel validation. Invalid nonessential favicons are stripped; invalid primary image
-  or oversized payloads are skipped. Write exports/backups to a random `0600` temporary
-  file in the destination directory using `O_EXCL|O_NOFOLLOW`, then atomically rename it.
+  or oversized payloads are skipped. The only tolerated cap overflow is the narrow legacy
+  capture shape (at most two bytes over the cap and ending in U+FFFD), preserved exactly
+  rather than silently truncated. Write exports/backups to a bounded random `0600`
+  temporary file in the destination directory using `O_EXCL|O_NOFOLLOW`, remove inherited
+  extended ACLs before payload bytes are written, then atomically rename it.
 - **Consequences:** Backup parsing keeps its additive behavior but cannot use oversized
   embedded payloads as a memory/decompression vector. Sensitive output never exists as a
-  newly created umask-readable file, including when replacing a broader-permission file.
+  newly created umask-readable or inherited-ACL-readable file, including when replacing a
+  broader-permission file or using a destination filename near the filesystem limit.
 
 ## 2026-11-21 — Archive diffing uses fingerprints, not full item copies
 
