@@ -49,7 +49,9 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
   Conflict resolutions preserve the concise docs plus both audit records. The
   missing handoff auto markers introduced by integration were restored and the
   stale 210,000-round backup comment was corrected to describe current 600,000
-  rounds and legacy compatibility.
+  rounds and legacy compatibility. Eight PR #6 commits with a private identity
+  domain were squashed locally into a noreply-identity integration commit; the
+  unchanged remote PR remains an owner-action publication blocker.
 - **Verified:** local static checks and full-history Gitleaks; exact results and
   external macOS/billing/release blockers are in the final-cleanup repo report.
 - **Next:** Owner must resolve GitHub Actions billing, provide macOS verification,
