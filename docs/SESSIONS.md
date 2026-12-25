@@ -22,8 +22,11 @@ are intentionally not stored here.
   Opened PR #6 with `PUBLIC_RELEASE_VERDICT: NO-GO` and triaged all Devin Review findings.
 - **Verified locally:** gitleaks exit 0 / no leaks; trufflehog exit 0 / no findings
   (1,119 chunks, 1,353,973 bytes); custom scan of 26 refs, 66 commits and 398 unique blobs
-  found no emails, IPv4s, private-key/token patterns or secret-like paths; commit identities
-  use only `users.noreply.github.com`. GitHub issue/PR/release text scan found no matching
+  found no emails, IPv4s, private-key/token patterns or secret-like paths in blob content.
+  Pre-existing commit identities used only `users.noreply.github.com`, but the pushed audit
+  branch's own commits use a non-noreply identity domain; that metadata is
+  a public-flip blocker and was not rewritten because the owner rule forbids history rewrite.
+  GitHub issue/PR/release text scan found no matching
   secret/token/private-key/email patterns. Linux VM cannot compile macOS Swift/AppKit;
   macOS CI remains the required verification but does not start because of the account
   billing/spending-limit error, so compile/test verification is externally blocked.
@@ -32,7 +35,8 @@ are intentionally not stored here.
   artifacts and no configured environments were visible. Branch protection and repo secret
   names could not be read with the available GitHub integration permission.
 - **Next:** Owner must fix GitHub Actions billing/spending limit for compile/test CI,
-  review PR #6, and remove/unpublish release assets before any future public flip. No merge,
+  review PR #6, choose an owner-approved cleanup path for the branch's non-noreply commit
+  metadata, and remove/unpublish release assets before any future public flip. No merge,
   visibility flip, release change or asset change was performed.
 
 
