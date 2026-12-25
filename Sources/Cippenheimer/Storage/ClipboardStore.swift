@@ -425,16 +425,28 @@ final class ClipboardStore {
             // Sanitize untrusted file paths first, then recompute the hash from the
             // payloads so the stored hash matches the stored content.
             var item = importedItem
-            item.filePaths = Self.sanitizedFilePaths(item.filePaths)
-            // Bound each imported payload so a within-size-limit backup cannot
-            // still carry a few hundred-MB items and exhaust memory.
-            // Distinct sub-expressions keep the Swift 6.1 type-checker happy.
-            let importImageBytes = item.imagePNGData?.count ?? 0
+            item.filePaths = Array(Self.sanitizedFilePaths(item.filePaths).prefix(Self.maximumFileCount))
+            if Self.unsafeImagePayload(
+                item.faviconData,
+                byteLimit: Self.maximumFaviconBytes,
+                pixelLimit: Self.maximumFaviconPixels
+            ) {
+                item.faviconData = nil
+            }
+            // Bound every imported payload so a within-size-limit backup cannot
+            // still carry oversized items or compressed image bombs. Distinct
+            // sub-expressions keep the Swift 6.1 type-checker happy.
             let importRTFBytes = item.rtfData?.count ?? 0
             let importTextBytes = item.text?.utf8.count ?? 0
-            let oversized = importImageBytes > Self.maximumImageBytes
-                || importRTFBytes > Self.maximumRTFBytes
+            let importHTMLBytes = item.html?.utf8.count ?? 0
+            let oversized = importRTFBytes > Self.maximumRTFBytes
                 || importTextBytes > Self.maximumTextBytes
+                || importHTMLBytes > Self.maximumHTMLBytes
+                || Self.unsafeImagePayload(
+                    item.imagePNGData,
+                    byteLimit: Self.maximumImageBytes,
+                    pixelLimit: Self.maximumImagePixels
+                )
             if oversized {
                 report.skippedOversized += 1
                 continue
@@ -683,6 +695,8 @@ final class ClipboardStore {
     private static let maximumHTMLBytes = 2 * 1024 * 1024
     private static let maximumImageBytes = 32 * 1024 * 1024
     private static let maximumImagePixels = 40_000_000
+    private static let maximumFaviconBytes = 1024 * 1024
+    private static let maximumFaviconPixels = 4_000_000
     private static let maximumFileCount = 500
 
     private static func isConcealed(_ pasteboard: NSPasteboard) -> Bool {
@@ -932,6 +946,16 @@ final class ClipboardStore {
         let (product, overflow) = width.multipliedReportingOverflow(by: height)
         guard !overflow, product > 0 else { return nil }
         return product
+    }
+
+    /// Treats unreadable image payloads as unsafe for imported data: valid items
+    /// created by capture always expose dimensions, while a crafted backup could
+    /// otherwise smuggle a compressed decoding bomb into the renderer.
+    private static func unsafeImagePayload(_ data: Data?, byteLimit: Int, pixelLimit: Int) -> Bool {
+        guard let data else { return false }
+        guard data.count <= byteLimit else { return true }
+        guard let pixels = imagePixelCount(of: data) else { return true }
+        return pixels > pixelLimit
     }
 
     /// Truncates a string to a UTF-8 byte budget (used for hostile pasteboard text).

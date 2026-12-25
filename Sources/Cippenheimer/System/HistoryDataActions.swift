@@ -1,4 +1,5 @@
 import AppKit
+import Darwin
 import UniformTypeIdentifiers
 
 /// Export, backup and restore flows for the settings window and the menu bar.
@@ -51,9 +52,9 @@ extension StatusItemController {
                 format: options.format
             )
             do {
-                try data.write(to: url, options: .atomic)
-                // Exports contain clipboard content; keep them owner-only.
-                try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+                // Exports contain clipboard content; the temporary file is
+                // owner-only from creation and atomically renamed into place.
+                try Self.writeOwnerOnly(data, to: url)
                 self.presentAlert(
                     title: L10n.tr(L10nKey.exportDoneTitle),
                     message: L10n.format(L10nKey.exportDoneMessage, items.count, options.format.displayName)
@@ -116,10 +117,9 @@ extension StatusItemController {
                         payload,
                         password: options.encrypt ? options.password : nil
                     )
-                    try data.write(to: url, options: .atomic)
-                    // Backups contain the full history; keep them owner-only even
-                    // when the user chose an unencrypted file.
-                    try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+                    // Backups contain the full history; keep them owner-only
+                    // from creation even when the user chose an unencrypted file.
+                    try Self.writeOwnerOnly(data, to: url)
                     self.presentAlert(
                         title: L10n.tr(L10nKey.backupSuccessTitle),
                         message: L10n.format(L10nKey.backupSuccessMessage, payload.items.count)
@@ -134,6 +134,54 @@ extension StatusItemController {
             }
         }
         attempt()
+    }
+
+    /// Writes sensitive user-selected output without a window in which a newly
+    /// created file is readable under the process umask. The payload first goes
+    /// to a random owner-only temporary file in the destination directory and is
+    /// then renamed over the destination atomically.
+    static func writeOwnerOnly(_ data: Data, to url: URL) throws {
+        let directory = url.deletingLastPathComponent()
+        let temporary = directory.appendingPathComponent(
+            ".\(url.lastPathComponent).\(UUID().uuidString).tmp"
+        )
+        let descriptor = temporary.path.withCString {
+            open($0, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600)
+        }
+        guard descriptor >= 0 else { throw CocoaError(.fileWriteUnknown) }
+        var shouldClose = true
+        defer {
+            if shouldClose { close(descriptor) }
+            try? FileManager.default.removeItem(at: temporary)
+        }
+
+        if !data.isEmpty {
+            try data.withUnsafeBytes { (buffer: UnsafeRawBufferPointer) throws in
+                guard let baseAddress = buffer.baseAddress else { return }
+                var written = 0
+                while written < data.count {
+                    let result = Darwin.write(
+                        descriptor,
+                        baseAddress.advanced(by: written),
+                        data.count - written
+                    )
+                    if result < 0 {
+                        if errno == EINTR { continue }
+                        throw CocoaError(.fileWriteUnknown)
+                    }
+                    guard result > 0 else { throw CocoaError(.fileWriteUnknown) }
+                    written += result
+                }
+            }
+        }
+        guard fchmod(descriptor, 0o600) == 0 else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        close(descriptor)
+        shouldClose = false
+        guard rename(temporary.path, url.path) == 0 else {
+            throw CocoaError(.fileWriteUnknown)
+        }
     }
 
     // MARK: - Restore

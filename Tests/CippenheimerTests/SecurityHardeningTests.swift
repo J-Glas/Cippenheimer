@@ -453,6 +453,68 @@ struct SecurityHardeningTests {
         #expect(added.createdAt <= Date())
     }
 
+    @Test func importSkipsOversizedHTMLPayloads() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let html = String(repeating: "a", count: 2 * 1024 * 1024 + 1)
+        let hostile = ClipboardItem(kind: .html, html: html, contentHash: "hostile")
+        let report = store.mergeImportedItems([hostile], pinboards: [])
+        #expect(report.skippedOversized == 1)
+        #expect(report.addedItems == 0)
+        #expect(store.items.isEmpty)
+    }
+
+    @Test func importSkipsUnreadableImagePayloadBelowByteCap() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let hostile = ClipboardItem(kind: .image, imagePNGData: Data([1, 2, 3]), contentHash: "hostile")
+        let report = store.mergeImportedItems([hostile], pinboards: [])
+        #expect(report.skippedOversized == 1)
+        #expect(report.addedItems == 0)
+        #expect(store.items.isEmpty)
+    }
+
+    @Test func importKeepsValidSmallImage() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let png = try #require(smallPNG())
+        let valid = ClipboardItem(kind: .image, imagePNGData: png, contentHash: "valid")
+        let report = store.mergeImportedItems([valid], pinboards: [])
+        #expect(report.skippedOversized == 0)
+        #expect(report.addedItems == 1)
+        #expect(store.items.first?.imagePNGData == png)
+    }
+
+    @Test func importStripsUnsafeFaviconButKeepsItem() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let hostile = ClipboardItem(
+            kind: .url,
+            urlString: "https://example.com",
+            faviconData: Data([1, 2, 3]),
+            contentHash: "hostile"
+        )
+        let report = store.mergeImportedItems([hostile], pinboards: [])
+        #expect(report.skippedOversized == 0)
+        #expect(report.addedItems == 1)
+        #expect(store.items.first?.faviconData == nil)
+    }
+
+    @Test func importBoundsFilePathCount() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let paths = (0...500).map { "/tmp/file-\($0)" }
+        let hostile = ClipboardItem(kind: .file, filePaths: paths, contentHash: "hostile")
+        let report = store.mergeImportedItems([hostile], pinboards: [])
+        #expect(report.addedItems == 1)
+        #expect(store.items.first?.filePaths.count == 500)
+    }
+
     // MARK: - Import limits (CIP-02)
 
     @Test func importLimitsRejectOversizedPayloads() {
@@ -466,5 +528,37 @@ struct SecurityHardeningTests {
             items: [ClipboardItem(kind: .text, text: "x", contentHash: "h")], pinboards: []
         )
         #expect(!StatusItemController.importLimitsExceeded(normal))
+    }
+
+    @Test func ownerOnlyWriteCreatesAndReplacesWith0600Permissions() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let url = directory.appendingPathComponent("export.txt")
+
+        try StatusItemController.writeOwnerOnly(Data("first".utf8), to: url)
+        var attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+        #expect((attributes[.posixPermissions] as? NSNumber)?.intValue == 0o600)
+
+        try FileManager.default.setAttributes([.posixPermissions: NSNumber(value: 0o644)], ofItemAtPath: url.path)
+        try StatusItemController.writeOwnerOnly(Data("second".utf8), to: url)
+        attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+        #expect((attributes[.posixPermissions] as? NSNumber)?.intValue == 0o600)
+        #expect(try String(decoding: Data(contentsOf: url), as: UTF8.self) == "second")
+    }
+
+    private func smallPNG() -> Data? {
+        guard let representation = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: 1,
+            pixelsHigh: 1,
+            bitsPerSample: 8,
+            samplesPerPixel: 4,
+            hasAlpha: true,
+            isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0,
+            bitsPerPixel: 0
+        ) else { return nil }
+        return representation.representation(using: .png, properties: [:])
     }
 }
