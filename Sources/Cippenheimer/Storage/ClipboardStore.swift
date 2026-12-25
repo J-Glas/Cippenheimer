@@ -433,6 +433,12 @@ final class ClipboardStore {
             ) {
                 item.faviconData = nil
             }
+            // Capture-era UTF-8 boundary truncation could be at most two bytes
+            // over the nominal cap because U+FFFD replaced a partial sequence.
+            // Normalize that narrow legacy shape instead of discarding a valid
+            // captured item; genuinely oversized payloads are still skipped below.
+            item.text = Self.captureCompatibleText(item.text, byteLimit: Self.maximumTextBytes)
+            item.html = Self.captureCompatibleText(item.html, byteLimit: Self.maximumHTMLBytes)
             // Bound every imported payload so a within-size-limit backup cannot
             // still carry oversized items or compressed image bombs. Distinct
             // sub-expressions keep the Swift 6.1 type-checker happy.
@@ -958,12 +964,26 @@ final class ClipboardStore {
         return pixels > pixelLimit
     }
 
+    /// Normalizes the narrow overflow shape produced by older boundary truncation.
+    private static func captureCompatibleText(_ value: String?, byteLimit: Int) -> String? {
+        guard let value else { return nil }
+        let byteCount = value.utf8.count
+        guard byteCount > byteLimit, byteCount <= byteLimit + 2 else { return value }
+        return limitedText(value, byteLimit: byteLimit)
+    }
+
     /// Truncates a string to a UTF-8 byte budget (used for hostile pasteboard text).
     private static func limitedText(_ value: String?, byteLimit: Int) -> String? {
         guard let value else { return nil }
         let data = Data(value.utf8)
         guard data.count > byteLimit else { return value }
-        return String(decoding: data.prefix(byteLimit), as: UTF8.self)
+        var end = byteLimit
+        while end > 0 {
+            let candidate = String(decoding: data.prefix(end), as: UTF8.self)
+            if candidate.utf8.count <= byteLimit { return candidate }
+            end -= 1
+        }
+        return ""
     }
 
     private static func detectURL(in text: String) -> URL? {

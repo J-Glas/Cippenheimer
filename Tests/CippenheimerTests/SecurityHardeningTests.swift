@@ -465,6 +465,22 @@ struct SecurityHardeningTests {
         #expect(store.items.isEmpty)
     }
 
+    @Test func importKeepsCaptureBoundaryTruncatedHTML() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        let store = try makeStore(directory: directory)
+        let limit = 2 * 1024 * 1024
+        let source = String(repeating: "a", count: limit - 1) + "é"
+        let boundaryTruncated = String(decoding: Data(source.utf8).prefix(limit), as: UTF8.self)
+        #expect(boundaryTruncated.utf8.count == limit + 2)
+
+        let captured = ClipboardItem(kind: .html, html: boundaryTruncated, contentHash: "captured")
+        let report = store.mergeImportedItems([captured], pinboards: [])
+        #expect(report.skippedOversized == 0)
+        #expect(report.addedItems == 1)
+        #expect((store.items.first?.html?.utf8.count ?? limit + 1) <= limit)
+    }
+
     @Test func importSkipsUnreadableImagePayloadBelowByteCap() throws {
         let directory = try makeTemporaryDirectory()
         defer { removeTemporaryDirectory(directory) }
