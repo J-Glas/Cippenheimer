@@ -98,7 +98,7 @@ struct DrawerUITests {
                 hotkeyManager: manager
             )
             controller.retentionManager = RetentionManager(store: store)
-            controller.perform(Selector(("openSettings")))
+            controller.perform(#selector(StatusItemController.openSettings))
             RunLoop.main.run(until: Date().addingTimeInterval(0.2))
 
             let title = L10n.tr(L10nKey.settingsTitle)

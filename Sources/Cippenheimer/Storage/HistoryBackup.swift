@@ -73,9 +73,9 @@ enum HistoryBackupError: LocalizedError, Equatable {
 ///     encrypted: "CIPBKP1E"  | salt (16 bytes) | AES-GCM combined box
 ///
 /// Encryption follows the same AES-256-GCM approach as the at-rest store, but
-/// the key is derived from a user password with PBKDF2-HMAC-SHA256 (210,000
-/// rounds, OWASP 2023 guidance) so the file is portable across Macs without
-/// access to this machine's Keychain.
+/// the key is derived from a user password with PBKDF2-HMAC-SHA256 (600,000
+/// rounds for new backups; legacy 210,000-round files remain readable) so the
+/// file is portable across Macs without access to this machine's Keychain.
 enum HistoryBackupCodec {
     static let plainMagic = Data("CIPBKP1\n".utf8)
     /// Legacy encrypted format: magic + salt + GCM box (KDF rounds probed).

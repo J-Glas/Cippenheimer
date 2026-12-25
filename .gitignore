@@ -1,19 +1,38 @@
+# Swift and Xcode build output
 .build/
 dist/
 DerivedData/
+.swiftpm/
 *.app/
+*.xcodeproj/
+xcuserdata/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+
+# Local packaging and user data
 *.dmg
 *.zip
-*.p12
-*.key
-*.crt
-.env*
-opencode.json
-.DS_Store
-.swiftpm/
+*.cipbackup
+Cippenheimer-Export.*
+data/
 docs/CONTEXT.md
 
-# Audit working papers and local-only data must never be committed.
-security-audit/
-data/
+# Signing and notarization material
+*.p12
+*.p8
+*.pem
+*.key
+*.crt
+*.cer
+*.mobileprovision
+*.provisionprofile
+.env*
 secrets.json
+
+# Local tooling and OS files
+opencode.json
+.DS_Store
+._*
+
+# Private audit working papers
+security-audit/

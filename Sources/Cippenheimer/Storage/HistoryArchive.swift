@@ -235,8 +235,9 @@ final class HistoryArchive {
     /// Highest committed sequence, stored encrypted so a local attacker cannot
     /// lower it to enable a rollback to an older index.
     private func readHighWater() -> Int {
-        guard let data = try? cipher.readEncryptedFile(at: generationURL, authenticating: Self.generationAAD)
-            ?? cipher.readEncryptedFile(at: generationURL) else { return 0 }
+        guard let data = try? cipher.readEncryptedFile(at: generationURL, authenticating: Self.generationAAD) else {
+            return 0
+        }
         return Int(String(decoding: data, as: UTF8.self)) ?? 0
     }
 

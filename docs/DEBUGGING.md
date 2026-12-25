@@ -48,8 +48,9 @@ looked random.
 - **R5 In-process UI event simulation is unreliable** (non-key windows, tracking
   loops, posted events). For click paths, use real `CGEvent` clicks in the running
   app. Keep CI checks at deterministic layers (pure decision functions, actions).
-- **R6 Record the root cause and the verification command** in `docs/SESSIONS.md`
-  and the requirement entry in `docs/REQUIREMENTS.md`.
+- **R6 Record the root cause and the verification command** in the relevant
+  issue or pull request. Update durable documentation only when the diagnosis
+  changes contributor guidance.
 - **R7 Clean up modal state around automated click tests.** A leftover sheet from a
   previous run covers the window and makes later clicks look dead. Dismiss sheets
   before and after each run, and detect them via the topmost element at the click
@@ -77,8 +78,8 @@ behind `E2E_FOREGROUND=1`.
      is false for every visible control (the exact coordinate rule).
    - E2E `extended.data.button-flow` clicks the buttons via `performClick` and
      asserts the sheets open (action + presentation layer).
-4. Remove instrumentation, run `swift test` and `./scripts/package-dmg.sh`, install
-   with `open -g`, commit, push, tag, refresh the release (`AGENTS.md` handoff protocol).
+4. Remove instrumentation, run `swift test` and `./scripts/package-dmg.sh`, and
+   report the exact results in the issue or pull request.
 
 ## Notes
 
