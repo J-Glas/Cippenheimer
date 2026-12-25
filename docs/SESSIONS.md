@@ -3,6 +3,22 @@
 Portable, curated summary of what was discussed and done. Newest first.
 This is **not** a raw transcript: keep it short, factual and free of secrets or user data.
 
+## 2026-12-25 — Issue #2 tests, code quality and CI
+
+- **Asked:** Own issue #2 autonomously on `audit/step-tests-ci`; no behavior/dependency
+  changes, synthetic data only, macOS verification only via GitHub Actions, no merge/public/release.
+- **Done:** Expanded sensitive pasteboard tests to seven required cases; added invalid
+  retention/hotkey/history-limit fallback tests; removed three baseline compiler-warning
+  classes without runtime behavior changes; added static policy checks, commit-SHA action
+  verification and Gitleaks; documented fresh-clone build and CI limits. Opened PR #5.
+- **Decisions:** Verdict is `NO-GO` until required CI and real-Mac-only checks are resolved.
+  Removed only an unreachable nil-coalescing fallback; effective runtime behavior is unchanged.
+- **Verified:** Baseline CI run 44998766346 green (134 tests, E2E 52/52, extended 11/11).
+  Local diff/shell/handoff/workflow-SHA checks pass. Final Actions runs 51817492241 and
+  51817525737 failed before runner assignment due to account payments/spending limit.
+- **Next:** Restore GitHub Actions billing/spending, run `gh pr checks 5 --watch`, record
+  final evidence. Repository remains private; nothing merged or released.
+
 ## 2026-11-22 — Re-verification of the audit + records-dir fix (1.4.5)
 
 - **Asked:** "überprüfe nochmal ob alles aus dem security audit jetzt funktioniert/beoben wurde".

@@ -104,6 +104,22 @@ and restores the general pasteboard. Its history and encryption key are isolated
 The benchmark builds a synthetic 10,000-item history and fails when the drawer
 needs 200 ms or more at the 95th percentile.
 
+For a fresh clone on macOS with GitHub access, build and test in one command:
+
+```sh
+git clone https://github.com/J-Glas/Cippenheimer.git && cd Cippenheimer && swift test && SKIP_E2E=1 ./build.sh
+```
+
+### Verification scope
+
+GitHub Actions on macOS 15 with Xcode 16.4 is the supported verification path for
+compilation, Swift Testing, universal app/DMG packaging, non-interactive E2E and
+the 10,000-item drawer benchmark. CI does **not** prove behavior that depends on
+the owner's Mac: Keychain access and migration, Accessibility/auto-paste with a
+real target app, global hotkey delivery across apps, Gatekeeper/notarization, or
+launch at login. Those require a real Mac and remain explicitly not verified by
+CI.
+
 The repository carries an AI handoff kit: read `docs/HANDOFF.md` before changing
 code and run `node scripts/handoff.mjs update` after code or git-state changes.
 Release history is in [CHANGELOG.md](CHANGELOG.md).

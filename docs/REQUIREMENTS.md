@@ -39,6 +39,19 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 
 ## Requirement log (newest first)
 
+### 2026-12-25 — Issue #2 tests, code quality and CI
+- **Requirement:** Work autonomously on `audit/step-tests-ci` against `main`; no
+  behavior changes, no new app dependencies, synthetic test data only. Verify macOS
+  builds/tests only through GitHub Actions and never claim live macOS results without CI.
+- **Status:** implementation complete in PR #5; final CI is blocked before job startup by
+  GitHub Actions billing/spending. Baseline `main` CI run 44998766346 was green (134 tests,
+  E2E 52/52, extended 11/11). Local static checks pass. Repository remains private.
+- **Verified:** `git diff --check`, shell syntax checks, `node scripts/handoff.mjs check`,
+  and workflow commit-SHA policy pass locally. Actions runs 51817492241/51817525737 did not
+  start a runner; annotation reports failed payments or spending limit.
+- **Next:** Jens restores GitHub Actions billing/spending access, then run
+  `gh pr checks 5 --watch`. No merge, public flip or release without explicit owner GO.
+
 ### 2026-11-21 — Pre-publication security & privacy audit
 - **Requirement:** Audit the whole codebase for risks that would matter if the repo
   ever became public; then finish all remediation autonomously ("mach alles ohne zu
@@ -144,9 +157,9 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 
 ## Current state (summary)
 
-- Version **1.2.0** (build 9) on `main`, tag `v1.2.0`, release **Latest** (private, ad-hoc
-  universal DMG + SHA-256). Installed and running on the user's Mac.
-- 76 unit tests, E2E 50/50, benchmark p95 ≈ 21 ms / cold ≈ 17 ms, CI green.
+- Version **1.4.5** (build 18) on `main`, tag `v1.4.5`, private release **Latest**.
+- Baseline: 134 unit tests, E2E 52/52, extended 11/11, benchmark p95 ≈ 45 ms, CI green.
+  PR #5 strengthens tests/CI; its final CI is blocked by GitHub Actions billing/spending.
 - Exact git/verification facts: `docs/HANDOFF.md` (auto-generated block).
 
 ## Open goals / backlog
@@ -163,3 +176,5 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 4. **Polish (optional audit items):** peak memory ~396 MB → lazy-load large image payloads;
    tabbed Settings; tag rename/recolor/delete UI; search-match highlighting; Cmd+1–9 card
    hints; regenerate corrupted `Localizable.xcstrings` (mojibake, 240 vs 250 keys).
+5. **Issue #2 CI blocker:** restore GitHub Actions billing/spending access, then re-run
+   PR #5 checks with `gh pr checks 5 --watch`.
