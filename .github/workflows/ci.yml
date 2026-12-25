@@ -89,4 +89,4 @@ jobs:
         run: ./scripts/package-dmg.sh
       - name: Verify disk image checksum
         working-directory: dist
-        run: shasum -a 256 -c *.dmg.sha256
+        run: shasum -a 256 -c ./*.dmg.sha256

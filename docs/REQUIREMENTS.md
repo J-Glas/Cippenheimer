@@ -41,16 +41,20 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 
 ### 2026-12-25 — Issue #2 tests, code quality and CI
 - **Requirement:** Work autonomously on `audit/step-tests-ci` against `main`; no
-  behavior changes, no new app dependencies, synthetic test data only. Verify macOS
-  builds/tests only through GitHub Actions and never claim live macOS results without CI.
-- **Status:** implementation complete in PR #5; final CI is blocked before job startup by
-  GitHub Actions billing/spending. Baseline `main` CI run 44998766346 was green (134 tests,
-  E2E 52/52, extended 11/11). Local static checks pass. Repository remains private.
-- **Verified:** `git diff --check`, shell syntax checks, `node scripts/handoff.mjs check`,
-  and workflow commit-SHA policy pass locally. Actions runs 51817492241/51817525737 did not
-  start a runner; annotation reports failed payments or spending limit.
-- **Next:** Jens restores GitHub Actions billing/spending access, then run
-  `gh pr checks 5 --watch`. No merge, public flip or release without explicit owner GO.
+  behavior changes, no new app dependencies, synthetic test data only. Jens explicitly
+  opted not to activate GitHub Actions; perform the available validation locally on Arch
+  and never present Linux results as macOS verification.
+- **Status:** implementation and local Arch validation complete in PR #5. Baseline `main`
+  CI run 44998766346 was green (134 tests, E2E 52/52, extended 11/11). Repository remains
+  private; macOS runtime verification remains open.
+- **Verified:** `git diff --check`, ShellCheck 0.12.0, actionlint 1.7.12, Gitleaks 8.30.1
+  (58 commits, no leaks), handoff check, workflow commit-SHA policy, Swift 6.1.2 parse of
+  all 61 Swift files, SwiftPM manifest (0 dependencies), and 12/12 existing HistoryExportTests
+  in an isolated Foundation-only harness. Full `swift test` reaches compilation and fails
+  with `no such module 'AppKit'`, as expected on Linux.
+- **Next:** A real Mac is still required for AppKit build/tests, Keychain, Accessibility,
+  hotkey, Gatekeeper and launch-at-login behavior. No merge, public flip or release without
+  explicit owner GO.
 
 ### 2026-11-21 — Pre-publication security & privacy audit
 - **Requirement:** Audit the whole codebase for risks that would matter if the repo
@@ -159,7 +163,7 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 
 - Version **1.4.5** (build 18) on `main`, tag `v1.4.5`, private release **Latest**.
 - Baseline: 134 unit tests, E2E 52/52, extended 11/11, benchmark p95 ≈ 45 ms, CI green.
-  PR #5 strengthens tests/CI; its final CI is blocked by GitHub Actions billing/spending.
+  PR #5 strengthens tests/CI; local Arch static/pure tests pass, macOS runtime is unverified.
 - Exact git/verification facts: `docs/HANDOFF.md` (auto-generated block).
 
 ## Open goals / backlog
@@ -176,5 +180,5 @@ Apple credentials (see Open goals). Current releases are ad-hoc signed and say s
 4. **Polish (optional audit items):** peak memory ~396 MB → lazy-load large image payloads;
    tabbed Settings; tag rename/recolor/delete UI; search-match highlighting; Cmd+1–9 card
    hints; regenerate corrupted `Localizable.xcstrings` (mojibake, 240 vs 250 keys).
-5. **Issue #2 CI blocker:** restore GitHub Actions billing/spending access, then re-run
-   PR #5 checks with `gh pr checks 5 --watch`.
+5. **Issue #2 macOS verification:** GitHub Actions will not be activated per Jens
+   (2026-12-25). A real Mac is still required for the remaining runtime checks.
