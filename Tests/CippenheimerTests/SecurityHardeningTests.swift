@@ -562,6 +562,21 @@ struct SecurityHardeningTests {
         #expect(try String(decoding: Data(contentsOf: url), as: UTF8.self) == "second")
     }
 
+    @Test func ownerOnlyWriteRemovesInheritedACLs() throws {
+        let directory = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(directory) }
+        runSystemTool(
+            "/bin/chmod",
+            ["+a", "everyone allow read,write,execute,file_inherit,directory_inherit", directory.path]
+        )
+        let url = directory.appendingPathComponent("acl-test.txt")
+
+        try StatusItemController.writeOwnerOnly(Data("acl".utf8), to: url)
+
+        let listing = runSystemTool("/bin/ls", ["-le", url.path])
+        #expect(!listing.contains("group:everyone"))
+    }
+
     @Test func ownerOnlyWriteSupportsLongDestinationNames() throws {
         let directory = try makeTemporaryDirectory()
         defer { removeTemporaryDirectory(directory) }
@@ -569,6 +584,25 @@ struct SecurityHardeningTests {
 
         try StatusItemController.writeOwnerOnly(Data("long-name".utf8), to: url)
         #expect(try String(decoding: Data(contentsOf: url), as: UTF8.self) == "long-name")
+    }
+
+    @discardableResult
+    private func runSystemTool(_ launchPath: String, _ arguments: [String]) -> String {
+        let process = Process()
+        let output = Pipe()
+        process.executableURL = URL(fileURLWithPath: launchPath)
+        process.arguments = arguments
+        process.standardOutput = output
+        process.standardError = output
+        do {
+            try process.run()
+        } catch {
+            #expect(Bool(false))
+            return ""
+        }
+        process.waitUntilExit()
+        #expect(process.terminationStatus == 0)
+        return String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
     }
 
     private func smallPNG() -> Data? {

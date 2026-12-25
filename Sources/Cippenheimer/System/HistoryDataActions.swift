@@ -156,6 +156,9 @@ extension StatusItemController {
             if shouldClose { close(descriptor) }
             try? FileManager.default.removeItem(at: temporary)
         }
+        // POSIX mode bits alone do not revoke rights granted by an inherited
+        // macOS ACL. Remove the extended ACL before writing any payload bytes.
+        try Self.clearExtendedACL(descriptor: descriptor)
 
         if !data.isEmpty {
             try data.withUnsafeBytes { (buffer: UnsafeRawBufferPointer) throws in
@@ -183,6 +186,23 @@ extension StatusItemController {
         shouldClose = false
         guard rename(temporary.path, url.path) == 0 else {
             throw Self.posixError()
+        }
+    }
+
+    private static func clearExtendedACL(descriptor: Int32) throws {
+        guard let security = filesec_init() else { throw Self.posixError() }
+        defer { filesec_free(security) }
+        // Apple's chmod -N uses this sentinel filesec ACL property to remove
+        // the extended ACL. The C macro is not imported as a Swift constant.
+        let removeACL = UnsafeRawPointer(bitPattern: 1)
+        guard filesec_set_property(security, FILESEC_ACL, removeACL) == 0 else {
+            throw Self.posixError()
+        }
+        guard fchmodx_np(descriptor, security) == 0 else {
+            let code = errno
+            // Filesystems without extended-ACL support cannot inherit one.
+            guard code == ENOTSUP || code == ENOENT else { throw Self.posixError() }
+            return
         }
     }
 
